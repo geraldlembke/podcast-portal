@@ -310,7 +310,7 @@ def podcast_new(title: str = Form(...), org_id: int = Form(...), user: User = De
     return go(f"/podcasts/{p.id}/allgemein", msg="Podcast angelegt. Bitte Angaben ergänzen.")
 
 
-PODCAST_TABS = [("episoden", "Episoden"), ("allgemein", "Allgemein"), ("audio", "Audio"),
+PODCAST_TABS = [("episoden", "Episoden"), ("allgemein", "Allgemein"), ("audio", "Audio"), ("import", "Import"),
                 ("intro-outro", "Intro & Outro"), ("feeds", "Feeds"), ("web-player", "Web-Player"), ("team", "Team")]
 
 
@@ -343,6 +343,9 @@ def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(curre
         ctx["members"] = list(db.scalars(select(Membership).where(Membership.org_id == p.org_id)))
     if tab == "intro-outro":
         ctx["assets"] = {k: [a for a in p.assets if a.kind == k] for k in ("intro", "outro", "ad")}
+    if tab == "import":
+        from . import importer
+        ctx["imp"] = importer.STATE.get(pid)
     if tab == "analytics":
         days = int(request.query_params.get("tage", "30"))
         ctx.update(stats=tracking.podcast_stats(db, p.id, days), days=days)
@@ -372,6 +375,23 @@ def podcast_save(pid: int, title: str = Form(...), subtitle: str = Form(""), des
             return go(f"/podcasts/{pid}/allgemein", err=ex.detail)
     db.commit()
     return go(f"/podcasts/{pid}/allgemein", msg="Gespeichert.")
+
+
+@app.post("/podcasts/{pid}/import")
+def podcast_import(pid: int, bg: BackgroundTasks, feed_url: str = Form(...), publish: str = Form(""),
+                   user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from . import importer
+    p = need_podcast(db, user, pid, "editor")
+    url = feed_url.strip()
+    if importer.STATE.get(pid, {}).get("status") == "running":
+        return go(f"/podcasts/{pid}/import", err="Es läuft schon ein Import. Bitte warte, bis er fertig ist.")
+    try:
+        importer._check_host(url)
+    except importer.ImportError_ as ex:
+        return go(f"/podcasts/{pid}/import", err=str(ex))
+    importer.start_state(p.id, url)
+    bg.add_task(importer.run_import, p.id, url, bool(publish))
+    return go(f"/podcasts/{pid}/import", msg="Der Import läuft. Diese Seite aktualisiert sich selbst.")
 
 
 @app.post("/podcasts/{pid}/audio")
@@ -963,6 +983,18 @@ def settings_save(api_key: str = Form(""), model: str = Form(""), user: User = D
     if model.strip():
         set_setting(db, "ai_model", model.strip())
     return go("/einstellungen", msg="Gespeichert.")
+
+
+@app.post("/einstellungen/schluessel-testen")
+def settings_key_test(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from . import ai
+    if not user.is_admin:
+        raise HTTPException(403)
+    try:
+        text = ai.check_key(get_setting(db, "anthropic_api_key"), get_setting(db, "ai_model", "claude-sonnet-5-5"))
+    except ai.AIError as ex:
+        return go("/einstellungen", err=str(ex))
+    return go("/einstellungen", msg=text)
 
 
 @app.post("/einstellungen/schluessel-loeschen")

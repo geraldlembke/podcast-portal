@@ -63,3 +63,27 @@ def generate(api_key: str, model: str, what: str, *, podcast_title: str, podcast
         raise AIError(f"Die KI meldet einen Fehler ({r.status_code}): {r.text[:300]}")
     parts = r.json().get("content", [])
     return "".join(p.get("text", "") for p in parts if p.get("type") == "text").strip()
+
+
+def check_key(api_key: str, model: str) -> str:
+    """Schickt eine winzige Anfrage an die KI und gibt bei Erfolg einen kurzen Hinweis zurück."""
+    if not api_key:
+        raise AIError("Es ist noch kein API-Schlüssel hinterlegt.")
+    try:
+        r = httpx.post(API_URL, headers={"x-api-key": api_key, "anthropic-version": "2023-06-01",
+                                          "content-type": "application/json"},
+                       json={"model": model or DEFAULT_MODEL, "max_tokens": 16,
+                             "messages": [{"role": "user", "content": "Antworte nur mit dem Wort: bereit"}]}, timeout=30)
+    except httpx.HTTPError as ex:
+        raise AIError(f"Keine Verbindung zur KI: {ex}")
+    if r.status_code == 401:
+        raise AIError("Der API-Schlüssel wird nicht akzeptiert.")
+    if r.status_code == 404:
+        raise AIError(f"Das Modell „{model or DEFAULT_MODEL}“ wurde nicht gefunden. Bitte den Modellnamen prüfen.")
+    if r.status_code == 400 and "credit" in r.text.lower():
+        raise AIError("Der Schlüssel ist gültig, aber das Guthaben im Anthropic-Konto ist aufgebraucht.")
+    if r.status_code >= 400:
+        raise AIError(f"Die KI meldet einen Fehler ({r.status_code}): {r.text[:200]}")
+    parts = r.json().get("content", [])
+    answer = "".join(p.get("text", "") for p in parts if p.get("type") == "text").strip()
+    return f"Der Schlüssel funktioniert. Antwort der KI: „{answer}“"

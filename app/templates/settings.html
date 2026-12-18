@@ -7,6 +7,6 @@
 <div class="hint">Der Schlüssel wird nur auf diesem Server gespeichert und nie wieder angezeigt.</div></div></div>
 <div class="row"><label>Modell</label><input type="text" name="model" value="{{ model }}"></div>
 {% if user.is_admin %}<div class="btns"><button class="btn primary">Speichern</button></div>{% else %}<div class="hint">Nur Administratoren können das ändern.</div>{% endif %}</form>
-{% if key_hint and user.is_admin %}<form method="post" action="/einstellungen/schluessel-loeschen" style="margin-top:10px"><button class="btn small danger">Schlüssel entfernen</button></form>{% endif %}</div>
+{% if key_hint and user.is_admin %}<div class="btns" style="margin-top:10px"><form method="post" action="/einstellungen/schluessel-testen" style="display:inline"><button class="btn small">Schlüssel testen</button></form> <form method="post" action="/einstellungen/schluessel-loeschen" style="display:inline"><button class="btn small danger">Schlüssel entfernen</button></form></div>{% endif %}</div>
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
 {% endblock %}

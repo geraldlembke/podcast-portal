@@ -254,3 +254,119 @@ def test_10_ai_prompt_and_errors(c, monkeypatch):
     c.post("/podcasts/1/episoden/new", data={"title": "Leer"})
     r = c.post("/episodes/2/ki", data={"what": "titel"})
     assert "err=" in r.headers["location"]
+
+
+def test_11_key_check(c, monkeypatch):
+    """Der Testknopf meldet Erfolg, ungültigen Schlüssel und leeres Guthaben verständlich."""
+    import httpx
+    status = {"code": 200, "text": ""}
+
+    class R:
+        def __init__(self):
+            self.status_code = status["code"]
+            self.text = status["text"]
+        def json(self): return {"content": [{"type": "text", "text": "bereit"}]}
+
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: R())
+    c.post("/einstellungen/schluessel-loeschen")
+    r = c.post("/einstellungen/schluessel-testen")
+    assert "err=" in r.headers["location"]                       # ohne Schlüssel kein Test
+    c.post("/einstellungen", data={"api_key": "sk-ant-test-9999", "model": "claude-sonnet-5-5"})
+    r = c.post("/einstellungen/schluessel-testen")
+    assert "msg=" in r.headers["location"] and "funktioniert" in __import__("urllib.parse").parse.unquote(r.headers["location"])
+    status.update(code=401)
+    r = c.post("/einstellungen/schluessel-testen")
+    assert "err=" in r.headers["location"] and "nicht+akzeptiert" in r.headers["location"].replace("%20", "+")
+    status.update(code=400, text="Your credit balance is too low")
+    r = c.post("/einstellungen/schluessel-testen")
+    assert "err=" in r.headers["location"] and "Guthaben" in __import__("urllib.parse").parse.unquote(r.headers["location"])
+
+
+FEED = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/"
+ xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel><title>Alter Name</title><link>https://alt.example</link><language>de</language>
+<itunes:author>Gerald und Sonja</itunes:author><itunes:subtitle>Glück und Beziehungen</itunes:subtitle>
+<description>&lt;p&gt;Ein Podcast.&lt;/p&gt;</description><itunes:type>episodic</itunes:type>
+<itunes:image href="https://alt.example/cover.jpg"/>
+<item><title>Zweite Folge</title><guid isPermaLink="false">11111111-2222-3333-4444-555555555552</guid>
+<pubDate>Tue, 02 Jun 2026 08:00:00 +0000</pubDate><itunes:episode>2</itunes:episode><itunes:season>1</itunes:season>
+<itunes:subtitle>Zweiter Untertitel</itunes:subtitle><itunes:summary>Kurz zur zweiten Folge.</itunes:summary>
+<content:encoded>&lt;p&gt;Shownotes&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Punkt A&lt;/li&gt;&lt;li&gt;Punkt B&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;a href="https://x.example"&gt;Link&lt;/a&gt;&lt;/p&gt;</content:encoded>
+<enclosure url="https://alt.example/f2.mp3" type="audio/mpeg" length="1"/>
+<podcast:transcript url="https://alt.example/f2.vtt" type="text/vtt"/>
+<podcast:chapters url="https://alt.example/f2.json" type="application/json+chapters"/></item>
+<item><title>Erste Folge</title><guid isPermaLink="false">11111111-2222-3333-4444-555555555551</guid>
+<pubDate>Mon, 01 Jun 2026 08:00:00 +0000</pubDate><itunes:episode>1</itunes:episode>
+<description>Kurz zur ersten Folge.</description>
+<enclosure url="https://alt.example/f1.mp3" type="audio/mpeg" length="1"/></item>
+</channel></rss>"""
+VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nHallo und willkommen.\n\n00:00:04.500 --> 00:00:08.000\nHeute geht es ums Glück.\n"
+
+
+def test_12_import_from_feed(c, monkeypatch):
+    """Der Import übernimmt Folgen samt GUID, Audio, Texten, Kapiteln und Transkript und ist wiederholbar."""
+    import shutil
+    from app import importer
+    monkeypatch.setattr(importer, "_check_host", lambda url: None)
+    calls = []
+
+    def fake_bytes(url, limit_mb=20):
+        calls.append(url)
+        if url.endswith("f2.vtt"):
+            return VTT.encode()
+        if url.endswith("f2.json"):
+            return json.dumps({"version": "1.2.0", "chapters": [{"startTime": 0, "title": "Start"}, {"startTime": 12.5, "title": "Thema"}]}).encode()
+        if url.endswith("cover.jpg"):
+            raise importer.ImportError_("kein Cover im Test")
+        return FEED.encode()
+
+    monkeypatch.setattr(importer, "fetch_bytes", fake_bytes)
+    monkeypatch.setattr(importer, "fetch_file", lambda url, dest: (shutil.copyfile(FIX / "folge.mp3", dest), 1)[1])
+    r = c.post("/podcasts/new", data={"title": "TÜRSPALT IMPORT", "org_id": 1})
+    pid = int(re.search(r"/podcasts/(\d+)", r.headers["location"]).group(1))
+    r = c.post(f"/podcasts/{pid}/import", data={"feed_url": "https://alt.example/feed", "publish": "1"})
+    assert "msg=" in r.headers["location"]
+    page = c.get(f"/podcasts/{pid}/import").text
+    assert "Fertig" in page and "2 übernommen" in page
+    eps = c.get(f"/podcasts/{pid}/episoden").text
+    assert "Erste Folge" in eps and "Zweite Folge" in eps
+    # Podcast-Angaben nur dort gefüllt, wo nichts stand; der Titel bleibt deiner
+    allg = c.get(f"/podcasts/{pid}/allgemein").text
+    assert "TÜRSPALT IMPORT" in allg and "Alter Name" not in allg and "Glück und Beziehungen" in allg and "Ein Podcast." in allg
+    # Feed: alte GUID bleibt, beide Folgen veröffentlicht, Transkript und Kapitel hängen dran
+    slug = re.search(r'/feed/([^"]+)\.xml', c.get(f"/podcasts/{pid}/feeds").text).group(1)
+    xml = c.get(f"/feed/{slug}.xml").text
+    assert "11111111-2222-3333-4444-555555555552" in xml and "11111111-2222-3333-4444-555555555551" in xml
+    assert "podcast:transcript" in xml and "podcast:chapters" in xml
+    assert "<li>" in xml or "Punkt A" in xml
+    # Folge 2: Nummer, Staffel, Shownotes als Liste, Kapitel und Transkript
+    from app.db import SessionLocal
+    from app.models import Episode
+    with SessionLocal() as db:
+        e = db.scalar(__import__("sqlalchemy").select(Episode).where(Episode.guid == "11111111-2222-3333-4444-555555555552"))
+        assert e.number == 2 and e.season == 1 and e.status == "published" and e.duration > 40
+        assert "- Punkt A" in e.shownotes and "Link (https://x.example)" in e.shownotes
+        assert e.description == "Kurz zur zweiten Folge." and e.subtitle == "Zweiter Untertitel"
+        assert [ch["title"] for ch in e.chapter_list] == ["Start", "Thema"]
+        assert len(e.segments) == 2 and e.transcript_status == "done"
+        e1 = db.scalar(__import__("sqlalchemy").select(Episode).where(Episode.guid == "11111111-2222-3333-4444-555555555551"))
+        assert e1.description == "Kurz zur ersten Folge." and e1.number == 1
+    # Die Audiodatei wird mit der alten GUID ausgeliefert und gezählt
+    assert c.get(f"/media/{slug}/11111111-2222-3333-4444-555555555552.mp3", headers={"user-agent": APPLE}).status_code == 200
+    # Zweiter Lauf: nichts doppelt
+    c.post(f"/podcasts/{pid}/import", data={"feed_url": "https://alt.example/feed", "publish": "1"})
+    page = c.get(f"/podcasts/{pid}/import").text
+    assert "0 übernommen" in page and "2 schon vorhanden" in page
+    # Kein Feed: verständliche Fehlermeldung
+    monkeypatch.setattr(importer, "fetch_bytes", lambda url, limit_mb=20: b"<html>nope</html>")
+    c.post(f"/podcasts/{pid}/import", data={"feed_url": "https://alt.example/feed"})
+    assert "Abgebrochen" in c.get(f"/podcasts/{pid}/import").text
+
+
+def test_13_import_blocks_internal_addresses(c):
+    """Interne Adressen werden nicht abgerufen."""
+    r = c.post("/podcasts/1/import", data={"feed_url": "http://127.0.0.1:8000/healthz"})
+    assert "err=" in r.headers["location"]
+    r = c.post("/podcasts/1/import", data={"feed_url": "ftp://alt.example/feed"})
+    assert "err=" in r.headers["location"]

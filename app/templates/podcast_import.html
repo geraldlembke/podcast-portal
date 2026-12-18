@@ -1,0 +1,24 @@
+{% extends "podcast_base.html" %}{% block panel %}
+{% if imp and imp.status == 'running' %}<meta http-equiv="refresh" content="4">{% endif %}
+<h2 style="margin-top:0">Podcast importieren</h2>
+<p>Trage die RSS-Adresse des bisherigen Podcasts ein, zum Beispiel den Feed von Podigee. Das Portal übernimmt alle Folgen mit Audiodatei, Titel, Untertitel, Beschreibung, Shownotes, Nummer, Staffel, Datum, Cover, Kapiteln und Transkripten. Die Folgen-GUID bleibt gleich, damit die Hörer-Apps nach dem Umzug keine doppelten Folgen zeigen.</p>
+<p class="hint">Bei Podigee findest du die Adresse unter Podcast, Reiter „Feeds“. Das Cover, den Untertitel und weitere Angaben des Podcasts füllt der Import nur dort, wo bei dir noch nichts steht.</p>
+{% if can_edit %}
+<form method="post" action="/podcasts/{{ podcast.id }}/import">
+<div class="row"><label>Feed-Adresse</label><input type="text" name="feed_url" placeholder="https://….podigee.io/feed/mp3" value="{{ imp.url if imp else '' }}" required></div>
+<div class="row"><label></label><label style="font-weight:normal"><input type="checkbox" name="publish" value="1" checked> Folgen wie im Original veröffentlichen (sonst als Entwurf anlegen)</label></div>
+<div class="btns"><button class="btn primary" {{ 'disabled' if imp and imp.status == 'running' }}>Import starten</button></div>
+</form>
+{% endif %}
+{% if imp %}
+<h2>Stand</h2>
+<div class="card">
+<div><strong>{{ {'running': 'Läuft …', 'done': 'Fertig', 'error': 'Abgebrochen'}[imp.status] }}</strong>
+{% if imp.total %} · {{ imp.done }} von {{ imp.total }} Folgen bearbeitet{% endif %}
+· {{ imp.new }} übernommen · {{ imp.skipped }} schon vorhanden · {{ imp.failed }} mit Fehler</div>
+<pre class="mono" style="white-space:pre-wrap;margin-top:10px;max-height:320px;overflow:auto">{% for l in imp.log %}{{ l }}
+{% endfor %}</pre>
+</div>
+{% if imp.status == 'done' %}<p><a class="btn" href="/podcasts/{{ podcast.id }}/episoden">Zu den Folgen</a></p>{% endif %}
+{% endif %}
+{% endblock %}
