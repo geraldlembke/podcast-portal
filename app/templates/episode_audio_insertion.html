@@ -1,0 +1,16 @@
+{% extends "episode_base.html" %}{% block panel %}
+{% if not ads %}<p class="mut">Noch keine Werbespots vorhanden. Lade sie unter <a href="/podcasts/{{ podcast.id }}/intro-outro">Intro &amp; Outro</a> hoch.</p>
+{% else %}
+<p>Wähle die Spots für diese Folge. Sie werden fest in die Audiodatei eingebaut, mit gleicher Lautstärke wie die Folge. Die Originalaufnahme bleibt unverändert.</p>
+<form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<table><tr><th>Einbauen</th><th>Spot</th><th>Länge</th><th>Position</th><th>Zeit (nur Mitte)</th></tr>
+{% for a in ads %}{% set i = ins.get(a.id) %}<tr>
+<td><input type="checkbox" name="use_{{ a.id }}" {{ 'checked' if i }}></td><td>{{ a.name }}</td><td>{{ a.duration|mmss }}</td>
+<td><select name="pos_{{ a.id }}">{% for v,l in (('pre','Vor der Folge'),('mid','In der Mitte'),('post','Nach der Folge')) %}<option value="{{ v }}" {{ 'selected' if i and i.position==v }}>{{ l }}</option>{% endfor %}</select></td>
+<td><input type="text" name="at_{{ a.id }}" value="{{ i.at_seconds|mmss if i and i.at_seconds else '' }}" placeholder="12:30" style="width:110px"></td></tr>{% endfor %}</table>
+<div class="hint">Die Zeit bei „In der Mitte“ gilt für die Originalaufnahme, ohne Intro. Setze sie an eine Sprechpause.</div>
+{% if can_edit %}<div class="btns" style="margin-top:14px"><button class="btn primary" name="rebuild" value="1" {{ 'disabled' if not episode.audio_orig }}>Speichern und neu berechnen</button><button class="btn">Nur speichern</button></div>{% endif %}
+</fieldset></form>{% endif %}
+{% if episode.proc_status == 'processing' %}<div class="flash ok" style="margin-top:16px">Die Folge wird berechnet …</div><script>setTimeout(()=>location.reload(),4000)</script>
+{% elif episode.proc_status == 'error' %}<div class="flash err" style="margin-top:16px"><span class="mono">{{ episode.proc_message }}</span></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% macro flash(msg, err) %}
+{% if msg %}<div class="flash ok">{{ msg }}</div>{% endif %}
+{% if err %}<div class="flash err">{{ err }}</div>{% endif %}
+{% endmacro %}
+
+{% macro state_chip(e) %}
+{% set s = ep_state(e) %}
+<span class="chip {{ s }}">{{ {'published':'Veröffentlicht','scheduled':'Geplant','draft':'Entwurf'}[s] }}</span>
+{% if e.publish_at %}<span class="mut">({{ e.publish_at|berlin }})</span>{% endif %}
+{% endmacro %}
+
+{% macro chart(stats) %}
+{% set n = stats.days|length %}
+{% set totals = [] %}
+{% for i in range(n) %}{% set _ = totals.append(stats.own_series[i] + stats.ext_series[i]) %}{% endfor %}
+{% set mx = (totals|max) or 1 %}
+{% set bw = 720 / n %}
+<svg viewBox="0 0 720 170" width="100%" role="img" aria-label="Abrufe pro Tag">
+  {% for i in range(n) %}
+    {% set own = stats.own_series[i] %}{% set ext = stats.ext_series[i] %}
+    {% set h1 = 130 * own / mx %}{% set h2 = 130 * ext / mx %}
+    <rect x="{{ i * bw + 1 }}" y="{{ 140 - h1 }}" width="{{ bw - 2 }}" height="{{ h1 }}" fill="#2a3670"><title>{{ stats.days[i].strftime('%d.%m.') }}: {{ own }} eigene</title></rect>
+    <rect x="{{ i * bw + 1 }}" y="{{ 140 - h1 - h2 }}" width="{{ bw - 2 }}" height="{{ h2 }}" fill="#7f8de0"><title>{{ stats.days[i].strftime('%d.%m.') }}: {{ ext }} aus Import</title></rect>
+  {% endfor %}
+  <line x1="0" x2="720" y1="140" y2="140" stroke="#bbb"/>
+  <text x="0" y="160" font-size="12" fill="#6b6f8a">{{ stats.days[0].strftime('%d.%m.') }}</text>
+  <text x="720" y="160" font-size="12" fill="#6b6f8a" text-anchor="end">{{ stats.days[-1].strftime('%d.%m.') }}</text>
+  <text x="720" y="12" font-size="12" fill="#6b6f8a" text-anchor="end">Spitze: {{ mx }}</text>
+</svg>
+{% endmacro %}

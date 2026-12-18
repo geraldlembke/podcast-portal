@@ -1,0 +1,21 @@
+{% extends "podcast_base.html" %}{% block panel %}
+{% macro list(kind, label) %}
+<h2>{{ label }}</h2>
+<table><tr><th>Name</th><th>Länge</th><th>Vorhören</th><th></th></tr>
+{% for a in assets[kind] %}<tr><td>{{ a.name }}</td><td>{{ a.duration|mmss }}</td><td><audio controls preload="none" src="/assets/{{ a.id }}/preview" style="height:32px"></audio></td>
+<td>{% if can_edit %}<form method="post" action="/podcasts/{{ podcast.id }}/assets/{{ a.id }}/delete" onsubmit="return confirm('Wirklich löschen?')"><button class="btn small danger">Löschen</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="mut">Noch nichts hochgeladen.</td></tr>{% endfor %}</table>
+{% endmacro %}
+{% if can_edit %}
+<form method="post" enctype="multipart/form-data" action="/podcasts/{{ podcast.id }}/assets" class="btns" style="margin-bottom:10px">
+<select name="kind" style="width:200px"><option value="intro">Intro</option><option value="outro">Outro</option><option value="ad">Werbespot</option></select>
+<input type="text" name="name" placeholder="Name (zum Beispiel Sparkasse Herbst)" style="width:280px">
+<input type="file" name="file" accept="audio/*" required><button class="btn primary">Hochladen</button></form>{% endif %}
+{{ list('intro', 'Intros') }}{{ list('outro', 'Outros') }}{{ list('ad', 'Werbespots') }}
+<h2>Standard für alle Folgen</h2>
+<form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<div class="row"><label>Intro</label><select name="intro_asset_id"><option value="">kein Intro</option>{% for a in assets.intro %}<option value="{{ a.id }}" {{ 'selected' if podcast.intro_asset_id==a.id }}>{{ a.name }}</option>{% endfor %}</select></div>
+<div class="row"><label>Outro</label><select name="outro_asset_id"><option value="">kein Outro</option>{% for a in assets.outro %}<option value="{{ a.id }}" {{ 'selected' if podcast.outro_asset_id==a.id }}>{{ a.name }}</option>{% endfor %}</select></div>
+<div class="hint" style="margin-left:188px">Werbespots wählst du pro Folge im Reiter „Audio-Insertion“.</div>
+{% if can_edit %}<button class="btn primary" style="margin-top:12px">Speichern</button>{% endif %}</fieldset></form>
+{% endblock %}

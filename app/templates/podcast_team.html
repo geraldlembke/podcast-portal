@@ -1,0 +1,12 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<table><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th></th></tr>
+{% for m in members %}<tr><td>{{ m.user.name }}</td><td>{{ m.user.email }}</td><td>{{ {'owner':'Inhaber','editor':'Bearbeiter','viewer':'Leser'}[m.role] }}</td>
+<td>{% if is_owner and m.user_id != user.id %}<form method="post" action="/podcasts/{{ podcast.id }}/team/{{ m.id }}/remove"><button class="btn small danger">Entfernen</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% if is_owner %}<h2>Person hinzufügen</h2>
+<form method="post" action="/podcasts/{{ podcast.id }}/team/add">
+<div class="row"><label>E-Mail</label><input type="email" name="email" required></div>
+<div class="row"><label>Name</label><input type="text" name="name"></div>
+<div class="row"><label>Passwort</label><div><input type="password" name="password" minlength="10"><div class="hint">Nur nötig, wenn die Person noch keinen Zugang hat. Mindestens 10 Zeichen.</div></div></div>
+<div class="row"><label>Rolle</label><select name="role"><option value="editor">Bearbeiter</option><option value="viewer">Leser</option><option value="owner">Inhaber</option></select></div>
+<button class="btn primary">Hinzufügen</button></form>{% endif %}
+{% endblock %}

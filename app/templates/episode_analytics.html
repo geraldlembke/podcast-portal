@@ -1,0 +1,9 @@
+{% extends "episode_base.html" %}{% block panel %}
+{% include "_stats.html" %}
+{% if can_edit %}<h2>Zahlen aus Spotify oder Apple eintragen</h2>
+<form method="post" action="/episodes/{{ episode.id }}/stats/import" enctype="multipart/form-data">
+<div class="row"><label>Quelle</label><select name="source" style="width:220px"><option value="spotify">Spotify</option><option value="apple">Apple Podcasts</option><option value="amazon">Amazon Music</option><option value="other">Sonstige</option></select></div>
+<div class="row"><label>Exportdatei (CSV)</label><div><input type="file" name="file" accept=".csv,text/csv"><div class="hint">Exportiere die Folgen-Statistik aus Spotify for Creators oder Apple Podcasts Connect. Gebraucht werden eine Spalte mit dem Datum und eine mit den Wiedergaben.</div></div></div>
+<div class="row"><label>oder von Hand</label><div class="btns"><input type="date" name="day" style="width:180px"><input type="number" name="plays" placeholder="Wiedergaben" style="width:160px"></div></div>
+<button class="btn primary">Übernehmen</button></form>{% endif %}
+{% endblock %}

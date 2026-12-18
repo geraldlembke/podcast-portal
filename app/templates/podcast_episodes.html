@@ -1,0 +1,11 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<div class="btns" style="justify-content:space-between;margin-bottom:18px">
+{% if can_edit %}<form method="post" action="/podcasts/{{ podcast.id }}/episoden/new" class="btns">
+<input type="text" name="title" placeholder="Titel der neuen Folge" style="width:320px"><button class="btn primary">Neue Episode anlegen</button></form>{% else %}<span></span>{% endif %}
+<form method="get"><input type="text" name="q" value="{{ q }}" placeholder="Episode suchen" style="width:300px"></form></div>
+<table><tr><th>Nr.</th><th>Titel</th><th>Status</th><th>Aktion</th></tr>
+{% for e in episodes %}<tr><td>{{ e.number }}</td><td><a href="/episodes/{{ e.id }}/allgemein">{{ e.title }}</a></td>
+<td>{% from "_m.html" import state_chip %}{{ state_chip(e) }}{% if e.proc_status == 'processing' %}<span class="mut">wird berechnet …</span>{% elif e.proc_status == 'error' %}<span class="chip error">Fehler</span>{% elif not e.audio_final %}<span class="mut">ohne Audio</span>{% endif %}</td>
+<td class="btns"><a class="btn small" href="/episodes/{{ e.id }}/allgemein">Bearbeiten</a><a class="btn small" href="/episodes/{{ e.id }}/analytics">Analytics</a></td></tr>
+{% else %}<tr><td colspan="4" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
+{% endblock %}

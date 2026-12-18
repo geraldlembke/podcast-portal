@@ -1,0 +1,13 @@
+{% from "_m.html" import flash %}
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Podcast-Portal{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<div class="top"><a class="brand" href="/">Podcast-Portal</a>
+{% if user %}<nav><a href="/">Podcasts</a><a href="/einstellungen">Einstellungen</a></nav>
+<span>{{ user.name or user.email }}</span>
+<form method="post" action="/logout"><button class="btn small">Abmelden</button></form>{% endif %}</div>
+{% block crumb %}{% endblock %}
+<div class="wrap">{{ flash(msg, err) }}{% block content %}{% endblock %}</div>
+</body></html>

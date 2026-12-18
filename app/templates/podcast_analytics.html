@@ -1,0 +1,7 @@
+{% extends "podcast_base.html" %}{% block panel %}
+{% include "_stats.html" %}
+<h2>Folgen im Vergleich</h2>
+<table><tr><th>Nr.</th><th>Titel</th><th style="text-align:right">Eigene Messung</th><th style="text-align:right">Import</th><th style="text-align:right">Gesamt</th><th style="text-align:right">Seit Beginn (eigen)</th></tr>
+{% for r in stats.per_episode %}<tr><td>{{ r.episode.number }}</td><td><a href="/episodes/{{ r.episode.id }}/analytics">{{ r.episode.title }}</a></td><td style="text-align:right">{{ r.own }}</td><td style="text-align:right">{{ r.external }}</td><td style="text-align:right"><b>{{ r.total }}</b></td><td style="text-align:right">{{ r.all_time_own }}</td></tr>
+{% else %}<tr><td colspan="6" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
+{% endblock %}

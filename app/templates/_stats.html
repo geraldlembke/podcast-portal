@@ -1,0 +1,22 @@
+{% from "_m.html" import chart %}
+{% set SRC = {'spotify':'Spotify','other':'Sonstige','apple':'Apple Podcasts','amazon':'Amazon Music'} %}
+<div class="btns" style="margin-bottom:14px"><span class="mut">Zeitraum:</span>
+{% for d in (7,30,90,365) %}<a class="pill" style="{{ 'background:#1f2a5a;color:#fff' if d==days }}" href="?tage={{ d }}">{{ d }} Tage</a>{% endfor %}</div>
+<div class="tiles">
+<div class="tile"><b>{{ stats.total }}</b><span>Hörer-Abrufe gesamt</span></div>
+<div class="tile"><b>{{ stats.own_total }}</b><span>davon eigene Messung</span></div>
+<div class="tile"><b>{{ stats.external_total }}</b><span>davon aus Import (Spotify u. a.)</span></div>
+<div class="tile"><b>{{ stats.all_time_own }}</b><span>eigene Abrufe seit Beginn</span></div>
+{% if stats.feed_visitors is defined %}<div class="tile"><b>{{ stats.feed_visitors }}</b><span>Feed-Abonnenten-Geräte (ohne Bots)</span></div>{% endif %}
+</div>
+<div class="card" style="padding:14px">{{ chart(stats) }}
+<div class="hint"><span style="color:#2a3670">■</span> eigene Messung &nbsp; <span style="color:#7f8de0">■</span> aus Import</div></div>
+<div class="cols" style="grid-template-columns:1fr 1fr">
+<div><h2 style="margin-top:0">Nach App</h2><table>{% for a, n in stats.apps %}<tr><td>{{ a }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch keine Abrufe.</td></tr>{% endfor %}</table>
+<div class="hint">{{ stats.bots_filtered }} Abrufe von Bots und Diensten wurden herausgefiltert.</div></div>
+<div><h2 style="margin-top:0">Aus Import</h2><table>{% for s, n in stats.sources %}<tr><td>{{ SRC[s] }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch nichts importiert.</td></tr>{% endfor %}</table>
+{% if stats.compare %}<h2>Zum Abgleich</h2><table>{% for s, n in stats.compare %}<tr><td>{{ SRC[s] }}</td><td style="text-align:right">{{ n }}</td></tr>{% endfor %}</table>
+<div class="hint">Apple und Amazon sind in der eigenen Messung schon enthalten und werden nicht addiert.</div>{% endif %}</div></div>
+<details style="margin-top:18px"><summary class="mut">So wird gezählt</summary>
+<p class="hint">Ein Abruf zählt, wenn eine Hörer-App die Folge von vorn lädt. Dasselbe Gerät zählt pro Folge und Tag einmal. Dienste, Suchmaschinen und Prüfprogramme zählen nicht. Die IP-Adresse wird nicht gespeichert, nur ein Tages-Kürzel, das sich am nächsten Tag ändert.
+Spotify liefert Folgen aus eigenen Speichern aus. Diese Hörer tauchen bei uns nicht auf und kommen deshalb aus dem Import der Spotify-Zahlen.</p></details>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block crumb %}<div class="crumb"><a href="/">Home</a> › <a href="/">Podcasts</a> › {{ podcast.title }}</div>{% endblock %}
+{% block content %}
+<h1>Podcast-Einstellungen</h1>
+<div class="card head">
+  {% if podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="">{% else %}<div class="nocover"></div>{% endif %}
+  <div class="grow"><div class="label">Podcast:</div><div class="title">{{ podcast.title }}</div>
+    <div class="mut">{{ podcast.episodes|length }} {{ 'Folge' if podcast.episodes|length == 1 else 'Folgen' }} · <a href="/feed/{{ podcast.slug }}.xml">Feed</a> · <a href="/p/{{ podcast.slug }}">Öffentliche Seite</a></div></div>
+  <a class="btn primary" href="/podcasts/{{ podcast.id }}/analytics">Analytics</a>
+</div>
+<div class="tabs">{% for t, label in tabs %}<a class="{{ 'on' if t == tab }}" href="/podcasts/{{ podcast.id }}/{{ t }}">{{ label }}</a>{% endfor %}</div>
+<div class="panel">{% block panel %}{% endblock %}</div>
+{% endblock %}

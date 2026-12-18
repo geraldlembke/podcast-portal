@@ -1,0 +1,4 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<div class="row"><label>Öffentliche Seite</label><div><a href="/p/{{ podcast.slug }}">{{ BASE_URL }}/p/{{ podcast.slug }}</a></div></div>
+<p class="mut">Die Seite zeigt alle veröffentlichten Folgen mit Player und Transkript.</p>
+{% endblock %}

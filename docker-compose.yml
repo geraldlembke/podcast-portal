@@ -1,0 +1,32 @@
+# Vorlage für den Server. Die Werte in ${...} kommen aus der Umgebung des Projekts.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: portal
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal"]
+      interval: 10s
+      retries: 5
+  web:
+    image: ${PORTAL_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://portal:${DB_PASSWORD}@db:5432/portal
+      SECRET_KEY: ${SECRET_KEY}
+      BASE_URL: ${BASE_URL}
+      WHISPER_MODEL: ${WHISPER_MODEL:-medium}
+      MAX_UPLOAD_MB: "500"
+    volumes:
+      - data:/data
+volumes:
+  pgdata:
+  data:

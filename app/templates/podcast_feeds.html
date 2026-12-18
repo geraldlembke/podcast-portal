@@ -1,0 +1,10 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<div class="row"><label>RSS-Feed</label><div class="mono">{{ BASE_URL }}/feed/{{ podcast.slug }}.xml</div></div>
+<div class="row"><label>Podcast-GUID</label><div class="mono">{{ podcast.guid }}</div></div>
+<h2>Anmelden bei den Plattformen</h2>
+<p>Den Feed trägst du einmal bei jeder Plattform ein. Danach holen sich Spotify, Apple Podcasts und Amazon Music neue Folgen von selbst.</p>
+<ul><li><a href="https://creators.spotify.com" target="_blank" rel="noopener">Spotify for Creators</a>: „Podcast hinzufügen“, dann „Ich habe schon einen Podcast“ und den Feed einfügen.</li>
+<li><a href="https://podcastsconnect.apple.com" target="_blank" rel="noopener">Apple Podcasts Connect</a>: „+“, dann „Neue Sendung“, dann „RSS-Feed“.</li>
+<li><a href="https://podcasters.amazon.com" target="_blank" rel="noopener">Amazon Music für Podcaster</a>: „Podcast hinzufügen“ und Feed einfügen.</li></ul>
+<div class="hint">Der Feed ist erst nutzbar, wenn die Adresse des Portals öffentlich im Internet erreichbar ist (Domain mit HTTPS).</div>
+{% endblock %}

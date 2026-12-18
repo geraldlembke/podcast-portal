@@ -1,0 +1,7 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<div class="row"><label>Lautstärke angleichen</label><div><label><input type="checkbox" name="normalize" {{ 'checked' if podcast.normalize }}> Aufnahme, Intro, Outro und Spots auf denselben Wert bringen</label><div class="hint">Damit Werbespots nicht lauter oder leiser sind als die Folge.</div></div></div>
+<div class="row"><label>Zielwert (LUFS)</label><div><input type="number" step="0.5" name="target_lufs" value="{{ podcast.target_lufs }}" style="width:120px"><div class="hint">-16 ist üblich für Podcasts (Apple und Spotify). Werte zwischen -30 und -10 sind möglich.</div></div></div>
+<div class="row"><label>MP3-Qualität</label><select name="bitrate_kbps" style="width:160px">{% for b in (64,96,128,160,192) %}<option value="{{ b }}" {{ 'selected' if podcast.bitrate_kbps==b }}>{{ b }} kbit/s</option>{% endfor %}</select></div>
+{% if can_edit %}<button class="btn primary">Speichern</button>{% endif %}</fieldset></form>
+{% endblock %}

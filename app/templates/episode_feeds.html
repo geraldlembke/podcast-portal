@@ -1,0 +1,7 @@
+{% extends "episode_base.html" %}{% block panel %}
+<div class="row"><label>Im Feed</label><div>{% if episode in feed.published_episodes(podcast) %}<span class="chip published">Ja</span>{% else %}<span class="chip draft">Nein</span> <span class="mut">Nur veröffentlichte Folgen mit fertigem Audio erscheinen im Feed.</span>{% endif %}</div></div>
+<div class="row"><label>Feed</label><div class="mono">{{ BASE_URL }}/feed/{{ podcast.slug }}.xml</div></div>
+<div class="row"><label>GUID</label><div><span class="mono">{{ episode.guid }}</span><div class="hint">Diese Kennung bleibt für immer gleich. Hörer-Apps erkennen die Folge daran, auch wenn Titel oder Datei geändert werden.</div></div></div>
+<div class="row"><label>Audio-Adresse</label><div class="mono">{{ feed.media_url(podcast, episode) }}</div></div>
+<div class="row"><label>Dateigröße</label><div>{{ '%.1f'|format(episode.final_bytes/1e6) }} MB</div></div>
+{% endblock %}

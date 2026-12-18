@@ -1,0 +1,7 @@
+{% extends "episode_base.html" %}{% block panel %}
+{% if can_edit %}<form method="post" action="/episodes/{{ episode.id }}/ki" class="btns" style="margin-bottom:12px"><button class="btn small" name="what" value="kapitel" {{ 'disabled' if not episode.segments }}>✨ Kapitel aus dem Transkript vorschlagen</button></form>{% endif %}
+<form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<textarea name="chapters" rows="14" class="mono" placeholder="0:00 Begrüßung&#10;4:30 Erwartungen an Weihnachten">{{ draft_chapters if draft_chapters is defined and draft_chapters else chapter_text }}</textarea>
+<div class="hint">Eine Zeile pro Kapitel: Zeit, Leerzeichen, Titel. Die Zeiten beziehen sich auf die Originalaufnahme. Wenn Intro oder Werbespots davor liegen, rechnet das Portal sie im Feed automatisch um.</div>
+{% if can_edit %}<button class="btn primary" style="margin-top:10px">Speichern</button>{% endif %}</fieldset></form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<form method="post" enctype="multipart/form-data"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<div class="row"><label>Titel *</label><input type="text" name="title" value="{{ podcast.title }}" required></div>
+<div class="row"><label>Untertitel</label><input type="text" name="subtitle" value="{{ podcast.subtitle }}"></div>
+<div class="row"><label>Beschreibung</label><textarea name="description" rows="6">{{ podcast.description }}</textarea></div>
+<div class="row"><label>Autor</label><input type="text" name="author" value="{{ podcast.author }}"></div>
+<div class="row"><label>Kontakt-E-Mail</label><div><input type="email" name="owner_email" value="{{ podcast.owner_email }}"><div class="hint">Apple Podcasts sendet die Bestätigung an diese Adresse.</div></div></div>
+<div class="row"><label>Sprache</label><input type="text" name="language" value="{{ podcast.language }}" style="width:100px"></div>
+<div class="row"><label>Kategorie</label><input type="text" name="category" value="{{ podcast.category }}"></div>
+<div class="row"><label>Typ</label><select name="podcast_type"><option value="episodic" {{ 'selected' if podcast.podcast_type=='episodic' }}>Episodisch (neueste zuerst)</option><option value="serial" {{ 'selected' if podcast.podcast_type=='serial' }}>Serie (von vorn nach hinten)</option></select></div>
+<div class="row"><label>Website</label><input type="text" name="website" value="{{ podcast.website }}"></div>
+<div class="row"><label>Copyright</label><input type="text" name="copyright" value="{{ podcast.copyright }}"></div>
+<div class="row"><label>Schlagworte</label><input type="text" name="keywords" value="{{ podcast.keywords }}"></div>
+<div class="row"><label>Freizügige Sprache</label><label><input type="checkbox" name="explicit" {{ 'checked' if podcast.explicit }}> Dieser Podcast enthält explizite Inhalte</label></div>
+<div class="row"><label>Schreibstil für KI-Texte</label><div><textarea name="ai_style" rows="6" placeholder="Zum Beispiel: Du-Ansprache, warm, klar, ohne Fachbegriffe. Keine Floskeln.">{{ podcast.ai_style }}</textarea><div class="hint">Gilt für alle KI-Vorschläge dieses Podcasts: Titel, Beschreibung, Shownotes, Kapitel, Beitragstexte.</div></div></div>
+<div class="row"><label>Cover</label><div><input type="file" name="cover" accept="image/jpeg,image/png"><div class="hint">Quadratisch, 1400×1400 bis 3000×3000 Pixel, unter 2 MB.</div></div></div>
+{% if can_edit %}<button class="btn primary">Speichern</button>{% endif %}</fieldset></form>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_m.html" import state_chip %}
+{% block crumb %}<div class="crumb"><a href="/">Home</a> › <a href="/">Podcasts</a> › <a href="/podcasts/{{ podcast.id }}/episoden">{{ podcast.title }}</a> › {{ episode.title }}</div>{% endblock %}
+{% block content %}
+<h1>Episodeneinstellungen</h1>
+<div class="cols"><div>
+<div class="card head">
+  {% if episode.cover_path %}<img src="/cover/{{ podcast.slug }}/{{ episode.guid }}.jpg" alt="">{% elif podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="">{% else %}<div class="nocover"></div>{% endif %}
+  <div class="grow"><div class="label">Episode:</div><div class="title">{{ episode.title }}</div>{{ state_chip(episode) }}</div>
+  <div class="btns">
+    <a class="btn primary" href="/episodes/{{ episode.id }}/analytics">Analytics</a>
+    {% if can_edit %}
+      {% if episode.status != 'draft' %}
+        <details><summary class="btn">Umplanen</summary><form method="post" action="/episodes/{{ episode.id }}/publish" class="card" style="position:absolute;z-index:3;width:300px">
+          <input type="hidden" name="mode" value="schedule"><input type="datetime-local" name="publish_at" value="{{ episode.publish_at|tinput }}" required><br><br><button class="btn primary">Neu planen</button></form></details>
+        <form method="post" action="/episodes/{{ episode.id }}/withdraw" onsubmit="return confirm('Folge aus dem Feed nehmen?')"><button class="btn">Zurückziehen</button></form>
+      {% else %}
+        <details><summary class="btn primary">Veröffentlichen</summary><form method="post" action="/episodes/{{ episode.id }}/publish" class="card" style="position:absolute;z-index:3;width:320px">
+          <label><input type="radio" name="mode" value="now" checked> Jetzt</label><br>
+          <label><input type="radio" name="mode" value="schedule"> Planen für:</label>
+          <input type="datetime-local" name="publish_at"><br><br><button class="btn primary">Bestätigen</button></form></details>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+<div class="tabs">{% for t, label in tabs %}<a class="{{ 'on' if t == tab }}" href="/episodes/{{ episode.id }}/{{ t }}">{{ label }}</a>{% endfor %}</div>
+<div class="panel">{% block panel %}{% endblock %}</div>
+</div>
+<div class="card side">
+  <h3>Episoden-Details</h3>
+  <dl><dt>Episoden-ID</dt><dd>{{ episode.id }}</dd>
+  <dt>Veröffentlicht am</dt><dd>{{ episode.publish_at|berlin if episode.publish_at else '–' }}</dd>
+  <dt>Länge</dt><dd>{{ episode.duration|mmss if episode.duration else '–' }}</dd>
+  <dt>Hörer (30 Tage)</dt><dd>{{ quick.total }}</dd></dl>
+  <h3>Schnelle Aktionen</h3>
+  <a class="pill" href="/podcasts/{{ podcast.id }}/episoden">Alle Episoden</a>
+  <a class="pill" href="/episodes/{{ episode.id }}/analytics">Episoden-Analytics ansehen</a>
+  {% if ep_state(episode) == 'published' %}<a class="pill" href="/p/{{ podcast.slug }}/{{ episode.permalink }}">Episode auf der Seite ansehen</a>{% endif %}
+  {% if can_edit %}<form method="post" action="/podcasts/{{ podcast.id }}/episoden/new" style="display:inline"><button class="pill" style="border:0;cursor:pointer">Neue Episode anlegen</button></form>
+  <form method="post" action="/episodes/{{ episode.id }}/delete" style="display:inline" onsubmit="return confirm('Folge endgültig löschen?')"><button class="pill" style="border:0;cursor:pointer">Episode löschen …</button></form>{% endif %}
+</div></div>
+{% endblock %}

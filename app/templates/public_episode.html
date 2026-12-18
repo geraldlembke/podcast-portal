@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}{{ episode.seo_title or episode.title }} – {{ podcast.title }}{% endblock %}{% block content %}
+<div class="public"><a href="/p/{{ podcast.slug }}">‹ {{ podcast.title }}</a>
+<h1>{{ episode.title }}</h1><div class="mut">{{ episode.publish_at|berlin('%d.%m.%Y') }} · {{ episode.duration|mmss }}</div>
+<audio controls preload="none" src="/media/{{ podcast.slug }}/{{ episode.guid }}.mp3" style="margin:14px 0"></audio>
+<p>{{ episode.description }}</p><div>{{ (episode.shownotes or episode.summary)|md|safe }}</div>
+{% if episode.segments %}<h2>Transkript</h2>{% for s in episode.segments %}<p><span class="mut">{{ s.start|mmss }}</span> {{ s.text }}</p>{% endfor %}{% endif %}</div>{% endblock %}
