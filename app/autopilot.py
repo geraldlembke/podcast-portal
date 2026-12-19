@@ -51,14 +51,18 @@ def next_job():
     from .main import get_setting
     with SessionLocal() as db:
         key = get_setting(db, "anthropic_api_key")
-        for e in db.scalars(select(Episode).order_by(Episode.id)):
-            if e.proc_status != "done" or not e.audio_orig or not Path(e.audio_orig).exists():
-                continue
+        eps = [e for e in db.scalars(select(Episode).order_by(Episode.id))
+               if e.proc_status == "done" and e.audio_orig and Path(e.audio_orig).exists()]
+        # Kapitel zuerst: Das geht in Sekunden und braucht nur das vorhandene Transkript.
+        # Die Transkription dauert pro Folge lange und hält die Kapitel sonst tagelang auf.
+        if key:
+            for e in eps:
+                if (e.transcript_status == "done" and e.segments and not e.chapter_list
+                        and e.id not in _tried_chapters):
+                    return ("chapters", e.id)
+        for e in eps:
             if e.transcript_status == "none" and not e.segments:
                 return ("transcript", e.id)
-            if (key and e.transcript_status == "done" and e.segments and not e.chapter_list
-                    and e.id not in _tried_chapters):
-                return ("chapters", e.id)
     return None
 
 
