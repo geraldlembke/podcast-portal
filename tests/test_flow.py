@@ -526,7 +526,7 @@ def test_19_about_section(c):
     h = c.get("/").text
     assert "Über das Podcast-Studio" in h and "Was ist das Podcast-Studio?" in h
     assert "Darf ich die Inhalte zitieren?" in h
-    assert h.index('class="lead"') < h.index('class="about"')
+    assert h.index('class="pubmenu"') < h.index('class="about"')
     assert '"FAQPage"' in h
     t = c.get("/llms.txt").text
     assert "## Über das" in t and "### Welche Themen gibt es?" in t

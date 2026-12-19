@@ -1,6 +1,6 @@
 {% extends "public_base.html" %}{% block content %}
 <h1>{{ site.name }}</h1>
-{% if site.intro %}<p class="lead">{{ site.intro }}</p>{% endif %}
+<nav class="pubmenu" aria-label="Menü"><a href="/">Home</a>{% if site.about %}<a href="#ueber">Über Podcast-Studio</a>{% endif %}{% if chat %}<a href="#chat">KI-Suche</a>{% endif %}</nav>
 {% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest='{{ chat.suggestions|tojson|forceescape }}'>
 <h2>Frag die Podcasts</h2>
 <p class="mut">Stelle eine Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
