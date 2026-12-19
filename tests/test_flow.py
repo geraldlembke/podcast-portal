@@ -543,6 +543,8 @@ def test_21_chat(c, monkeypatch):
     assert j["sources"] and j["sources"][0]["url"].startswith("/p/") and j["cards"] and j["followups"] == ["Mehr dazu?", "Und Sonja?"]
     assert "FOLGEFRAGEN" not in j["answer"] and seen["model"] == "claude-haiku-5-5"
     assert "Weihnachten" in seen["system"]
+    assert j["sources"][0]["date"] and j["sources"][0]["podcast"] == "TÜRSPALT. Über Glück & Beziehungen" or j["sources"][0]["podcast"]
+    assert "chapter" in j["sources"][0]
     assert c.post("/api/chat", json={"question": "Noch eine Frage hier", "history": []}).status_code == 200
     assert c.post("/api/chat", json={"question": "Dritte Frage heute", "history": []}).status_code == 429
     assert c.post("/api/chat", json={"question": "x"}).status_code in (400, 429)

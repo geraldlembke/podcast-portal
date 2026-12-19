@@ -27,11 +27,19 @@
   function addUser(t) { var m = el("div", "msg user"); m.appendChild(el("div", "bubble", t)); log.appendChild(m); m.scrollIntoView({block: "nearest"}); }
 
   function addBot(res) {
-    var m = el("div", "msg bot"), b = el("div", "bubble"); richText(b, res.answer || "", res.sources); m.appendChild(b);
+    var m = el("div", "msg bot"), b = el("div", "bubble"); richText(b, res.answer || "Dazu habe ich in den Gesprächen nichts gefunden.", res.sources); m.appendChild(b);
     if (res.sources && res.sources.length) {
-      var src = el("div", "chat-src"); src.appendChild(el("strong", null, "Quellen: "));
-      res.sources.forEach(function (s) { var a = el("a", null, s.n + " " + s.episode + " (" + s.time + ")"); a.href = s.url; src.appendChild(a); });
-      m.appendChild(src);
+      var src = el("div", "chat-src"); src.appendChild(el("strong", null, "Fundstellen"));
+      var ul = el("ul");
+      res.sources.forEach(function (s) {
+        var li = el("li"); li.appendChild(el("span", "chat-ref", s.n));
+        var a = el("a"); a.href = s.url;
+        a.appendChild(el("strong", null, s.podcast)); a.appendChild(document.createTextNode(" · " + s.date + " · Folge „" + s.episode + "“"));
+        li.appendChild(a);
+        var k = el("div", "chat-chap", (s.chapter ? "Kapitel „" + s.chapter + "“ · " : "Folgenbeschreibung · ") + (s.time !== "0:00" ? "ab " + s.time : ""));
+        li.appendChild(k); ul.appendChild(li);
+      });
+      src.appendChild(ul); m.appendChild(src);
     }
     if (res.cards && res.cards.length) {
       var cards = el("div", "chat-cards");

@@ -90,7 +90,10 @@ a.seek:hover{text-decoration:underline}
 .chat .bubble p{margin:0 0 8px}.chat .bubble p:last-child{margin:0}
 .chat .bubble.wait{color:#777;font-style:italic}.chat .bubble.err{border-color:#d9a5a5;color:#8a2c2c}
 .chat-ref{display:inline-block;min-width:18px;padding:0 5px;margin:0 1px;border-radius:9px;background:#e8eef5;font-size:12px;text-align:center;text-decoration:none;vertical-align:super;line-height:16px}
-.chat-src{margin:6px 4px 0;font-size:13px}.chat-src a{margin-right:12px}
+.chat-src{margin:8px 4px 0;font-size:14px}.chat-src ul{list-style:none;margin:6px 0 0;padding:0}
+.chat-src li{margin:6px 0;padding-left:2px}.chat-src li .chat-ref{vertical-align:baseline;margin-right:6px}
+.chat-src a{text-decoration:none;color:inherit}.chat-src a:hover{text-decoration:underline}
+.chat-chap{margin-left:30px;color:#666;font-size:13px}
 .chat-cards{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .chat-card{display:flex;gap:10px;align-items:center;max-width:290px;padding:8px;border:1px solid #e3e3e3;border-radius:10px;background:#fff;text-decoration:none;color:inherit}
 .chat-card img{border-radius:8px;object-fit:cover}.chat-card div{display:flex;flex-direction:column;font-size:14px}
