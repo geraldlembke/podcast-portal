@@ -1262,7 +1262,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", base_url=config.BASE_URL, orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
