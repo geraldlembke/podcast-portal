@@ -1,4 +1,5 @@
-import json, re, subprocess
+import json, re, subprocess, os
+os.environ.setdefault("AUTO_PIPELINE", "0")
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -619,3 +620,27 @@ def test_22_meta_description(c):
     c.post("/logout")
     assert 'name="description" content="Einleitung Eins"' in c.get("/").text
 
+
+
+def test_90_autopilot_chapters(c, monkeypatch):
+    """Kapitel entstehen automatisch aus dem Transkript, vorhandene Kapitel bleiben unberührt."""
+    import json
+    from app import autopilot, ai, main, transcribe
+    from app.db import SessionLocal
+    from app.models import Episode
+    from sqlalchemy import select
+    with SessionLocal() as db:
+        e = db.scalars(select(Episode).where(Episode.audio_orig.is_not(None))).first()
+        eid = e.id
+        e.proc_status, e.transcript_status, e.chapters = "done", "done", "[]"
+        e.transcript_segments = json.dumps([{"start": 0, "end": 5, "text": "Hallo"}, {"start": 60, "end": 70, "text": "Thema"}])
+        main.set_setting(db, "anthropic_api_key", "sk-test")
+        db.commit()
+    monkeypatch.setattr(ai, "generate", lambda *a, **k: "0:00 Begrüßung\n1:00 Das Thema")
+    monkeypatch.setattr(transcribe, "run_for_episode", lambda i: None)
+    autopilot._tried_chapters.discard(eid)
+    autopilot.run_once(limit=3)
+    with SessionLocal() as db:
+        ch = db.get(Episode, eid).chapter_list
+    assert [x["title"] for x in ch][:2] == ["Begrüßung", "Das Thema"] and ch[1]["start"] == 60
+    assert autopilot.parse_chapter_lines("x\n0:00 A", main.parse_time) == [{"start": 0.0, "title": "A"}]

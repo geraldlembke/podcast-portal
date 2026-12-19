@@ -38,6 +38,8 @@ AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".mp4"}
 
 def _startup():
     init_db()
+    from . import autopilot
+    autopilot.start()
     # Folgen, die beim Neustart mitten in der Verarbeitung waren, als fehlerhaft markieren
     with SessionLocal() as db:
         for e in db.scalars(select(Episode).where(Episode.proc_status == "processing")):
