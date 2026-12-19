@@ -213,6 +213,13 @@ def test_06b_op3_switch(c):
     assert "op3.dev" not in c.get(f"/feed/{slug}.xml").text
 
 
+def test_06b_stats_vorlage(c):
+    r = c.get("/podcasts/1/stats/vorlage.csv")
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    assert "Folge;Datum;Wiedergaben" in r.text and "Weihnachten" in r.text
+    assert "Spotify for Creators" in c.get("/podcasts/1/analytics").text
+
+
 def test_07_public_pages_transcript_chapters(c):
     segs = "[0:00] Willkommen zur ersten Folge.\n[0:10] Es geht um Weihnachten."
     assert "msg=" in c.post("/episodes/1/transkript", data={"text": segs}).headers["location"]
@@ -596,9 +603,3 @@ def test_22_meta_description(c):
     c.post("/logout")
     assert 'name="description" content="Einleitung Eins"' in c.get("/").text
 
-
-def test_06b_stats_vorlage(c):
-    r = c.get("/podcasts/1/stats/vorlage.csv")
-    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
-    assert "Folge;Datum;Wiedergaben" in r.text and "Weihnachten" in r.text
-    assert "Spotify for Creators" in c.get("/podcasts/1/analytics").text
