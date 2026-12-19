@@ -549,3 +549,14 @@ def test_21_chat(c, monkeypatch):
     assert c.post("/api/chat", json={"question": "Dritte Frage heute", "history": []}).status_code == 429
     assert c.post("/api/chat", json={"question": "x"}).status_code in (400, 429)
     assert "/api/" in c.get("/robots.txt").text
+
+
+def test_22_meta_description(c):
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    c.post("/einstellungen/website", data={"site_name": "", "site_intro": "Einleitung Eins", "site_meta": "Meta Beschreibung Zwei", "site_about": ""})
+    c.post("/logout")
+    assert 'name="description" content="Meta Beschreibung Zwei"' in c.get("/").text
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    c.post("/einstellungen/website", data={"site_name": "", "site_intro": "Einleitung Eins", "site_meta": "", "site_about": ""})
+    c.post("/logout")
+    assert 'name="description" content="Einleitung Eins"' in c.get("/").text

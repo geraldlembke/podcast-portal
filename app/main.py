@@ -1003,7 +1003,7 @@ def public_index(request: Request, db: Session):
             if info["visible"] and mine:
                 groups.append({"id": o.id, "title": info["title"], "text": info["text"], "pods": mine})
         pods = [x for g in groups for x in g["pods"]]  # Podcasts ausgeblendeter Organisationen erscheinen hier nicht
-    desc = site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
+    desc = get_setting(db, "site_meta") or site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
     nodes = [{"@type": "WebSite", "@id": seo.url("/#website"), "name": site["name"], "url": seo.url("/"),
               "description": seo.short(desc, 300), "inLanguage": "de"}]
     if site["about"]:
@@ -1226,7 +1226,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -1243,12 +1243,12 @@ def settings_save(api_key: str = Form(""), model: str = Form(""), user: User = D
 
 
 @app.post("/einstellungen/website")
-def settings_website(site_name: str = Form(""), site_intro: str = Form(""), site_about: str = Form(""), google_verify: str = Form(""),
+def settings_website(site_name: str = Form(""), site_intro: str = Form(""), site_meta: str = Form(""), site_about: str = Form(""), google_verify: str = Form(""),
                      bing_verify: str = Form(""), impressum: str = Form(""), datenschutz: str = Form(""),
                      user: User = Depends(current_user), db: Session = Depends(get_db)):
     if not user.is_admin:
         raise HTTPException(403)
-    for k, v in (("site_name", site_name), ("site_intro", site_intro), ("site_about", site_about), ("google_verify", google_verify),
+    for k, v in (("site_name", site_name), ("site_intro", site_intro), ("site_meta", site_meta), ("site_about", site_about), ("google_verify", google_verify),
                  ("bing_verify", bing_verify), ("impressum", impressum), ("datenschutz", datenschutz)):
         set_setting(db, k, v.strip())
     return go("/einstellungen", msg="Website-Angaben gespeichert.")

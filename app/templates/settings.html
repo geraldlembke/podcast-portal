@@ -23,6 +23,7 @@
 <form method="post" action="/einstellungen/website">
 <div class="row"><label>Name der Website</label><input type="text" name="site_name" value="{{ web.site_name }}" placeholder="Podcast-Studio"></div>
 <div class="row"><label>Einleitung</label><textarea name="site_intro" rows="3" placeholder="Ein bis zwei Sätze, worum es auf der Website geht.">{{ web.site_intro }}</textarea></div>
+<div class="row"><label>Beschreibung für Suchmaschinen</label><div><textarea name="site_meta" rows="3" maxlength="400" placeholder="Wenn leer, gilt die Einleitung.">{{ web.site_meta }}</textarea><div class="hint">Erscheint als Vorschautext bei Google, Bing und beim Teilen der Startseite. Angezeigt werden meist die ersten 150 bis 160 Zeichen.</div></div></div>
 <div class="row"><label>Über die Website</label><div><textarea name="site_about" rows="14">{{ web.site_about }}</textarea><div class="hint">Erscheint unten auf der Startseite, in der llms.txt und als strukturierte Daten. Je Abschnitt eine Zeile Überschrift (am besten als Frage), darunter der Text. Abschnitte trennt eine Leerzeile.</div></div></div>
 <div class="row"><label>Google Search Console</label><div><input type="text" name="google_verify" value="{{ web.google_verify }}"><div class="hint">Nur der Inhalt des Verifizierungs-Codes (Meta-Tag „google-site-verification“).</div></div></div>
 <div class="row"><label>Bing Webmaster</label><div><input type="text" name="bing_verify" value="{{ web.bing_verify }}"><div class="hint">Code des Meta-Tags „msvalidate.01“.</div></div></div>
