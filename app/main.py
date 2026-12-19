@@ -466,6 +466,37 @@ def podcast_import(pid: int, bg: BackgroundTasks, feed_url: str = Form(...), pub
     return go(f"/podcasts/{pid}/import", msg="Der Import läuft. Diese Seite aktualisiert sich selbst.")
 
 
+@app.post("/podcasts/{pid}/stats/import")
+def podcast_stats_import(pid: int, source: str = Form(...), file: UploadFile | None = File(None), episode_id: str = Form(""),
+                         user: User = Depends(current_user), db: Session = Depends(get_db)):
+    p = need_podcast(db, user, pid, "editor")
+    back = f"/podcasts/{pid}/analytics"
+    if source not in ("spotify", "apple", "amazon", "other"):
+        raise HTTPException(400)
+    if not (file and file.filename):
+        return go(back, err="Bitte eine Exportdatei auswählen.")
+    text = file.file.read().decode("utf-8", errors="replace")
+    eps = list(db.scalars(select(Episode).where(Episode.podcast_id == p.id)))
+    try:
+        by_ep, missed, has_title = tracking.parse_stats_by_episode(text, eps)
+        if has_title:
+            if not by_ep:
+                return go(back, err="Die Folgentitel in der Datei passen zu keiner Folge dieses Podcasts.")
+            n = sum(tracking.save_external(db, eid_, source, vals) for eid_, vals in by_ep.items())
+            hint = f" {missed} Zeilen ließen sich keiner Folge zuordnen." if missed else ""
+            return go(back, msg=f"{n} Tageswerte für {len(by_ep)} Folge{'' if len(by_ep) == 1 else 'n'} übernommen.{hint}")
+        target = next((e for e in eps if str(e.id) == episode_id), None) or (eps[0] if len(eps) == 1 else None)
+        if target is None:
+            return go(back, err="Die Datei enthält keine Folgenspalte. Bitte wähle die Folge aus.")
+        vals = tracking.parse_stats_csv(text)
+    except ValueError as ex:
+        return go(back, err=str(ex))
+    if not vals:
+        return go(back, err="In der Datei wurden keine Zeilen mit Datum und Zahl gefunden.")
+    n = tracking.save_external(db, target.id, source, vals)
+    return go(back, msg=f"{n} Tageswerte für „{target.title}“ übernommen.")
+
+
 @app.post("/podcasts/{pid}/analytics/op3")
 def podcast_op3(pid: int, op3: str = Form(""), user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")

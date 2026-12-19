@@ -183,6 +183,23 @@ def test_06_import_spotify_and_apple(c):
     assert "err=" in bad.headers["location"]
 
 
+def test_06a_podcast_wide_import(c):
+    from app.db import SessionLocal
+    from app import tracking
+    csv_t = "Episode;Datum;Wiedergaben\nDas perfekte Weihnachten gibt es nur im Rückblick;19.12.2026;7\nUnbekannte Folge;19.12.2026;3\n"
+    r = c.post("/podcasts/1/stats/import", data={"source": "amazon"}, files={"file": ("t.csv", csv_t.encode("utf-8"), "text/csv")})
+    assert "msg=" in r.headers["location"], r.headers["location"]
+    with SessionLocal() as db:
+        s = tracking.episode_stats(db, 1, 30)
+    assert dict(s["platforms"]).get("amazon") == 7
+    r = c.post("/podcasts/1/stats/import", data={"source": "other", "episode_id": "1"},
+               files={"file": ("n.csv", b"Date,Plays\n2026-12-19,2\n", "text/csv")})
+    assert "msg=" in r.headers["location"]
+    bad = c.post("/podcasts/1/stats/import", data={"source": "spotify"}, files={"file": ("x.csv", b"foo,bar\n1,2\n", "text/csv")})
+    assert "err=" in bad.headers["location"]
+    assert "für alle Folgen eintragen" in c.get("/podcasts/1/analytics").text
+
+
 def test_06b_op3_switch(c):
     slug = "tuerspalt-ueber-glueck-beziehungen"
     assert "op3.dev" not in c.get(f"/feed/{slug}.xml").text

@@ -239,6 +239,45 @@ def parse_stats_csv(text: str) -> list[tuple[date, int]]:
     return sorted(out.items())
 
 
+TITLE_COLS = ("episode", "folge", "title", "titel")
+
+
+def parse_stats_by_episode(text: str, episodes: list) -> tuple[dict[int, list[tuple[date, int]]], int, bool]:
+    """Wie parse_stats_csv, ordnet aber Zeilen über eine Spalte mit Folgentitel (oder Nummer) den Folgen zu.
+    Gibt (Werte je Folge-ID, Zahl der nicht zugeordneten Zeilen, Datei hat eine Titelspalte) zurück."""
+    text = text.lstrip("\ufeff")
+    try:
+        dialect = csv.Sniffer().sniff(text[:2000], delimiters=",;\t")
+    except csv.Error:
+        dialect = csv.excel
+    rows = list(csv.reader(io.StringIO(text), dialect))
+    if not rows:
+        return {}, 0, False
+    head = [h.strip().lower() for h in rows[0]]
+    ti = next((i for i, h in enumerate(head) if any(c in h for c in TITLE_COLS)), None)
+    if ti is None:
+        return {}, 0, False
+    di = next((i for i, h in enumerate(head) if any(c in h for c in DATE_COLS)), None)
+    pi = next((i for i, h in enumerate(head) if any(c in h for c in PLAY_COLS)), None)
+    if di is None or pi is None:
+        raise ValueError("Die Datei braucht eine Spalte mit Datum und eine mit Wiedergaben (zum Beispiel „Date“ und „Plays“).")
+    out: dict[int, dict[date, int]] = defaultdict(lambda: defaultdict(int))
+    missed = 0
+    for r in rows[1:]:
+        if len(r) <= max(di, pi, ti):
+            continue
+        d, num, name = _to_date(r[di]), re.sub(r"[^\d]", "", r[pi]), r[ti].strip().lower()
+        if not (d and num and name):
+            continue
+        ep = next((e for e in episodes if e.title.strip().lower() == name), None) or \
+            next((e for e in episodes if name in e.title.strip().lower() or e.title.strip().lower() in name), None)
+        if ep is None:
+            missed += 1
+            continue
+        out[ep.id][d] += int(num)
+    return {k: sorted(v.items()) for k, v in out.items()}, missed, True
+
+
 def save_external(db: Session, episode_id: int, source: str, values: list[tuple[date, int]]) -> int:
     n = 0
     for d, plays in values:

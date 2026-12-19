@@ -5,6 +5,14 @@
 {% for r in stats.per_episode %}<tr><td>{{ r.episode.number }}</td><td><a href="/episodes/{{ r.episode.id }}/analytics">{{ r.episode.title }}</a></td><td style="text-align:right"><b>{{ r.downloads }}</b></td><td style="text-align:right">{{ r.platform }}</td><td style="text-align:right">{{ r.all_time }}</td></tr>
 {% else %}<tr><td colspan="5" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
 
+{% if can_edit %}<h2>Zahlen aus Spotify, Apple oder Amazon für alle Folgen eintragen</h2>
+<form method="post" action="/podcasts/{{ podcast.id }}/stats/import" enctype="multipart/form-data">
+<div class="row"><label>Quelle</label><select name="source" style="width:220px"><option value="spotify">Spotify</option><option value="apple">Apple Podcasts</option><option value="amazon">Amazon Music</option><option value="other">Sonstige</option></select></div>
+<div class="row"><label>Exportdatei (CSV)</label><div><input type="file" name="file" accept=".csv,text/csv" required><div class="hint">Enthält die Datei eine Spalte mit dem Folgentitel, ordnet das Portal jede Zeile der passenden Folge zu. Gebraucht werden außerdem eine Spalte mit dem Datum und eine mit den Wiedergaben.</div></div></div>
+<div class="row"><label>Folge</label><select name="episode_id" style="max-width:420px"><option value="">Aus der Datei zuordnen</option>{% for r in stats.per_episode %}<option value="{{ r.episode.id }}">{{ r.episode.number }}. {{ r.episode.title }}</option>{% endfor %}</select></div>
+<div class="hint" style="margin-bottom:10px">Die Auswahl gilt nur, wenn die Datei keine Folgenspalte hat. Die Plattformzahlen stehen getrennt von der eigenen Messung und werden nie dazugezählt.</div>
+<button class="btn primary">Übernehmen</button></form>{% endif %}
+
 <h2>Zweiter Zähler: OP3</h2>
 <form method="post" action="/podcasts/{{ podcast.id }}/analytics/op3">
 <div class="row"><label>OP3 nutzen</label><div><label><input type="checkbox" name="op3" value="1" {{ 'checked' if op3 }} {{ '' if can_edit else 'disabled' }}> OP3-Präfix in den Feed einbauen</label>
