@@ -1079,7 +1079,7 @@ def org_public(db: Session, o: Organization) -> dict:
             "text": get_setting(db, f"org_{o.id}_text")}
 
 
-DEFAULT_INTRO = "Frag die KI über mehr als 12 Jahre Podcasts zu Themen der Digitalen Transformation, KI, Lernen oder Glücksfindung"
+DEFAULT_INTRO = "Lerne aus mehr als 12 Jahren Podcasts zu: Digitale Transformation, KI, Lernen und Glücks- und Beziehungsforschung für Jung und Alt"
 
 
 DEFAULT_ABOUT = """Was ist das Podcast-Studio?
