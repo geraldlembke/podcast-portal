@@ -45,10 +45,16 @@ Unser Server speichert beim Aufruf kurzzeitig technische Daten: IP-Adresse, Datu
 Auf den öffentlichen Seiten setzen wir keine Cookies und kein Tracking durch Dritte ein. Ein technisch notwendiges Cookie gibt es nur im Anmeldebereich für Redakteurinnen und Redakteure.
 
 3. Abrufzahlen der Podcast-Folgen
-Wir zählen, wie oft eine Folge abgerufen wird. Dafür bilden wir aus IP-Adresse, Gerätekennung und einem täglich wechselnden Zufallswert eine Kennung, die sich am nächsten Tag ändert. Die IP-Adresse selbst speichern wir dafür nicht. Daraus entstehen Zahlen zu Abrufen, Podcast-Apps und Ländern, keine Profile einzelner Personen (Art. 6 Abs. 1 lit. f DSGVO).
+Wir zählen, wie oft eine Folge heruntergeladen wird. Dazu protokolliert unser Server bei jedem Abruf einer Audio-Datei den Zeitpunkt, die Folge, die Podcast-App (erkennbar an der Gerätekennung des Abrufs) und die Menge der übertragenen Daten.
+
+Aus IP-Adresse, Gerätekennung und einem täglich wechselnden Zufallswert bilden wir eine Kennung, die sich am nächsten Tag ändert. Die IP-Adresse selbst speichern wir dafür nicht. Wir können damit erkennen, ob dasselbe Gerät eine Folge am selben Tag mehrfach abruft, aber keine Person über mehrere Tage verfolgen.
+
+Ein Abruf zählt als Download, wenn mindestens 60 Sekunden Audio übertragen wurden. Dasselbe Gerät zählt pro Folge und Tag einmal. Abrufe durch Suchmaschinen, Prüfdienste und andere Programme sortieren wir aus. Wir folgen dabei den Messregeln des IAB Tech Lab für Podcasts, ohne zertifiziert zu sein.
+
+Daraus entstehen Zahlen zu Downloads und Podcast-Apps, keine Profile einzelner Personen (Art. 6 Abs. 1 lit. f DSGVO). Unser Interesse ist, den Erfolg unserer Folgen zu kennen und Werbepartnern nachvollziehbare Zahlen zu nennen.
 
 4. Podcast-Verzeichnisse und Abspielen
-Wenn Sie unseren Podcast über Apple Podcasts, Spotify oder eine andere App hören, gelten dort die Datenschutzbestimmungen des jeweiligen Anbieters. Wir erhalten von dort nur zusammengefasste Zahlen.
+Wenn Sie unseren Podcast über Apple Podcasts, Spotify, Amazon Music oder eine andere App hören, gelten dort die Datenschutzbestimmungen des jeweiligen Anbieters. Wir erhalten von dort nur zusammengefasste Zahlen, etwa die Wiedergaben je Tag, und führen sie getrennt von unseren Downloads auf.
 
 5. Hosting
 Diese Seiten laufen auf einem gemieteten Server der Hostinger International Ltd. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.
