@@ -9,8 +9,14 @@
 {% if user.is_admin %}<div class="btns"><button class="btn primary">Speichern</button></div>{% else %}<div class="hint">Nur Administratoren können das ändern.</div>{% endif %}</form>
 {% if key_hint and user.is_admin %}<div class="btns" style="margin-top:10px"><form method="post" action="/einstellungen/schluessel-testen" style="display:inline"><button class="btn small">Schlüssel testen</button></form> <form method="post" action="/einstellungen/schluessel-loeschen" style="display:inline"><button class="btn small danger">Schlüssel entfernen</button></form></div>{% endif %}</div>
 {% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Organisationen</h2>
-<p>Jeder Podcast gehört zu einer Organisation. Darüber steuerst du, wer was sehen und bearbeiten darf.</p>
-<table>{% for o, n in orgs %}<tr><td><form method="post" action="/einstellungen/organisation-umbenennen" class="btns"><input type="hidden" name="org_id" value="{{ o.id }}"><input type="text" name="name" value="{{ o.name }}" style="max-width:320px"><button class="btn small">Umbenennen</button></form></td><td class="mut">{{ n }} Podcast{{ '' if n == 1 else 's' }}</td></tr>{% endfor %}</table>
+<p>Jeder Podcast gehört zu einer Organisation. Darüber steuerst du, wer was bearbeiten darf. Ab zwei öffentlichen Podcasts erscheinen die Organisationen als Kategorien auf der Startseite.</p>
+{% for o, n in orgs %}{% set pub = orgpub[o.id] %}<div style="border-top:1px solid #ddd;padding:12px 0">
+<form method="post" action="/einstellungen/organisation-umbenennen" class="btns"><input type="hidden" name="org_id" value="{{ o.id }}"><input type="text" name="name" value="{{ o.name }}" style="max-width:320px"><button class="btn small">Umbenennen</button><span class="mut">{{ n }} Podcast{{ '' if n == 1 else 's' }}</span></form>
+<form method="post" action="/einstellungen/organisation-oeffentlich" style="margin-top:8px"><input type="hidden" name="org_id" value="{{ o.id }}">
+<div class="row"><label>Öffentlich</label><label><input type="checkbox" name="visible" {{ 'checked' if pub.visible }}> Als Kategorie auf der Startseite zeigen</label></div>
+<div class="row"><label>Titel</label><input type="text" name="title" value="{{ pub.title if pub.title != o.name else '' }}" placeholder="{{ o.name }}"></div>
+<div class="row"><label>Kurztext</label><textarea name="text" rows="2" placeholder="Ein Satz, worum es in dieser Kategorie geht.">{{ pub.text }}</textarea></div>
+<div class="btns"><button class="btn small">Öffentliche Angaben speichern</button></div></form></div>{% endfor %}
 <form method="post" action="/einstellungen/organisation-neu" class="btns" style="margin-top:14px"><input type="text" name="name" placeholder="Neue Organisation" style="max-width:320px" required><button class="btn primary">Anlegen</button></form></div>{% endif %}
 {% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Öffentliche Website und Suchmaschinen</h2>
 <p>Die Startseite, die Podcast- und Folgenseiten mit Transkripten sind öffentlich. Sitemap, robots.txt, llms.txt und strukturierte Daten entstehen automatisch.</p>

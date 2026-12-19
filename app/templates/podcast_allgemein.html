@@ -1,5 +1,6 @@
 {% extends "podcast_base.html" %}{% block panel %}
 <form method="post" enctype="multipart/form-data"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<div class="row"><label>Organisation</label><div><select name="org_id">{% for o in orgs %}<option value="{{ o.id }}" {{ 'selected' if o.id == podcast.org_id }}>{{ o.name }}</option>{% endfor %}</select><div class="hint">Bestimmt, unter welcher Kategorie der Podcast auf der öffentlichen Startseite erscheint und wer ihn bearbeiten darf.</div></div></div>
 <div class="row"><label>Titel *</label><input type="text" name="title" value="{{ podcast.title }}" required></div>
 <div class="row"><label>Untertitel</label><input type="text" name="subtitle" value="{{ podcast.subtitle }}"></div>
 <div class="row"><label>Beschreibung</label><textarea name="description" rows="6">{{ podcast.description }}</textarea></div>

@@ -445,3 +445,43 @@ def test_17_chapters_everywhere(c):
     js = c.get(f"/p/{slug}/{perma}/chapters.json").json()
     assert abs(js["chapters"][0]["startTime"] - (2.0 + shift)) < 0.2
     assert "Datenschutzerklärung" in c.get("/datenschutz").text and "Weinheim" in c.get("/impressum").text
+
+
+def test_18_categories_and_podcast_org(c):
+    """Organisation im Podcast ändern; Kategorien erscheinen erst ab zwei öffentlichen Podcasts."""
+    import re
+    from datetime import timedelta
+    from app.db import SessionLocal
+    from app.models import Podcast, Episode, Organization, now
+    from sqlalchemy import select
+    c.post("/logout")
+    r = c.get("/")
+    assert "Podcast-Studio" in r.text and "Wähle ein Thema" in r.text
+    # Anmelden (Zugangsdaten wie in den früheren Tests)
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    with SessionLocal() as db:
+        p = db.scalars(select(Podcast)).first()
+        orgs = list(db.scalars(select(Organization).order_by(Organization.name)))
+        target = [o for o in orgs if o.id != p.org_id][0]
+        pid, old_org, new_org = p.id, p.org_id, target.id
+    page = c.get(f"/podcasts/{pid}/allgemein").text
+    assert 'name="org_id"' in page
+    data = {"title": "Türspalt", "org_id": str(new_org), "language": "de", "podcast_type": "episodic"}
+    assert c.post(f"/podcasts/{pid}/allgemein", data=data).status_code == 303
+    with SessionLocal() as db:
+        assert db.get(Podcast, pid).org_id == new_org
+        # zweiten öffentlichen Podcast mit einer Folge anlegen, dann erscheinen Kategorien
+        src = db.scalars(select(Episode).where(Episode.podcast_id == pid, Episode.audio_final.is_not(None))).first()
+        p2 = Podcast(org_id=old_org, slug="zweiter", title="Zweiter Podcast")
+        db.add(p2); db.flush()
+        e2 = Episode(podcast_id=p2.id, title="Erste", permalink="erste", audio_final=src.audio_final, proc_status="done",
+                     status="published", publish_at=now() - timedelta(days=1), duration=10, final_bytes=src.final_bytes)
+        db.add(e2); db.commit()
+    c.post("/logout")
+    home = c.get("/").text
+    assert 'class="cats"' in home and "Zweiter Podcast" in home and "Türspalt" in home
+    # Kategorie ausblenden
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    assert c.post("/einstellungen/organisation-oeffentlich", data={"org_id": str(old_org), "title": "", "text": ""}).status_code == 303
+    c.post("/logout")
+    assert "Zweiter Podcast" not in c.get("/").text

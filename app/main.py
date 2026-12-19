@@ -59,6 +59,12 @@ def _startup():
                         db.add(Membership(user_id=admin.id, org_id=o.id, role="owner"))
             db.add(Setting(key="seed_orgs_v1", value="1"))
             db.commit()
+        if db.get(Setting, "seed_orgs_v1") and not db.get(Setting, "seed_orgs_v2"):
+            for o in db.scalars(select(Organization).where(func.lower(Organization.name) == "privat")):
+                if not db.get(Setting, f"org_{o.id}_visible"):
+                    db.add(Setting(key=f"org_{o.id}_visible", value="0"))
+            db.add(Setting(key="seed_orgs_v2", value="1"))
+            db.commit()
 
 
 # ---------------- Hilfen ----------------
@@ -364,6 +370,8 @@ def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(curre
         raise HTTPException(404)
     p = need_podcast(db, user, pid)
     ctx = podcast_ctx(request, db, user, p, tab)
+    if tab == "allgemein":
+        ctx["orgs"] = [o for o, r in user_orgs(db, user) if ROLES[r] >= ROLES["editor"] or o.id == p.org_id]
     if tab == "team":
         ctx["members"] = list(db.scalars(select(Membership).where(Membership.org_id == p.org_id)))
     if tab == "intro-outro":
@@ -382,9 +390,14 @@ def podcast_save(pid: int, title: str = Form(...), subtitle: str = Form(""), des
                  author: str = Form(""), owner_email: str = Form(""), language: str = Form("de"),
                  category: str = Form(""), podcast_type: str = Form("episodic"), explicit: str = Form(""),
                  website: str = Form(""), copyright: str = Form(""), keywords: str = Form(""),
-                 ai_style: str = Form(""),
+                 ai_style: str = Form(""), org_id: int | None = Form(None),
                  cover: UploadFile | None = File(None), user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")
+    if org_id and org_id != p.org_id:
+        r = role_in(db, user, org_id)
+        if not db.get(Organization, org_id) or not r or ROLES[r] < ROLES["editor"]:
+            return go(f"/podcasts/{pid}/allgemein", err="Für diese Organisation fehlt dir die Berechtigung.")
+        p.org_id = org_id
     p.ai_style = ai_style.strip()
     p.title, p.subtitle, p.description = title.strip(), subtitle.strip(), description.strip()
     p.author, p.owner_email, p.language = author.strip(), owner_email.strip(), language.strip() or "de"
@@ -894,8 +907,19 @@ def public_ep_cover(slug: str, guid: str, db: Session = Depends(get_db)):
 
 
 def site_info(db: Session) -> dict:
-    return {"name": get_setting(db, "site_name") or "Podcast-Studio", "intro": get_setting(db, "site_intro"),
+    return {"name": get_setting(db, "site_name") or "Podcast-Studio", "intro": get_setting(db, "site_intro") or DEFAULT_INTRO,
             "google_verify": get_setting(db, "google_verify"), "bing_verify": get_setting(db, "bing_verify")}
+
+
+def org_public(db: Session, o: Organization) -> dict:
+    """Öffentliche Angaben einer Organisation (Kategorie auf der Startseite). Sichtbar, solange nicht abgeschaltet."""
+    return {"visible": get_setting(db, f"org_{o.id}_visible", "1") != "0",
+            "title": get_setting(db, f"org_{o.id}_title") or o.name,
+            "text": get_setting(db, f"org_{o.id}_text")}
+
+
+DEFAULT_INTRO = ("Gespräche über Digitales, Lernen und das Leben. Mit Prof. Dr. Gerald Lembke und seinen Gästen. "
+                 "Wähle ein Thema und hör rein.")
 
 
 def live_podcasts(db: Session) -> list[tuple[Podcast, list[Episode]]]:
@@ -917,6 +941,14 @@ def public_render(request: Request, name: str, db: Session, seo_data: dict, lang
 def public_index(request: Request, db: Session):
     site = site_info(db)
     pods = live_podcasts(db)
+    groups = []
+    if len(pods) >= 2:  # Kategorien erst ab zwei öffentlichen Podcasts
+        for o in db.scalars(select(Organization).order_by(Organization.name)):
+            info = org_public(db, o)
+            mine = [(p, eps) for p, eps in pods if p.org_id == o.id]
+            if info["visible"] and mine:
+                groups.append({"id": o.id, "title": info["title"], "text": info["text"], "pods": mine})
+        pods = [x for g in groups for x in g["pods"]]  # Podcasts ausgeblendeter Organisationen erscheinen hier nicht
     desc = site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
     nodes = [{"@type": "WebSite", "@id": seo.url("/#website"), "name": site["name"], "url": seo.url("/"),
               "description": seo.short(desc, 300), "inLanguage": "de"}]
@@ -926,7 +958,7 @@ def public_index(request: Request, db: Session):
     data = {"title": site["name"], "description": seo.short(desc), "canonical": seo.url("/"),
             "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
-    return public_render(request, "public_index.html", db, data, pods=pods)
+    return public_render(request, "public_index.html", db, data, pods=pods, groups=groups)
 
 
 @app.get("/p/{slug}", response_class=HTMLResponse)
@@ -1106,7 +1138,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", orgs=orgs, web={k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -1162,6 +1194,20 @@ def org_rename(org_id: int = Form(...), name: str = Form(...), user: User = Depe
     o.name = name.strip()
     db.commit()
     return go("/einstellungen", msg="Umbenannt.")
+
+
+@app.post("/einstellungen/organisation-oeffentlich")
+def org_public_save(org_id: int = Form(...), title: str = Form(""), text: str = Form(""), visible: str = Form(""),
+                    user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    o = db.get(Organization, org_id)
+    if not o:
+        return go("/einstellungen", err="Das hat nicht geklappt.")
+    set_setting(db, f"org_{o.id}_visible", "1" if visible else "0")
+    set_setting(db, f"org_{o.id}_title", title.strip())
+    set_setting(db, f"org_{o.id}_text", text.strip())
+    return go("/einstellungen", msg=f"Öffentliche Angaben für „{o.name}“ gespeichert.")
 
 
 @app.post("/einstellungen/schluessel-testen")
