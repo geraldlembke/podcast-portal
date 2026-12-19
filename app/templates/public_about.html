@@ -1,4 +1,5 @@
 {% extends "public_base.html" %}{% block content %}
-<section class="about" aria-labelledby="ueber"><h1 id="ueber">Über das Podcast-Studio</h1>
+<section class="about" aria-labelledby="ueber"><h1 id="ueber">Über Podcast Studio</h1>
+<p class="lead">Podcast Studio ist ein Wissensmanagementprojekt vom <a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar (kompetenz-radar.de)</a>.</p>
 {% for q, a in site.about %}<h3>{{ q }}</h3><p>{{ a }}</p>{% else %}<p class="mut">Hier steht bald mehr.</p>{% endfor %}</section>
 {% endblock %}

@@ -518,7 +518,7 @@ def test_18_categories_and_podcast_org(c):
     from sqlalchemy import select
     c.post("/logout")
     r = c.get("/")
-    assert "Podcast-Studio" in r.text and 'class="topmenu"' in r.text and "Über Podcast-Studio" in r.text
+    assert "Podcast Studio" in r.text and 'class="topmenu"' in r.text and "Über Podcast Studio" in r.text
     # Anmelden (Zugangsdaten wie in den früheren Tests)
     c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
     with SessionLocal() as db:
@@ -553,7 +553,7 @@ def test_19_about_section(c):
     home = c.get("/").text
     assert 'href="/ueber"' in home and 'class="about"' not in home
     h = c.get("/ueber").text
-    assert "Über das Podcast-Studio" in h and "Was ist das Podcast-Studio?" in h
+    assert "Über Podcast Studio" in h and "Was ist das Podcast-Studio?" in h
     assert "Darf ich die Inhalte zitieren?" in h
     assert '"FAQPage"' in h
     t = c.get("/llms.txt").text

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/static/style.css">
 {% if seo.jsonld %}<script type="application/ld+json">{{ seo.jsonld|safe }}</script>{% endif %}
 </head><body class="pub">
-<header class="pubtop"><a class="brand" href="/">{{ site.name }}</a><nav class="topmenu" aria-label="Menü"><a href="/">Home</a><a href="/ueber">Über Podcast-Studio</a>{% if has_chat %}<a href="/#chat">KI-Suche</a>{% endif %}</nav></header>
+<header class="pubtop"><a class="brand" href="/">{{ site.name }}</a><nav class="topmenu" aria-label="Menü"><a href="/">Home</a><a href="/ueber">Über Podcast Studio</a>{% if has_chat %}<a href="/#chat">KI-Suche</a>{% endif %}</nav></header>
 <main class="public">{% block content %}{% endblock %}</main>
 <footer class="pubfoot"><a href="/">{{ site.name }}</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">Für KI-Assistenten</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/login" rel="nofollow">Anmelden</a></footer>
 </body></html>
