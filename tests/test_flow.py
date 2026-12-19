@@ -213,6 +213,21 @@ def test_06b_op3_switch(c):
     assert "op3.dev" not in c.get(f"/feed/{slug}.xml").text
 
 
+def test_06c_api_upload(c):
+    import re
+    r = c.post("/einstellungen/upload-schluessel")
+    tok = re.search(r"psu_[A-Za-z0-9_-]+", r.text).group(0)
+    f = {"file": ("t.csv", "Episode;Datum;Wiedergaben\nDas perfekte Weihnachten gibt es nur im Rückblick;18.12.2026;4\n".encode(), "text/csv")}
+    from fastapi.testclient import TestClient
+    from app.main import app
+    anon = TestClient(app, follow_redirects=False)
+    if True:
+        assert anon.post("/api/stats-upload", data={"podcast": "1", "source": "apple"}, files=f).status_code == 401
+        assert anon.post("/api/stats-upload", headers={"Authorization": "Bearer falsch"}, data={"podcast": "1", "source": "apple"}, files=f).status_code == 401
+        ok = anon.post("/api/stats-upload", headers={"Authorization": "Bearer " + tok}, data={"podcast": "1", "source": "apple"}, files=f)
+        assert ok.status_code == 200 and ok.json()["ok"], ok.text
+
+
 def test_06b_stats_vorlage(c):
     r = c.get("/podcasts/1/stats/vorlage.csv")
     assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]

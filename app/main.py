@@ -507,6 +507,54 @@ def podcast_stats_import(pid: int, source: str = Form(...), file: UploadFile | N
     return go(back, msg=f"{n} Tageswerte für „{target.title}“ übernommen.")
 
 
+def _token_hash(tok: str) -> str:
+    import hashlib
+    return hashlib.sha256(tok.encode()).hexdigest()
+
+
+@app.post("/einstellungen/upload-schluessel", response_class=HTMLResponse)
+def upload_key_new(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    import secrets
+    tok = "psu_" + secrets.token_urlsafe(32)
+    set_setting(db, "stats_upload_token", _token_hash(tok))
+    return HTMLResponse(
+        "<!doctype html><meta charset=utf-8><title>Upload-Schlüssel</title><body style='font-family:sans-serif;max-width:680px;margin:40px auto;padding:0 16px'>"
+        "<h1>Neuer Upload-Schlüssel</h1><p>Er wird nur jetzt angezeigt. Der alte Schlüssel gilt nicht mehr.</p>"
+        f"<p><code style='word-break:break-all;background:#eef;padding:8px;display:block'>{tok}</code></p>"
+        "<p>Er erlaubt nur das Hochladen von Plattformzahlen (CSV) und sonst nichts.</p><p><a href='/einstellungen'>Zurück</a></p>")
+
+
+@app.post("/api/stats-upload")
+def api_stats_upload(request: Request, podcast: str = Form(...), source: str = Form(...), file: UploadFile = File(...),
+                     db: Session = Depends(get_db)):
+    import hmac
+    auth = request.headers.get("authorization", "")
+    stored = get_setting(db, "stats_upload_token")
+    tok = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not stored or not tok or not hmac.compare_digest(_token_hash(tok), stored):
+        return JSONResponse({"ok": False, "error": "Schlüssel ungültig"}, status_code=401)
+    if source not in ("spotify", "apple", "amazon", "other"):
+        return JSONResponse({"ok": False, "error": "Quelle unbekannt"}, status_code=400)
+    p = db.scalar(select(Podcast).where(Podcast.slug == podcast)) or (db.get(Podcast, int(podcast)) if podcast.isdigit() else None)
+    if not p:
+        return JSONResponse({"ok": False, "error": "Podcast nicht gefunden"}, status_code=404)
+    text = file.file.read(5_000_000).decode("utf-8", errors="replace")
+    eps = list(db.scalars(select(Episode).where(Episode.podcast_id == p.id)))
+    try:
+        by_ep, missed, has_title = tracking.parse_stats_by_episode(text, eps)
+        if has_title:
+            n = sum(tracking.save_external(db, eid_, source, vals) for eid_, vals in by_ep.items())
+        elif len(eps) == 1:
+            n = tracking.save_external(db, eps[0].id, source, tracking.parse_stats_csv(text))
+        else:
+            return JSONResponse({"ok": False, "error": "Keine Folgenspalte in der Datei"}, status_code=422)
+    except ValueError as ex:
+        return JSONResponse({"ok": False, "error": str(ex)}, status_code=422)
+    return JSONResponse({"ok": True, "tageswerte": n, "nicht_zugeordnet": missed if has_title else 0})
+
+
 @app.post("/podcasts/{pid}/analytics/op3")
 def podcast_op3(pid: int, op3: str = Form(""), user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")
