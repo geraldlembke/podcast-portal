@@ -111,6 +111,8 @@ class Episode(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     podcast_id: Mapped[int] = mapped_column(ForeignKey("podcasts.id", ondelete="CASCADE"))
     guid: Mapped[str] = mapped_column(String(40), default=new_guid, unique=True)  # bleibt für immer gleich
+    # Originale Kennung aus dem alten Feed, wenn sie zu lang für Dateinamen war. Der Feed nennt sie unverändert.
+    source_guid: Mapped[str] = mapped_column(String(500), default="")
     # Allgemein
     title: Mapped[str] = mapped_column(String(300))
     subtitle: Mapped[str] = mapped_column(String(500), default="")

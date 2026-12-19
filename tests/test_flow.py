@@ -358,6 +358,9 @@ FEED = """<?xml version="1.0" encoding="UTF-8"?>
 <pubDate>Mon, 01 Jun 2026 08:00:00 +0000</pubDate><itunes:episode>1</itunes:episode>
 <description>Kurz zur ersten Folge.</description>
 <enclosure url="https://alt.example/f1.mp3" type="audio/mpeg" length="1"/></item>
+<item><title>Alte WordPress-Folge</title><guid isPermaLink="false">https://alt.example/?post_type=podcast&amp;p=7285&amp;lang=de</guid>
+<pubDate>Sun, 31 May 2026 08:00:00 +0000</pubDate><description>Mit langer Kennung.</description>
+<enclosure url="https://alt.example/f0.mp3" type="audio/mpeg" length="1"/></item>
 </channel></rss>"""
 VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nHallo und willkommen.\n\n00:00:04.500 --> 00:00:08.000\nHeute geht es ums Glück.\n"
 
@@ -386,9 +389,9 @@ def test_12_import_from_feed(c, monkeypatch):
     r = c.post(f"/podcasts/{pid}/import", data={"feed_url": "https://alt.example/feed", "publish": "1"})
     assert "msg=" in r.headers["location"]
     page = c.get(f"/podcasts/{pid}/import").text
-    assert "Fertig" in page and "2 übernommen" in page
+    assert "Fertig" in page and "3 übernommen" in page
     eps = c.get(f"/podcasts/{pid}/episoden").text
-    assert "Erste Folge" in eps and "Zweite Folge" in eps
+    assert "Erste Folge" in eps and "Zweite Folge" in eps and "Alte WordPress-Folge" in eps
     # Podcast-Angaben nur dort gefüllt, wo nichts stand; der Titel bleibt deiner
     allg = c.get(f"/podcasts/{pid}/allgemein").text
     assert "TÜRSPALT IMPORT" in allg and "Alter Name" not in allg and "Glück und Beziehungen" in allg and "Ein Podcast." in allg
@@ -398,6 +401,8 @@ def test_12_import_from_feed(c, monkeypatch):
     assert "11111111-2222-3333-4444-555555555552" in xml and "11111111-2222-3333-4444-555555555551" in xml
     assert "podcast:transcript" in xml and "podcast:chapters" in xml
     assert "<li>" in xml or "Punkt A" in xml
+    # Lange GUID: der Feed nennt die Original-Kennung, Datei und Adresse nutzen die kurze
+    assert "https://alt.example/?post_type=podcast&amp;p=7285&amp;lang=de" in xml
     # Folge 2: Nummer, Staffel, Shownotes als Liste, Kapitel und Transkript
     from app.db import SessionLocal
     from app.models import Episode
@@ -415,7 +420,7 @@ def test_12_import_from_feed(c, monkeypatch):
     # Zweiter Lauf: nichts doppelt
     c.post(f"/podcasts/{pid}/import", data={"feed_url": "https://alt.example/feed", "publish": "1"})
     page = c.get(f"/podcasts/{pid}/import").text
-    assert "0 übernommen" in page and "2 schon vorhanden" in page
+    assert "0 übernommen" in page and "3 schon vorhanden" in page
     # Kein Feed: verständliche Fehlermeldung
     monkeypatch.setattr(importer, "fetch_bytes", lambda url, limit_mb=20: b"<html>nope</html>")
     c.post(f"/podcasts/{pid}/import", data={"feed_url": "https://alt.example/feed"})

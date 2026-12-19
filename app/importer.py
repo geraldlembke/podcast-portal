@@ -309,11 +309,16 @@ def _apply_podcast(db, p: Podcast, info: dict, feed_url: str):
 def _import_episode(db, p: Podcast, it: dict, publish: bool, order: int) -> str:
     if not it["audio"]:
         raise ImportError_("Die Folge hat keine Audiodatei im Feed.")
-    guid = it["guid"] or it["audio"]
-    if len(guid) > 40:
+    source_guid = it["guid"] or it["audio"]
+    guid = source_guid
+    if len(guid) > 40:  # Dateiname und Adresse brauchen eine kurze Kennung; der Feed behält die Original-GUID
         import hashlib
         guid = hashlib.sha1(guid.encode()).hexdigest()
-    if db.scalar(select(Episode).where(Episode.guid == guid)):
+    existing = db.scalar(select(Episode).where(Episode.guid == guid))
+    if existing:
+        if guid != source_guid and not existing.source_guid:
+            existing.source_guid = source_guid  # nachtragen für früher importierte Folgen
+            db.commit()
         return "skipped"
     title = it["title"] or f"Folge {order}"
     number = it["number"] or order
@@ -330,7 +335,7 @@ def _import_episode(db, p: Podcast, it: dict, publish: bool, order: int) -> str:
         orig.unlink(missing_ok=True)
         raise
     shutil.copyfile(orig, final)
-    e = Episode(podcast_id=p.id, guid=guid, title=title[:300], subtitle=it["subtitle"][:500], description=description,
+    e = Episode(podcast_id=p.id, guid=guid, source_guid=source_guid if guid != source_guid else "", title=title[:300], subtitle=it["subtitle"][:500], description=description,
                 shownotes=shownotes, episode_type=it["type"] if it["type"] in ("full", "trailer", "bonus") else "full",
                 number=number, season=it["season"], permalink=perma, tags=it["keywords"],
                 authors=(it["author"] or p.author)[:300], explicit=it["explicit"] or p.explicit,

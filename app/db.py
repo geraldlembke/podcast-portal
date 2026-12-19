@@ -28,11 +28,13 @@ def init_db():
 def _add_missing_columns():
     """create_all legt nur neue Tabellen an. Spalten, die später dazukamen, werden hier nachgetragen."""
     insp = inspect(engine)
-    if not insp.has_table("downloads"):
-        return
-    have = {c["name"] for c in insp.get_columns("downloads")}
-    add = {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"}
-    with engine.begin() as con:
-        for name, ddl in add.items():
-            if name not in have:
-                con.execute(text(f"ALTER TABLE downloads ADD COLUMN {name} {ddl}"))
+    wanted = {"downloads": {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"},
+              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''"}}
+    for table, add in wanted.items():
+        if not insp.has_table(table):
+            continue
+        have = {c["name"] for c in insp.get_columns(table)}
+        with engine.begin() as con:
+            for name, ddl in add.items():
+                if name not in have:
+                    con.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))

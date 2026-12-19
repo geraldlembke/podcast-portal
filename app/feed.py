@@ -133,7 +133,7 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
         shown = e.shownotes or e.summary
         if shown:
             ET.SubElement(it, f"{{{NS['content']}}}encoded").text = md_lite(shown)
-        ET.SubElement(it, "guid", isPermaLink="false").text = e.guid
+        ET.SubElement(it, "guid", isPermaLink="false").text = e.source_guid or e.guid
         ET.SubElement(it, "pubDate").text = format_datetime(e.publish_at.replace(tzinfo=timezone.utc))
         ET.SubElement(it, "enclosure", url=media_url(podcast, e, op3), length=str(e.final_bytes), type="audio/mpeg")
         _t(it, "itunes:title", e.title)

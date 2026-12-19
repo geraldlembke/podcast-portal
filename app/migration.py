@@ -36,7 +36,7 @@ def own_feed_checks(p, eps) -> tuple[list[dict], dict]:
                          else f"Die Audiodatei der neuesten Folge antwortet mit Fehler {r.status_code}."))
     except Exception as ex:
         rows.append(_row("warn", "Die Audiodatei der neuesten Folge konnte nicht abgerufen werden.", str(ex)[:160]))
-    return rows, {e.guid: e.title for e in eps}
+    return rows, {(e.source_guid or e.guid): e.title for e in eps}
 
 
 def old_feed_checks(old_url: str, new_url: str, new_guids: dict) -> list[dict]:
