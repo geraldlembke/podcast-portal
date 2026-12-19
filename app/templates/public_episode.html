@@ -4,9 +4,10 @@
 <h1>{{ episode.title }}</h1>
 <div class="mut"><time datetime="{{ episode.publish_at.strftime('%Y-%m-%d') }}">{{ episode.publish_at|berlin('%d.%m.%Y') }}</time> · {{ episode.duration|mmss }} Min.{% if episode.episode_type == 'full' %} · Folge {{ episode.number }}{% endif %} · <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a></div>
 <audio id="player" controls preload="metadata" src="/media/{{ podcast.slug }}/{{ episode.guid }}.mp3" style="margin:14px 0"></audio>
+{% if chapters %}<section><h2>Kapitel</h2><ul class="chapters">{% for c in chapters %}<li><a href="#t={{ c.start|int }}" class="seek" data-t="{{ c.start }}"><span class="mut">{{ c.start|mmss }}</span> {{ c.title }}</a></li>{% endfor %}</ul></section>{% endif %}
 <p class="lead">{{ episode.description }}</p>
 {% if episode.shownotes or episode.summary %}<section><h2>Shownotes</h2>{{ (episode.shownotes or episode.summary)|md|safe }}</section>{% endif %}
-{% if chapters %}<section><h2>Kapitel</h2><ul class="chapters">{% for c in chapters %}<li><a href="#t={{ c.start|int }}" class="seek" data-t="{{ c.start }}"><span class="mut">{{ c.start|mmss }}</span> {{ c.title }}</a></li>{% endfor %}</ul></section>{% endif %}
+
 {% if paras %}<section id="transkript"><h2>Transkript</h2>{% for s in paras %}<p><a href="#t={{ s.start|int }}" class="seek mut" data-t="{{ s.start }}">{{ s.start|mmss }}</a> {{ s.text }}</p>{% endfor %}
 <p class="mut small">Download: <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.vtt">VTT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.srt">SRT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/episode.md">Text (Markdown)</a></p></section>{% endif %}
 </article>
