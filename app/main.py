@@ -1124,6 +1124,8 @@ def live_podcasts(db: Session) -> list[tuple[Podcast, list[Episode]]]:
 
 def public_render(request: Request, name: str, db: Session, seo_data: dict, lang: str = "de", **ctx):
     ctx.update(site=site_info(db), seo=seo_data, lang=lang, user=None)
+    if "has_chat" not in ctx:
+        ctx["has_chat"] = bool(chat_config(db)["enabled"] and live_podcasts(db))
     r = templates.TemplateResponse(request, name, ctx)
     r.headers["Cache-Control"] = "public, max-age=300"
     return r
@@ -1132,20 +1134,12 @@ def public_render(request: Request, name: str, db: Session, seo_data: dict, lang
 def public_index(request: Request, db: Session):
     site = site_info(db)
     pods = live_podcasts(db)
-    groups = []
-    if len(pods) >= 2:  # Kategorien erst ab zwei öffentlichen Podcasts
-        for o in db.scalars(select(Organization).order_by(Organization.name)):
-            info = org_public(db, o)
-            mine = [(p, eps) for p, eps in pods if p.org_id == o.id]
-            if info["visible"] and mine:
-                groups.append({"id": o.id, "title": info["title"], "text": info["text"], "pods": mine})
-        pods = [x for g in groups for x in g["pods"]]  # Podcasts ausgeblendeter Organisationen erscheinen hier nicht
+    if len(pods) >= 2:  # Podcasts ausgeblendeter Organisationen erscheinen hier nicht
+        vis = {o.id for o in db.scalars(select(Organization)) if org_public(db, o)["visible"]}
+        pods = [(p, eps) for p, eps in pods if p.org_id in vis]
     desc = get_setting(db, "site_meta") or site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
     nodes = [{"@type": "WebSite", "@id": seo.url("/#website"), "name": site["name"], "url": seo.url("/"),
               "description": seo.short(desc, 300), "inLanguage": "de"}]
-    if site["about"]:
-        nodes.append({"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in site["about"]]})
     if pods:
         nodes.append({"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i, "url": feed.page_url(p), "name": p.title} for i, (p, _) in enumerate(pods, 1)]})
@@ -1153,8 +1147,20 @@ def public_index(request: Request, db: Session):
             "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
     cc = chat_config(db)
-    return public_render(request, "public_index.html", db, data, pods=pods, groups=groups,
+    return public_render(request, "public_index.html", db, data, pods=pods,
                          chat=cc if (cc["enabled"] and pods) else None)
+
+
+@app.get("/ueber", response_class=HTMLResponse)
+def ueber(request: Request, db: Session = Depends(get_db)):
+    site = site_info(db)
+    nodes = []
+    if site["about"]:
+        nodes.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in site["about"]]})
+    data = {"title": "Über das Podcast-Studio – " + site["name"], "description": seo.short(site["about"][0][1]) if site["about"] else site["name"],
+            "canonical": seo.url("/ueber"), "jsonld": seo.graph(*nodes) if nodes else ""}
+    return public_render(request, "public_about.html", db, data)
 
 
 @app.post("/api/chat")

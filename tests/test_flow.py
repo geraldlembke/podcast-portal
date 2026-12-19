@@ -513,7 +513,7 @@ def test_18_categories_and_podcast_org(c):
     from sqlalchemy import select
     c.post("/logout")
     r = c.get("/")
-    assert "Podcast-Studio" in r.text and "Wähle ein Thema" in r.text
+    assert "Podcast-Studio" in r.text and 'class="topmenu"' in r.text and "Über Podcast-Studio" in r.text
     # Anmelden (Zugangsdaten wie in den früheren Tests)
     c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
     with SessionLocal() as db:
@@ -536,7 +536,7 @@ def test_18_categories_and_podcast_org(c):
         db.add(e2); db.commit()
     c.post("/logout")
     home = c.get("/").text
-    assert 'class="cats"' in home and "Zweiter Podcast" in home and "Türspalt" in home
+    assert 'class="cats"' not in home and "Zweiter Podcast" in home and "Türspalt" in home
     # Kategorie ausblenden
     c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
     assert c.post("/einstellungen/organisation-oeffentlich", data={"org_id": str(old_org), "title": "", "text": ""}).status_code == 303
@@ -545,10 +545,11 @@ def test_18_categories_and_podcast_org(c):
 
 
 def test_19_about_section(c):
-    h = c.get("/").text
+    home = c.get("/").text
+    assert 'href="/ueber"' in home and 'class="about"' not in home
+    h = c.get("/ueber").text
     assert "Über das Podcast-Studio" in h and "Was ist das Podcast-Studio?" in h
     assert "Darf ich die Inhalte zitieren?" in h
-    assert h.index('class="pubmenu"') < h.index('class="about"')
     assert '"FAQPage"' in h
     t = c.get("/llms.txt").text
     assert "## Über das" in t and "### Welche Themen gibt es?" in t
@@ -558,7 +559,7 @@ def test_19_about_section(c):
     r = c.post("/einstellungen/website", data={"site_name": "", "site_intro": "", "site_about": "Eigene Frage?\nEigene Antwort."})
     assert r.status_code == 303
     c.post("/logout")
-    h2 = c.get("/").text
+    h2 = c.get("/ueber").text
     assert "Eigene Frage?" in h2 and "Was ist das Podcast-Studio?" not in h2
 
 

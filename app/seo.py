@@ -173,7 +173,8 @@ def robots_txt() -> str:
 
 def sitemap_xml(pods: list[tuple[Podcast, list[Episode]]]) -> str:
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-           f"<url><loc>{escape(url('/'))}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"]
+           f"<url><loc>{escape(url('/'))}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
+           f"<url><loc>{escape(url('/ueber'))}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>"]
     for p, eps in pods:
         last = iso(eps[0].publish_at) if eps else ""
         out.append(f"<url><loc>{escape(feed.page_url(p))}</loc>" + (f"<lastmod>{last}</lastmod>" if last else "")
