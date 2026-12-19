@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h1>Analytics: alle Podcasts</h1>
+<div class="card">
+<h2 style="margin-top:0">Podcasts im Vergleich</h2>
+<table><tr><th>Podcast</th><th style="text-align:right">Downloads im Zeitraum</th><th style="text-align:right">Plattform-Wiedergaben</th><th style="text-align:right">Downloads seit Beginn</th><th style="text-align:right">Feed-Abonnenten-Geräte</th></tr>
+{% for r in rows %}<tr><td><a href="/podcasts/{{ r.podcast.id }}/analytics">{{ r.podcast.title }}</a></td><td style="text-align:right"><b>{{ r.downloads }}</b></td><td style="text-align:right">{{ r.platform_total }}</td><td style="text-align:right">{{ r.all_time }}</td><td style="text-align:right">{{ r.feed_visitors }}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">Noch keine Podcasts.</td></tr>{% endfor %}</table>
+<div class="hint">Downloads sind die eigene Messung nach IAB-Regeln. Plattform-Wiedergaben kommen aus Spotify, Apple und Amazon und sind eine andere Größe. Beide Zahlen werden nie zusammengerechnet.</div>
+</div>
+<div class="card">
+{% include "_stats.html" %}
+</div>
+{% endblock %}

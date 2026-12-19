@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <div class="top"><a class="brand" href="/">Podcast-Portal</a>
-{% if user %}<nav><a href="/">Podcasts</a><a href="/einstellungen">Einstellungen</a></nav>
+{% if user %}<nav><a href="/">Podcasts</a><a href="/analytics">Analytics</a><a href="/einstellungen">Einstellungen</a></nav>
 <span>{{ user.name or user.email }}</span>
 <form method="post" action="/logout"><button class="btn small">Abmelden</button></form>{% endif %}</div>
 {% block crumb %}{% endblock %}

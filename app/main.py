@@ -364,6 +364,18 @@ def podcast_episodes(request: Request, pid: int, q: str = "", user: User = Depen
     return render(request, "podcast_episodes.html", **podcast_ctx(request, db, user, p, "episoden", episodes=eps, q=q))
 
 
+@app.get("/analytics", response_class=HTMLResponse)
+def analytics_overview(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    days = int(request.query_params.get("tage", "30"))
+    pods = []
+    for o, role in user_orgs(db, user):
+        pods += list(db.scalars(select(Podcast).where(Podcast.org_id == o.id).order_by(Podcast.title)))
+    ids = [e for (e,) in db.execute(select(Episode.id).where(Episode.podcast_id.in_([p.id for p in pods])))] if pods else []
+    rows = [{"podcast": p, **{k: v for k, v in tracking.podcast_stats(db, p.id, days).items()
+                              if k in ("downloads", "platform_total", "all_time", "feed_visitors")}} for p in pods]
+    return render(request, "analytics_overview.html", stats=tracking._stats(db, ids, days), days=days, rows=rows)
+
+
 @app.get("/podcasts/{pid}/{tab}", response_class=HTMLResponse)
 def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     if tab not in {t for t, _ in PODCAST_TABS} | {"analytics"}:

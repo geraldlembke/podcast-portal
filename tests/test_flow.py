@@ -159,6 +159,8 @@ def test_05_publish_feed_and_tracking(c):
         assert not any("1.2.3.4" in (d.visitor + d.user_agent) for d in rows)
     # Verwaltungsseiten
     assert c.get("/episodes/1/analytics").status_code == 200
+    ov = c.get("/analytics")
+    assert ov.status_code == 200 and "alle Podcasts" in ov.text and "Downloads (eigene Messung)" in ov.text
     html = c.get("/podcasts/1/analytics").text
     assert "Apple Podcasts" in html and "Overcast" in html
 
