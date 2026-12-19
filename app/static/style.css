@@ -109,3 +109,6 @@ a.seek:hover{text-decoration:underline}
 
 .topmenu{display:flex;flex-wrap:wrap;gap:6px}.topmenu a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-weight:600;font-size:15px}.topmenu a:hover{background:#fff;color:#151d44}
 .public .podlist-h{margin:34px 0 6px}
+.pubtop .projekt{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font-size:14px;font-weight:400;color:#cfd8e6;white-space:nowrap}
+.pubtop .projekt img{display:block;border-radius:6px}
+.pubtop .brandbox{display:flex;align-items:center;flex-wrap:wrap}

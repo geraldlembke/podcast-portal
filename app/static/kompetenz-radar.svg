@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kompetenz-Radar">
+  <rect width="64" height="64" rx="13" fill="#0c1d35"/>
+  <g transform="translate(32,32) scale(.82) translate(-32,-32)">
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <circle cx="32" cy="32" r="17.5" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="3"/>
+  <circle cx="32" cy="32" r="8" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="3"/>
+  <path d="M32 32 L32 5 A27 27 0 0 1 51.1 12.9 Z" fill="#fab219"/>
+  <circle cx="44.5" cy="20" r="5" fill="#fab219"/>
+  </g>
+</svg>
