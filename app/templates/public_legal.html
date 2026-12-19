@@ -1,0 +1,4 @@
+{% extends "public_base.html" %}{% block content %}
+<h1>{{ heading }}</h1>
+{% if text %}<div style="white-space:pre-wrap">{{ text }}</div>{% else %}<p class="mut">Dieser Text wird noch ergänzt.</p>{% endif %}
+{% endblock %}

@@ -8,5 +8,19 @@
 <div class="row"><label>Modell</label><input type="text" name="model" value="{{ model }}"></div>
 {% if user.is_admin %}<div class="btns"><button class="btn primary">Speichern</button></div>{% else %}<div class="hint">Nur Administratoren können das ändern.</div>{% endif %}</form>
 {% if key_hint and user.is_admin %}<div class="btns" style="margin-top:10px"><form method="post" action="/einstellungen/schluessel-testen" style="display:inline"><button class="btn small">Schlüssel testen</button></form> <form method="post" action="/einstellungen/schluessel-loeschen" style="display:inline"><button class="btn small danger">Schlüssel entfernen</button></form></div>{% endif %}</div>
+{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Organisationen</h2>
+<p>Jeder Podcast gehört zu einer Organisation. Darüber steuerst du, wer was sehen und bearbeiten darf.</p>
+<table>{% for o, n in orgs %}<tr><td><form method="post" action="/einstellungen/organisation-umbenennen" class="btns"><input type="hidden" name="org_id" value="{{ o.id }}"><input type="text" name="name" value="{{ o.name }}" style="max-width:320px"><button class="btn small">Umbenennen</button></form></td><td class="mut">{{ n }} Podcast{{ '' if n == 1 else 's' }}</td></tr>{% endfor %}</table>
+<form method="post" action="/einstellungen/organisation-neu" class="btns" style="margin-top:14px"><input type="text" name="name" placeholder="Neue Organisation" style="max-width:320px" required><button class="btn primary">Anlegen</button></form></div>{% endif %}
+{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Öffentliche Website und Suchmaschinen</h2>
+<p>Die Startseite, die Podcast- und Folgenseiten mit Transkripten sind öffentlich. Sitemap, robots.txt, llms.txt und strukturierte Daten entstehen automatisch.</p>
+<form method="post" action="/einstellungen/website">
+<div class="row"><label>Name der Website</label><input type="text" name="site_name" value="{{ web.site_name }}" placeholder="Podcast-Studio"></div>
+<div class="row"><label>Einleitung</label><textarea name="site_intro" rows="3" placeholder="Ein bis zwei Sätze, worum es auf der Website geht.">{{ web.site_intro }}</textarea></div>
+<div class="row"><label>Google Search Console</label><div><input type="text" name="google_verify" value="{{ web.google_verify }}"><div class="hint">Nur der Inhalt des Verifizierungs-Codes (Meta-Tag „google-site-verification“).</div></div></div>
+<div class="row"><label>Bing Webmaster</label><div><input type="text" name="bing_verify" value="{{ web.bing_verify }}"><div class="hint">Code des Meta-Tags „msvalidate.01“.</div></div></div>
+<div class="row"><label>Impressum</label><textarea name="impressum" rows="8">{{ web.impressum }}</textarea></div>
+<div class="row"><label>Datenschutz</label><textarea name="datenschutz" rows="8">{{ web.datenschutz }}</textarea></div>
+<div class="btns"><button class="btn primary">Speichern</button></div></form></div>{% endif %}
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
 {% endblock %}

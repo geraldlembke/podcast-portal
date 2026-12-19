@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ lang or 'de' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+<link rel="canonical" href="{{ seo.canonical }}">
+<meta name="robots" content="{{ seo.robots or 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1' }}">
+<meta property="og:site_name" content="{{ site.name }}"><meta property="og:type" content="{{ seo.og_type or 'website' }}">
+<meta property="og:title" content="{{ seo.title }}"><meta property="og:description" content="{{ seo.description }}">
+<meta property="og:url" content="{{ seo.canonical }}"><meta property="og:locale" content="{{ 'de_DE' if (lang or 'de').startswith('de') else lang }}">
+{% if seo.image %}<meta property="og:image" content="{{ seo.image }}"><meta name="twitter:image" content="{{ seo.image }}">{% endif %}
+<meta name="twitter:card" content="{{ 'summary_large_image' if seo.image else 'summary' }}"><meta name="twitter:title" content="{{ seo.title }}"><meta name="twitter:description" content="{{ seo.description }}">
+{% if seo.published %}<meta property="article:published_time" content="{{ seo.published }}">{% endif %}
+{% for feed_url, feed_title in seo.feeds or [] %}<link rel="alternate" type="application/rss+xml" title="{{ feed_title }}" href="{{ feed_url }}">{% endfor %}
+{% if seo.markdown %}<link rel="alternate" type="text/markdown" href="{{ seo.markdown }}">{% endif %}
+{% if site.google_verify %}<meta name="google-site-verification" content="{{ site.google_verify }}">{% endif %}
+{% if site.bing_verify %}<meta name="msvalidate.01" content="{{ site.bing_verify }}">{% endif %}
+<link rel="stylesheet" href="/static/style.css">
+{% if seo.jsonld %}<script type="application/ld+json">{{ seo.jsonld|safe }}</script>{% endif %}
+</head><body class="pub">
+<header class="pubtop"><a class="brand" href="/">{{ site.name }}</a></header>
+<main class="public">{% block content %}{% endblock %}</main>
+<footer class="pubfoot"><a href="/">{{ site.name }}</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">Für KI-Assistenten</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/login" rel="nofollow">Anmelden</a></footer>
+</body></html>

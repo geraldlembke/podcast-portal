@@ -52,7 +52,7 @@ def test_01_setup_login_and_podcast(c):
 
 def test_02_login_logout(c):
     c.post("/logout")
-    assert c.get("/").status_code == 303
+    assert c.get("/").status_code == 200 and "noindex" not in c.get("/").text
     r = c.post("/login", data={"email": "g@example.de", "password": "falsch"})
     assert "err=" in r.headers["location"]
     r = c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
@@ -378,3 +378,41 @@ def test_14_save_after_ai_suggestion(c, monkeypatch):
     monkeypatch.setattr(ai, "generate", lambda *a, **k: "0:00 Start\n1:00 Thema")
     page = c.post("/episodes/1/ki", data={"what": "kapitel"}).text
     assert 'action="/episodes/1/kapitel"' in page
+
+
+def test_15_organisations(c):
+    r = c.post("/einstellungen/organisation-neu", data={"name": "DHBW"})
+    assert "msg=" in r.headers["location"]
+    r = c.post("/einstellungen/organisation-neu", data={"name": "dhbw"})
+    assert "err=" in r.headers["location"]
+    page = c.get("/einstellungen").text
+    assert "DHBW" in page and "Neue Organisation" in page
+
+
+def test_16_seo_geo(c):
+    """Öffentliche Seiten tragen Metadaten, strukturierte Daten, Sitemap, robots.txt und llms.txt."""
+    import json as _json
+    c.post("/logout")
+    robots = c.get("/robots.txt").text
+    assert "Sitemap:" in robots and "Disallow: /einstellungen" in robots
+    sm = c.get("/sitemap.xml")
+    assert sm.status_code == 200 and "<urlset" in sm.text
+    urls = re.findall(r"<loc>([^<]+)</loc>", sm.text)
+    ep_urls = [u for u in urls if u.count("/") >= 5 and "/p/" in u]
+    assert ep_urls, urls
+    path = "/" + ep_urls[0].split("/", 3)[3]
+    page = c.get(path).text
+    assert '<link rel="canonical"' in page and 'property="og:title"' in page and "application/ld+json" in page
+    blob = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1)
+    graph = _json.loads(blob)["@graph"]
+    assert any(n["@type"] == "PodcastEpisode" and n["associatedMedia"]["@type"] == "AudioObject" for n in graph)
+    assert any(n["@type"] == "BreadcrumbList" for n in graph)
+    md = c.get(path + "/episode.md")
+    assert md.status_code == 200 and md.text.startswith("# ")
+    llms = c.get("/llms.txt").text
+    assert llms.startswith("# ") and "episode.md" in llms
+    assert "#" in c.get("/llms-full.txt").text
+    home = c.get("/").text
+    assert "<h1>" in home and "application/ld+json" in home
+    assert c.get("/impressum").status_code == 200 and c.get("/datenschutz").status_code == 200
+    assert c.get("/podcasts/1/episoden", follow_redirects=False).status_code == 303

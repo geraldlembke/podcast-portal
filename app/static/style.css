@@ -61,3 +61,15 @@ td{padding:10px;border-bottom:1px solid #eee;vertical-align:middle}
 audio{width:100%}
 
 .cols>*{min-width:0}
+
+/* Öffentliche Seiten */
+body.pub{background:#fff}
+.pubtop{background:#151d44;padding:12px 28px}.pubtop .brand{color:#fff;text-decoration:none}
+.pubfoot{max-width:760px;margin:30px auto;padding:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.public .lead{font-size:18px}
+.crumbs{font-size:14px;color:var(--mut);margin-bottom:10px}.crumbs a{color:var(--mut)}
+.public .pod{border-bottom:1px solid var(--line);padding:18px 0}
+.public .head img{width:120px;height:120px}
+.public ul.eplist,.public ul.chapters{padding-left:20px}
+.public .small{font-size:14px}
+.public article.ep{border:1px solid var(--line);background:#fff}

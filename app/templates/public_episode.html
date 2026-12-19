@@ -1,6 +1,14 @@
-{% extends "base.html" %}{% block title %}{{ episode.seo_title or episode.title }} – {{ podcast.title }}{% endblock %}{% block content %}
-<div class="public"><a href="/p/{{ podcast.slug }}">‹ {{ podcast.title }}</a>
-<h1>{{ episode.title }}</h1><div class="mut">{{ episode.publish_at|berlin('%d.%m.%Y') }} · {{ episode.duration|mmss }}</div>
+{% extends "public_base.html" %}{% block content %}
+<nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a> › {{ episode.title }}</nav>
+<article>
+<h1>{{ episode.title }}</h1>
+<div class="mut"><time datetime="{{ episode.publish_at.strftime('%Y-%m-%d') }}">{{ episode.publish_at|berlin('%d.%m.%Y') }}</time> · {{ episode.duration|mmss }} Min.{% if episode.episode_type == 'full' %} · Folge {{ episode.number }}{% endif %} · <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a></div>
 <audio controls preload="none" src="/media/{{ podcast.slug }}/{{ episode.guid }}.mp3" style="margin:14px 0"></audio>
-<p>{{ episode.description }}</p><div>{{ (episode.shownotes or episode.summary)|md|safe }}</div>
-{% if episode.segments %}<h2>Transkript</h2>{% for s in episode.segments %}<p><span class="mut">{{ s.start|mmss }}</span> {{ s.text }}</p>{% endfor %}{% endif %}</div>{% endblock %}
+<p class="lead">{{ episode.description }}</p>
+{% if episode.shownotes or episode.summary %}<section><h2>Shownotes</h2>{{ (episode.shownotes or episode.summary)|md|safe }}</section>{% endif %}
+{% if chapters %}<section><h2>Kapitel</h2><ul class="chapters">{% for c in chapters %}<li><span class="mut">{{ c.start|mmss }}</span> {{ c.title }}</li>{% endfor %}</ul></section>{% endif %}
+{% if paras %}<section id="transkript"><h2>Transkript</h2>{% for s in paras %}<p><span class="mut">{{ s.start|mmss }}</span> {{ s.text }}</p>{% endfor %}
+<p class="mut small">Download: <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.vtt">VTT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.srt">SRT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/episode.md">Text (Markdown)</a></p></section>{% endif %}
+</article>
+{% if more %}<section><h2>Weitere Folgen</h2><ul class="eplist">{% for e in more %}<li><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

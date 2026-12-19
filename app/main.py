@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from . import config, audio, feed, security, tracking
+from . import config, audio, feed, security, tracking, seo
 from .db import SessionLocal, init_db
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, now)
 
@@ -46,6 +46,19 @@ def _startup():
         for e in db.scalars(select(Episode).where(Episode.transcript_status == "processing")):
             e.transcript_status = "error"
         db.commit()
+        # Einmalig: Standard-Organisationen anlegen (nur wenn schon ein Konto existiert)
+        if db.scalar(select(func.count()).select_from(User)) and not db.get(Setting, "seed_orgs_v1"):
+            have = {o.name.lower() for o in db.scalars(select(Organization))}
+            admin = db.scalar(select(User).where(User.is_admin.is_(True)).order_by(User.id))
+            for name in ("DHBW", "Kompetenz-Radar", "Privat", "MMK-Medienprojekte"):
+                if name.lower() not in have:
+                    o = Organization(name=name)
+                    db.add(o)
+                    db.flush()
+                    if admin:
+                        db.add(Membership(user_id=admin.id, org_id=o.id, role="owner"))
+            db.add(Setting(key="seed_orgs_v1", value="1"))
+            db.commit()
 
 
 # ---------------- Hilfen ----------------
@@ -132,7 +145,10 @@ def go(url: str, msg: str = "", err: str = "") -> RedirectResponse:
 async def guard(request: Request, call_next):
     if request.method == "POST" and not security.csrf_ok(request):
         return PlainTextResponse("Anfrage von fremder Seite abgelehnt.", status_code=403)
-    return await call_next(request)
+    resp = await call_next(request)
+    if request.url.path.startswith(seo.ADMIN_PREFIXES):
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
 
 
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
@@ -289,12 +305,21 @@ def logout():
 # ---------------- Podcasts ----------------
 
 @app.get("/", response_class=HTMLResponse)
-def home(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def home(request: Request, db: Session = Depends(get_db)):
+    uid = security.read_cookie(request.cookies.get(security.COOKIE))
+    user = db.get(User, uid) if uid else None
+    if not user:
+        if not db.scalar(select(func.count()).select_from(User)):
+            return go("/setup")
+        return public_index(request, db)
+    request.state.user = user
     orgs = user_orgs(db, user)
     pods = []
     for o, role in orgs:
         pods += [(p, role) for p in db.scalars(select(Podcast).where(Podcast.org_id == o.id).order_by(Podcast.title))]
-    return render(request, "podcasts.html", pods=pods, orgs=orgs)
+    r = render(request, "podcasts.html", pods=pods, orgs=orgs)
+    r.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return r
 
 
 @app.post("/podcasts/new")
@@ -680,8 +705,8 @@ async def insertion_save(request: Request, eid: int, bg: BackgroundTasks, user: 
 # ---- Veröffentlichen ----
 
 @app.post("/episodes/{eid}/publish")
-def episode_publish(eid: int, mode: str = Form("now"), publish_at: str = Form(""), user: User = Depends(current_user),
-                    db: Session = Depends(get_db)):
+def episode_publish(eid: int, bg: BackgroundTasks, mode: str = Form("now"), publish_at: str = Form(""),
+                    user: User = Depends(current_user), db: Session = Depends(get_db)):
     e = need_episode(db, user, eid, "editor")
     if e.proc_status != "done" or not e.audio_final:
         return go(f"/episodes/{eid}/medien", err="Die Folge kann erst veröffentlicht werden, wenn die Audiodatei fertig berechnet ist.")
@@ -694,6 +719,7 @@ def episode_publish(eid: int, mode: str = Form("now"), publish_at: str = Form(""
         e.publish_at, e.status = t, "scheduled"
     else:
         e.publish_at, e.status = now(), "published"
+        bg.add_task(seo.ping_indexnow, [feed.page_url(e.podcast, e), feed.page_url(e.podcast), seo.url("/sitemap.xml")])
     db.commit()
     return go(f"/episodes/{eid}/allgemein", msg="Veröffentlicht." if mode != "schedule" else "Geplant.")
 
@@ -854,16 +880,121 @@ def public_ep_cover(slug: str, guid: str, db: Session = Depends(get_db)):
     return FileResponse(e.cover_path, media_type="image/jpeg")
 
 
+def site_info(db: Session) -> dict:
+    return {"name": get_setting(db, "site_name") or "Podcast-Studio", "intro": get_setting(db, "site_intro"),
+            "google_verify": get_setting(db, "google_verify"), "bing_verify": get_setting(db, "bing_verify")}
+
+
+def live_podcasts(db: Session) -> list[tuple[Podcast, list[Episode]]]:
+    out = []
+    for p in db.scalars(select(Podcast).order_by(Podcast.title)):
+        eps = feed.published_episodes(p)
+        if eps:
+            out.append((p, eps))
+    return out
+
+
+def public_render(request: Request, name: str, db: Session, seo_data: dict, lang: str = "de", **ctx):
+    ctx.update(site=site_info(db), seo=seo_data, lang=lang, user=None)
+    r = templates.TemplateResponse(request, name, ctx)
+    r.headers["Cache-Control"] = "public, max-age=300"
+    return r
+
+
+def public_index(request: Request, db: Session):
+    site = site_info(db)
+    pods = live_podcasts(db)
+    desc = site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
+    nodes = [{"@type": "WebSite", "@id": seo.url("/#website"), "name": site["name"], "url": seo.url("/"),
+              "description": seo.short(desc, 300), "inLanguage": "de"}]
+    if pods:
+        nodes.append({"@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "url": feed.page_url(p), "name": p.title} for i, (p, _) in enumerate(pods, 1)]})
+    data = {"title": site["name"], "description": seo.short(desc), "canonical": seo.url("/"),
+            "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
+            "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
+    return public_render(request, "public_index.html", db, data, pods=pods)
+
+
 @app.get("/p/{slug}", response_class=HTMLResponse)
 def public_page(request: Request, slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    return render(request, "public_podcast.html", podcast=p, episodes=feed.published_episodes(p))
+    eps = feed.published_episodes(p)
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p))])
+    data = {"title": f"{p.title} – Podcast" + (f": {p.subtitle}" if p.subtitle else ""),
+            "description": seo.short(p.description or p.subtitle or p.title), "canonical": feed.page_url(p),
+            "image": feed.cover_url(p), "jsonld": seo.graph(seo.podcast_ld(p, eps), crumbs),
+            "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
+    return public_render(request, "public_podcast.html", db, data, lang=p.language, podcast=p, episodes=eps)
 
 
 @app.get("/p/{slug}/{perma}", response_class=HTMLResponse)
 def public_episode_page(request: Request, slug: str, perma: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    return render(request, "public_episode.html", podcast=p, episode=public_episode(db, p, perma))
+    e = public_episode(db, p, perma)
+    page = feed.page_url(p, e)
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p)), (e.title, page)])
+    chapters = [{"start": float(c.get("start", 0)), "title": c.get("title", "")} for c in e.chapter_list]
+    data = {"title": (e.seo_title or e.title) + f" – {p.title}", "canonical": page, "og_type": "article",
+            "description": seo.short(e.seo_description or e.description or e.summary or e.title),
+            "image": feed.cover_url(p, e) or feed.cover_url(p), "published": seo.iso(e.publish_at),
+            "jsonld": seo.graph(seo.episode_ld(p, e), crumbs), "markdown": page + "/episode.md",
+            "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
+    more = [x for x in feed.published_episodes(p) if x.id != e.id][:5]
+    return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e,
+                         chapters=chapters, paras=seo.paragraphs(e.segments), more=more)
+
+
+@app.get("/p/{slug}/{perma}/episode.md")
+def public_episode_md(slug: str, perma: str, db: Session = Depends(get_db)):
+    p = public_podcast(db, slug)
+    return Response(seo.episode_markdown(p, public_episode(db, p, perma)), media_type="text/markdown; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=300"})
+
+
+@app.get("/robots.txt")
+def robots():
+    return PlainTextResponse(seo.robots_txt(), headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/sitemap.xml")
+def sitemap(db: Session = Depends(get_db)):
+    return Response(seo.sitemap_xml(live_podcasts(db)), media_type="application/xml; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=900"})
+
+
+@app.get("/llms.txt")
+def llms(db: Session = Depends(get_db)):
+    site = site_info(db)
+    return PlainTextResponse(seo.llms_txt(site["name"], site["intro"], live_podcasts(db)), media_type="text/plain; charset=utf-8",
+                             headers={"Cache-Control": "public, max-age=900"})
+
+
+@app.get("/llms-full.txt")
+def llms_full(db: Session = Depends(get_db)):
+    return PlainTextResponse(seo.llms_full(live_podcasts(db)), media_type="text/plain; charset=utf-8",
+                             headers={"Cache-Control": "public, max-age=900"})
+
+
+@app.get("/indexnow-{key}.txt")
+def indexnow_file(key: str):
+    if key != seo.indexnow_key():
+        raise HTTPException(404)
+    return PlainTextResponse(key)
+
+
+@app.get("/impressum", response_class=HTMLResponse)
+def impressum(request: Request, db: Session = Depends(get_db)):
+    data = {"title": "Impressum – " + site_info(db)["name"], "description": "Impressum", "canonical": seo.url("/impressum"),
+            "robots": "noindex,follow"}
+    return public_render(request, "public_legal.html", db, data, heading="Impressum", text=get_setting(db, "impressum"))
+
+
+@app.get("/datenschutz", response_class=HTMLResponse)
+def datenschutz(request: Request, db: Session = Depends(get_db)):
+    data = {"title": "Datenschutz – " + site_info(db)["name"], "description": "Datenschutzerklärung",
+            "canonical": seo.url("/datenschutz"), "robots": "noindex,follow"}
+    return public_render(request, "public_legal.html", db, data, heading="Datenschutz", text=get_setting(db, "datenschutz"))
 
 
 @app.get("/p/{slug}/{perma}/transcript.vtt")
@@ -969,7 +1100,8 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 @app.get("/einstellungen", response_class=HTMLResponse)
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
-    return render(request, "settings.html", key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
+    return render(request, "settings.html", orgs=orgs, web={k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -983,6 +1115,48 @@ def settings_save(api_key: str = Form(""), model: str = Form(""), user: User = D
     if model.strip():
         set_setting(db, "ai_model", model.strip())
     return go("/einstellungen", msg="Gespeichert.")
+
+
+@app.post("/einstellungen/website")
+def settings_website(site_name: str = Form(""), site_intro: str = Form(""), google_verify: str = Form(""),
+                     bing_verify: str = Form(""), impressum: str = Form(""), datenschutz: str = Form(""),
+                     user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    for k, v in (("site_name", site_name), ("site_intro", site_intro), ("google_verify", google_verify),
+                 ("bing_verify", bing_verify), ("impressum", impressum), ("datenschutz", datenschutz)):
+        set_setting(db, k, v.strip())
+    return go("/einstellungen", msg="Website-Angaben gespeichert.")
+
+
+@app.post("/einstellungen/organisation-neu")
+def org_new(name: str = Form(...), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    name = name.strip()
+    if not name:
+        return go("/einstellungen", err="Bitte einen Namen eingeben.")
+    if db.scalar(select(func.count()).select_from(Organization).where(func.lower(Organization.name) == name.lower())):
+        return go("/einstellungen", err="Diese Organisation gibt es schon.")
+    o = Organization(name=name)
+    db.add(o)
+    db.flush()
+    db.add(Membership(user_id=user.id, org_id=o.id, role="owner"))
+    db.commit()
+    return go("/einstellungen", msg=f"Organisation „{name}“ angelegt.")
+
+
+@app.post("/einstellungen/organisation-umbenennen")
+def org_rename(org_id: int = Form(...), name: str = Form(...), user: User = Depends(current_user),
+               db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    o = db.get(Organization, org_id)
+    if not o or not name.strip():
+        return go("/einstellungen", err="Das hat nicht geklappt.")
+    o.name = name.strip()
+    db.commit()
+    return go("/einstellungen", msg="Umbenannt.")
 
 
 @app.post("/einstellungen/schluessel-testen")

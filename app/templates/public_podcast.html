@@ -1,8 +1,14 @@
-{% extends "base.html" %}{% block title %}{{ podcast.title }}{% endblock %}{% block content %}
-<div class="public"><div class="head">{% if podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="">{% endif %}
-<div class="grow"><h1 style="margin:0">{{ podcast.title }}</h1><div class="mut">{{ podcast.subtitle }}</div></div></div>
-<p>{{ podcast.description }}</p><p><a class="btn" href="/feed/{{ podcast.slug }}.xml">RSS-Feed</a></p>
-{% for e in episodes %}<div class="ep"><div class="label">{{ e.publish_at|berlin('%d.%m.%Y') }} · {{ e.duration|mmss }}</div>
-<h2 style="margin:4px 0"><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></h2><div>{{ e.subtitle }}</div>
-<audio controls preload="none" src="/media/{{ podcast.slug }}/{{ e.guid }}.mp3"></audio></div>
-{% else %}<p class="mut">Noch keine Folgen veröffentlicht.</p>{% endfor %}</div>{% endblock %}
+{% extends "public_base.html" %}{% block content %}
+<nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › {{ podcast.title }}</nav>
+<div class="head">{% if podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="Cover des Podcasts {{ podcast.title }}" width="160" height="160">{% endif %}
+<div class="grow"><h1 style="margin:0">{{ podcast.title }}</h1>{% if podcast.subtitle %}<div class="mut">{{ podcast.subtitle }}</div>{% endif %}
+{% if podcast.author %}<div class="mut">Von {{ podcast.author }}</div>{% endif %}</div></div>
+<div class="desc">{{ podcast.description|md|safe }}</div>
+<p><a class="btn" href="/feed/{{ podcast.slug }}.xml">RSS-Feed abonnieren</a></p>
+<h2>Alle Folgen</h2>
+{% for e in episodes %}<article class="ep"><div class="label"><time datetime="{{ e.publish_at.strftime('%Y-%m-%d') }}">{{ e.publish_at|berlin('%d.%m.%Y') }}</time> · {{ e.duration|mmss }} Min.</div>
+<h3 style="margin:4px 0"><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></h3><div>{{ (e.description or e.subtitle)|truncate(240) }}</div>
+<audio controls preload="none" src="/media/{{ podcast.slug }}/{{ e.guid }}.mp3"></audio>
+{% if e.segments %}<a class="small" href="/p/{{ podcast.slug }}/{{ e.permalink }}#transkript">Transkript lesen</a>{% endif %}</article>
+{% else %}<p class="mut">Noch keine Folgen veröffentlicht.</p>{% endfor %}
+{% endblock %}
