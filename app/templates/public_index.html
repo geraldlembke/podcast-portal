@@ -1,5 +1,5 @@
 {% extends "public_base.html" %}{% block content %}
-<h1>{{ site.name }}</h1>
+<h1>{{ site.intro }}</h1>
 {% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest='{{ chat.suggestions|tojson|forceescape }}'>
 <h2>Frag die Podcasts</h2>
 <p class="mut">Stelle eine Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>

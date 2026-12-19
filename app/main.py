@@ -1067,7 +1067,7 @@ def public_ep_cover(slug: str, guid: str, db: Session = Depends(get_db)):
 
 
 def site_info(db: Session) -> dict:
-    return {"name": get_setting(db, "site_name") or "Podcast-Studio", "intro": get_setting(db, "site_intro") or DEFAULT_INTRO,
+    return {"name": get_setting(db, "site_name") or "Podcast Studio", "intro": get_setting(db, "site_intro") or DEFAULT_INTRO,
             "about": seo.about_blocks(get_setting(db, "site_about") or DEFAULT_ABOUT),
             "google_verify": get_setting(db, "google_verify"), "bing_verify": get_setting(db, "bing_verify")}
 
