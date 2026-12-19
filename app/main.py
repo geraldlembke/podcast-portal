@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from . import config, audio, feed, security, tracking, seo
+from . import legal, config, audio, feed, security, tracking, seo
 from .db import SessionLocal, init_db
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, now)
 
@@ -597,6 +597,17 @@ def episode_save(eid: int, title: str = Form(...), subtitle: str = Form(""), des
 _proc_lock = threading.Semaphore(1)  # eine Berechnung gleichzeitig, schont den Server
 
 
+def embed_chapters(e: Episode) -> None:
+    """Schreibt die Kapitelmarken als ID3-Kapitel in die fertige MP3 (Apple Podcasts, Overcast, Pocket Casts lesen sie dort)."""
+    if not e.audio_final or not Path(e.audio_final).exists():
+        return
+    try:
+        audio.write_id3_chapters(Path(e.audio_final), [(c["start"], c["title"]) for c in e.final_chapters], e.duration or 0.0)
+        e.final_bytes = Path(e.audio_final).stat().st_size
+    except Exception as ex:  # Kapitel sind eine Zugabe: ein Fehler hier darf die Folge nicht blockieren
+        e.proc_message = f"Kapitelmarken konnten nicht in die Datei geschrieben werden: {str(ex)[:300]}"
+
+
 def process_episode(eid: int):
     with _proc_lock, SessionLocal() as db:
         e = db.get(Episode, eid)
@@ -624,6 +635,7 @@ def process_episode(eid: int):
             e.audio_final, e.duration, e.final_bytes = str(out), res.duration, out.stat().st_size
             e.timeline = json.dumps([{"orig": q.orig_start, "final": q.final_start} for q in res.parts if q.kind == "main"])
             e.proc_status = "done"
+            embed_chapters(e)
             e.proc_message = f"Fertig: {fmt_time(res.duration)}, {e.final_bytes / 1e6:.1f} MB."
         except Exception as ex:  # Fehler sichtbar machen statt still zu scheitern
             e.proc_status, e.proc_message = "error", str(ex)[:1500]
@@ -755,8 +767,9 @@ def chapters_save(eid: int, chapters: str = Form(""), user: User = Depends(curre
         if m and (t := parse_time(m.group(1))) is not None:
             out.append({"start": t, "title": m.group(2).strip()})
     e.chapters = json.dumps(sorted(out, key=lambda c: c["start"]), ensure_ascii=False)
+    embed_chapters(e)
     db.commit()
-    return go(f"/episodes/{eid}/kapitel", msg=f"{len(out)} Kapitel gespeichert. Die Zeiten beziehen sich auf die Originalaufnahme und werden bei Spots automatisch verschoben.")
+    return go(f"/episodes/{eid}/kapitel", msg=f"{len(out)} Kapitel gespeichert und in die Audiodatei geschrieben. Die Zeiten beziehen sich auf die Originalaufnahme und werden bei Spots automatisch verschoben.")
 
 
 @app.post("/episodes/{eid}/transkript")
@@ -934,7 +947,7 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
     e = public_episode(db, p, perma)
     page = feed.page_url(p, e)
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p)), (e.title, page)])
-    chapters = [{"start": float(c.get("start", 0)), "title": c.get("title", "")} for c in e.chapter_list]
+    chapters = e.final_chapters
     data = {"title": (e.seo_title or e.title) + f" – {p.title}", "canonical": page, "og_type": "article",
             "description": seo.short(e.seo_description or e.description or e.summary or e.title),
             "image": feed.cover_url(p, e) or feed.cover_url(p), "published": seo.iso(e.publish_at),
@@ -942,7 +955,7 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
     more = [x for x in feed.published_episodes(p) if x.id != e.id][:5]
     return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e,
-                         chapters=chapters, paras=seo.paragraphs(e.segments), more=more)
+                         chapters=chapters, paras=seo.paragraphs(e.final_segments), more=more)
 
 
 @app.get("/p/{slug}/{perma}/episode.md")
@@ -987,41 +1000,33 @@ def indexnow_file(key: str):
 def impressum(request: Request, db: Session = Depends(get_db)):
     data = {"title": "Impressum – " + site_info(db)["name"], "description": "Impressum", "canonical": seo.url("/impressum"),
             "robots": "noindex,follow"}
-    return public_render(request, "public_legal.html", db, data, heading="Impressum", text=get_setting(db, "impressum"))
+    return public_render(request, "public_legal.html", db, data, heading="Impressum", text=get_setting(db, "impressum") or legal.IMPRESSUM)
 
 
 @app.get("/datenschutz", response_class=HTMLResponse)
 def datenschutz(request: Request, db: Session = Depends(get_db)):
     data = {"title": "Datenschutz – " + site_info(db)["name"], "description": "Datenschutzerklärung",
             "canonical": seo.url("/datenschutz"), "robots": "noindex,follow"}
-    return public_render(request, "public_legal.html", db, data, heading="Datenschutz", text=get_setting(db, "datenschutz"))
+    return public_render(request, "public_legal.html", db, data, heading="Datenschutz", text=get_setting(db, "datenschutz") or legal.DATENSCHUTZ)
 
 
 @app.get("/p/{slug}/{perma}/transcript.vtt")
 def public_vtt(slug: str, perma: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    return Response(feed.transcript_vtt(public_episode(db, p, perma).segments), media_type="text/vtt; charset=utf-8")
+    return Response(feed.transcript_vtt(public_episode(db, p, perma).final_segments), media_type="text/vtt; charset=utf-8")
 
 
 @app.get("/p/{slug}/{perma}/transcript.srt")
 def public_srt(slug: str, perma: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    return Response(feed.transcript_srt(public_episode(db, p, perma).segments), media_type="application/x-subrip; charset=utf-8")
+    return Response(feed.transcript_srt(public_episode(db, p, perma).final_segments), media_type="application/x-subrip; charset=utf-8")
 
 
 @app.get("/p/{slug}/{perma}/chapters.json")
 def public_chapters(slug: str, perma: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
     e = public_episode(db, p, perma)
-    tl = json.loads(e.timeline or "[]")
-
-    def mapper(t: float) -> float:
-        best = None
-        for part in tl:
-            if part["orig"] is not None and part["orig"] <= t + 1e-6:
-                best = part
-        return best["final"] + (t - best["orig"]) if best else t
-    return JSONResponse(feed.chapters_json(e, mapper), media_type="application/json+chapters")
+    return JSONResponse(feed.chapters_json(e), media_type="application/json+chapters")
 
 
 @app.get("/healthz")
@@ -1055,7 +1060,7 @@ def transcript_export(eid: int, fmt: str, user: User = Depends(current_user), db
         return Response(e.transcript_text, media_type="text/plain; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="{e.permalink}.txt"'})
     if fmt in ("srt", "vtt"):
-        body = feed.transcript_srt(e.segments) if fmt == "srt" else feed.transcript_vtt(e.segments)
+        body = feed.transcript_srt(e.final_segments) if fmt == "srt" else feed.transcript_vtt(e.final_segments)
         return Response(body, media_type="text/plain; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="{e.permalink}.{fmt}"'})
     raise HTTPException(404)

@@ -135,3 +135,27 @@ def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | Non
         cmd += ["-metadata", f"artist={artist}"]
     _run(cmd + [str(out_mp3)])
     return BuildResult(duration=probe_duration(out_mp3), parts=parts)
+
+
+def write_id3_chapters(path: Path, chapters: list[tuple[float, str]], duration: float) -> None:
+    """Schreibt Kapitel (CHAP/CTOC) in die ID3-Kopfzeile einer MP3. Der Ton wird nicht neu berechnet."""
+    from mutagen.id3 import ID3, ID3NoHeaderError, CHAP, CTOC, CTOCFlags, TIT2
+    try:
+        tags = ID3(str(path))
+    except ID3NoHeaderError:
+        tags = ID3()
+    for key in [k for k in tags.keys() if k.startswith(("CHAP", "CTOC"))]:
+        del tags[key]
+    chapters = sorted(chapters)
+    if chapters:
+        ids = []
+        total_ms = int(round(duration * 1000))
+        for i, (start, title) in enumerate(chapters):
+            end = chapters[i + 1][0] if i + 1 < len(chapters) else duration
+            cid = f"chp{i}"
+            ids.append(cid)
+            tags.add(CHAP(element_id=cid, start_time=int(round(start * 1000)), end_time=max(int(round(end * 1000)), total_ms if i + 1 == len(chapters) else 0),
+                          start_offset=0xFFFFFFFF, end_offset=0xFFFFFFFF, sub_frames=[TIT2(encoding=3, text=[title])]))
+        tags.add(CTOC(element_id="toc", flags=CTOCFlags.TOP_LEVEL | CTOCFlags.ORDERED, child_element_ids=ids,
+                      sub_frames=[TIT2(encoding=3, text=["Kapitel"])]))
+    tags.save(str(path), v2_version=3)

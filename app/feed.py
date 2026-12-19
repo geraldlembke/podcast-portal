@@ -14,6 +14,7 @@ NS = {
     "content": "http://purl.org/rss/1.0/modules/content/",
     "atom": "http://www.w3.org/2005/Atom",
     "podcast": "https://podcastindex.org/namespace/1.0",
+    "psc": "http://podlove.org/simple-chapters",
 }
 for k, v in NS.items():
     ET.register_namespace(k, v)
@@ -75,12 +76,9 @@ def published_episodes(podcast: Podcast) -> list[Episode]:
     return sorted(eps, key=lambda e: e.publish_at, reverse=True)
 
 
-def chapters_json(ep: Episode, build_map=None) -> dict:
-    chs = []
-    for c in ep.chapter_list:
-        t = float(c.get("start", 0))
-        chs.append({"startTime": round(build_map(t) if build_map else t, 1), "title": c.get("title", "")})
-    return {"version": "1.2.0", "chapters": sorted(chs, key=lambda c: c["startTime"])}
+def chapters_json(ep: Episode) -> dict:
+    chs = [{"startTime": round(c["start"], 1), "title": c["title"]} for c in ep.final_chapters]
+    return {"version": "1.2.0", "chapters": chs}
 
 
 def build_feed(podcast: Podcast) -> bytes:
@@ -151,6 +149,10 @@ def build_feed(podcast: Podcast) -> bytes:
             _t(it, "podcast:transcript", url=f"{page_url(podcast, e)}/transcript.srt", type="application/x-subrip", language=podcast.language)
         if e.chapter_list:
             _t(it, "podcast:chapters", url=f"{page_url(podcast, e)}/chapters.json", type="application/json+chapters")
+            # Podlove Simple Chapters: Spotify liest Kapitel von fremden Hostern in diesem Format
+            psc = _t(it, "psc:chapters", version="1.2")
+            for c in e.final_chapters:
+                _t(psc, "psc:chapter", start=_ts(c["start"], False), title=c["title"])
     ET.indent(rss)
     return b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(rss, encoding="utf-8")
 

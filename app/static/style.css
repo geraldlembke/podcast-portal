@@ -73,3 +73,6 @@ body.pub{background:#fff}
 .public ul.eplist,.public ul.chapters{padding-left:20px}
 .public .small{font-size:14px}
 .public article.ep{border:1px solid var(--line);background:#fff}
+a.seek{text-decoration:none;color:inherit}
+a.seek:hover{text-decoration:underline}
+.chapters li{margin:4px 0}

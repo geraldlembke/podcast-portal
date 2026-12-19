@@ -157,6 +157,23 @@ class Episode(Base):
     def chapter_list(self) -> list[dict]:
         return json.loads(self.chapters or "[]")
 
+    def to_final(self, t: float) -> float:
+        """Rechnet eine Zeit der Originalaufnahme in die Zeit der fertigen Datei um (Intro und Spots verschieben alles)."""
+        best = None
+        for part in json.loads(self.timeline or "[]"):
+            if part.get("orig") is not None and part["orig"] <= t + 1e-6:
+                best = part
+        return best["final"] + (t - best["orig"]) if best else t
+
+    @property
+    def final_chapters(self) -> list[dict]:
+        out = [{"start": round(self.to_final(float(c.get("start", 0))), 3), "title": c.get("title", "")} for c in self.chapter_list]
+        return sorted(out, key=lambda c: c["start"])
+
+    @property
+    def final_segments(self) -> list[dict]:
+        return [{**x, "start": self.to_final(x["start"]), "end": self.to_final(x["end"])} for x in self.segments]
+
     @property
     def transcript_text(self) -> str:
         return "\n".join(s["text"].strip() for s in self.segments)

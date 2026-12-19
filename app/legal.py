@@ -1,0 +1,65 @@
+"""Vorgabetexte für Impressum und Datenschutz. Sie erscheinen, solange unter Einstellungen kein eigener Text eingetragen ist."""
+
+IMPRESSUM = """Angaben nach § 5 DDG
+
+Anbieter
+Steinbeis Transferzentrum Digitale Medien und Kommunikation
+Leitung: Prof. Dr. Gerald Lembke
+Johannisbeerweg 13
+69469 Weinheim
+E-Mail: Gerald.Lembke@learnact.eu
+
+Rechtsträger
+Steinbeis GmbH & Co. KG für Technologietransfer
+Adornostraße 8, 70599 Stuttgart
+Registergericht: Amtsgericht Stuttgart, HRA 12 480
+Umsatzsteuer-Identifikationsnummer: DE190606404
+Persönlich haftende Gesellschafterin: Steinbeis Verwaltungs-GmbH, Amtsgericht Stuttgart, HRB 18715
+Geschäftsführung: Markus Graf, Uwe Haug, Edwin Jettinger, Ralf Lauterwasser, Jörg Schlusen, Sandra Stein
+
+Inhaltlich verantwortlich nach § 18 Abs. 2 MStV
+Prof. Dr. Gerald Lembke, Anschrift wie oben.
+Berufsbezeichnung: Professor (verliehen in Deutschland).
+
+Streitbeilegung
+Die EU-Kommission stellt eine Plattform zur Online-Streitbeilegung bereit: https://ec.europa.eu/consumers/odr. Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+
+Haftung für Inhalte
+Für eigene Inhalte gelten die allgemeinen Gesetze. Fremde Informationen, die wir übermitteln oder speichern, müssen wir nicht laufend überwachen. Bei Hinweisen auf Rechtsverstöße entfernen wir die betroffenen Inhalte umgehend.
+
+Haftung für Links
+Für verlinkte Seiten sind deren Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar. Werden uns welche bekannt, entfernen wir den Link.
+
+Urheberrecht
+Die Inhalte dieser Seiten, auch Texte, Audio und Transkripte, unterliegen dem deutschen Urheberrecht. Eine Verwertung über die gesetzlichen Grenzen hinaus braucht unsere schriftliche Zustimmung.
+"""
+
+DATENSCHUTZ = """Datenschutzerklärung
+Stand: Dezember 2026
+
+1. Verantwortlicher
+Steinbeis Transferzentrum Digitale Medien und Kommunikation, Leitung Prof. Dr. Gerald Lembke, Johannisbeerweg 13, 69469 Weinheim, E-Mail: Gerald.Lembke@learnact.eu. Rechtsträger ist die Steinbeis GmbH & Co. KG für Technologietransfer, Adornostraße 8, 70599 Stuttgart.
+
+2. Was passiert, wenn Sie diese Seiten besuchen
+Unser Server speichert beim Aufruf kurzzeitig technische Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse und den Browsertyp. Das ist nötig, um die Seiten auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 lit. f DSGVO). Diese Protokolle werden nach kurzer Zeit gelöscht.
+Auf den öffentlichen Seiten setzen wir keine Cookies und kein Tracking durch Dritte ein. Ein technisch notwendiges Cookie gibt es nur im Anmeldebereich für Redakteurinnen und Redakteure.
+
+3. Abrufzahlen der Podcast-Folgen
+Wir zählen, wie oft eine Folge abgerufen wird. Dafür bilden wir aus IP-Adresse, Gerätekennung und einem täglich wechselnden Zufallswert eine Kennung, die sich am nächsten Tag ändert. Die IP-Adresse selbst speichern wir dafür nicht. Daraus entstehen Zahlen zu Abrufen, Podcast-Apps und Ländern, keine Profile einzelner Personen (Art. 6 Abs. 1 lit. f DSGVO).
+
+4. Podcast-Verzeichnisse und Abspielen
+Wenn Sie unseren Podcast über Apple Podcasts, Spotify oder eine andere App hören, gelten dort die Datenschutzbestimmungen des jeweiligen Anbieters. Wir erhalten von dort nur zusammengefasste Zahlen.
+
+5. Hosting
+Diese Seiten laufen auf einem gemieteten Server der Hostinger International Ltd. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.
+
+6. Suchmaschinen und KI-Assistenten
+Die öffentlichen Seiten dürfen von Suchmaschinen und KI-Diensten gelesen werden. Neue Folgen melden wir über das Protokoll IndexNow an Suchmaschinen. Dabei werden nur Internetadressen von Folgenseiten übermittelt, keine Daten von Besuchern.
+
+7. Kontaktaufnahme
+Wenn Sie uns schreiben, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten (Art. 6 Abs. 1 lit. b oder f DSGVO). Wir löschen sie, sobald der Zweck entfällt und keine Aufbewahrungsfristen entgegenstehen.
+
+8. Ihre Rechte
+Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine erteilte Einwilligung können Sie jederzeit widerrufen. Wenden Sie sich dazu an die oben genannte E-Mail-Adresse.
+Beschwerden richten Sie an die zuständige Aufsichtsbehörde: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart.
+"""

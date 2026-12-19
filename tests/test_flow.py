@@ -416,3 +416,32 @@ def test_16_seo_geo(c):
     assert "<h1>" in home and "application/ld+json" in home
     assert c.get("/impressum").status_code == 200 and c.get("/datenschutz").status_code == 200
     assert c.get("/podcasts/1/episoden", follow_redirects=False).status_code == 303
+
+
+def test_17_chapters_everywhere(c):
+    import io
+    from mutagen.id3 import ID3
+    from app.db import SessionLocal
+    from app.models import Episode
+    from sqlalchemy import select
+    with SessionLocal() as db:
+        e = db.scalars(select(Episode).where(Episode.audio_final.is_not(None))).first()
+        assert e is not None
+        pod = e.podcast
+        e.chapters = '[{"start": 2.0, "title": "Anfang"}, {"start": 5.0, "title": "Mitte"}]'
+        from app.main import embed_chapters
+        embed_chapters(e)
+        db.commit()
+        tags = ID3(e.audio_final)
+        chaps = sorted((f.start_time, f.sub_frames["TIT2"].text[0]) for f in tags.getall("CHAP"))
+        assert [t for _, t in chaps] == ["Anfang", "Mitte"]
+        assert tags.getall("CTOC")
+        slug, perma = pod.slug, e.permalink
+        shift = e.to_final(2.0) - 2.0
+    feedxml = c.get(f"/feed/{slug}.xml").text
+    assert "psc:chapter" in feedxml or "simple-chapters" in feedxml
+    page = c.get(f"/p/{slug}/{perma}").text
+    assert 'class="seek"' in page and 'id="player"' in page
+    js = c.get(f"/p/{slug}/{perma}/chapters.json").json()
+    assert abs(js["chapters"][0]["startTime"] - (2.0 + shift)) < 0.2
+    assert "Datenschutzerklärung" in c.get("/datenschutz").text and "Weinheim" in c.get("/impressum").text

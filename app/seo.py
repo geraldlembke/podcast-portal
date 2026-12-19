@@ -97,7 +97,7 @@ def episode_ld(p: Podcast, e: Episode, full: bool = True) -> dict:
     if full:
         if e.authors or p.author:
             d["author"] = {"@type": "Person", "name": e.authors or p.author}
-        chs = e.chapter_list
+        chs = e.final_chapters
         if chs:
             d["hasPart"] = [{"@type": "Clip", "name": c.get("title", ""), "startOffset": int(float(c.get("start", 0))),
                              "url": f"{page}#t={int(float(c.get('start', 0)))}"} for c in chs]
@@ -154,12 +154,12 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
     lines += ["", "## Beschreibung", "", (e.description or e.summary or "").strip()]
     if e.shownotes:
         lines += ["", "## Shownotes", "", e.shownotes.strip()]
-    if e.chapter_list:
+    if e.final_chapters:
         lines += ["", "## Kapitel", ""]
-        lines += [f"- {clock(float(c.get('start', 0)))} {c.get('title', '')}" for c in e.chapter_list]
+        lines += [f"- {clock(float(c.get('start', 0)))} {c.get('title', '')}" for c in e.final_chapters]
     if e.segments:
         lines += ["", "## Transkript", ""]
-        lines += [f"[{clock(x['start'])}] {x['text']}" for x in paragraphs(e.segments)]
+        lines += [f"[{clock(x['start'])}] {x['text']}" for x in paragraphs(e.final_segments)]
         lines.append("")
     return "\n".join(lines).strip() + "\n"
 
