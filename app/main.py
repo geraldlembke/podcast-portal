@@ -1079,8 +1079,7 @@ def org_public(db: Session, o: Organization) -> dict:
             "text": get_setting(db, f"org_{o.id}_text")}
 
 
-DEFAULT_INTRO = ("Gespräche über Digitales, Lernen und das Leben. Mit Prof. Dr. Gerald Lembke und seinen Gästen. "
-                 "Wähle ein Thema und hör rein.")
+DEFAULT_INTRO = "Frag die KI über mehr als 12 Jahre Podcasts zu Themen der Digitalen Transformation, KI, Lernen oder Glücksfindung"
 
 
 DEFAULT_ABOUT = """Was ist das Podcast-Studio?
@@ -1099,10 +1098,10 @@ Darf ich die Inhalte zitieren?
 Ja. Bitte nenne dabei den Podcast, den Folgentitel und die Adresse der Seite."""
 
 
-DEFAULT_SUGGESTIONS = """Worum geht es im Podcast Türspalt?
-Was sagt Sonja über Glück?
-Welche Folge passt zu Beziehungen?
-Was bedeutet „Digitaler Realist“?"""
+DEFAULT_SUGGESTIONS = """Wie gelingt die digitale Transformation in einem Unternehmen?
+Wo hilft Künstliche Intelligenz im Alltag wirklich weiter?
+Wie lerne ich mit KI am besten Neues?
+Was sagt Sonja über Glück und ein gutes Leben?"""
 
 
 def chat_config(db: Session) -> dict:
