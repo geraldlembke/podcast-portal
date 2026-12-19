@@ -148,14 +148,24 @@ def answer(api_key: str, model: str, question: str, history: list[dict], idx: di
     msgs.append({"role": "user", "content": question})
     if msgs and msgs[0]["role"] != "user":
         msgs = msgs[1:]
-    try:
-        r = httpx.post(API_URL, headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                       json={"model": model or DEFAULT_CHAT_MODEL, "max_tokens": 700, "system": system, "messages": msgs}, timeout=60)
-    except httpx.HTTPError:
-        raise ChatError("Die KI ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.")
-    if r.status_code >= 400:
-        raise ChatError("Der Chat kann gerade nicht antworten. Bitte versuche es später noch einmal.")
-    text = "".join(p.get("text", "") for p in r.json().get("content", []) if p.get("type") == "text").strip()
+    def call(max_tokens: int):
+        try:
+            r = httpx.post(API_URL, headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                           json={"model": model or DEFAULT_CHAT_MODEL, "max_tokens": max_tokens, "system": system, "messages": msgs}, timeout=90)
+        except httpx.HTTPError:
+            raise ChatError("Die KI ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.")
+        if r.status_code >= 400:
+            raise ChatError(f"Der Chat kann gerade nicht antworten (Fehler {r.status_code}). Bitte versuche es später noch einmal.")
+        j = r.json()
+        txt = "".join(p.get("text", "") for p in j.get("content", []) if p.get("type") == "text").strip()
+        return txt, j.get("stop_reason", ""), [p.get("type") for p in j.get("content", [])]
+
+    text, stop, kinds = call(900)
+    if not text:  # etwa wenn das Modell zuerst nachdenkt und das Limit erreicht: mit mehr Platz noch einmal
+        text, stop, kinds = call(4000)
+    if not text:
+        print(f"[chat] leere Antwort: stop_reason={stop} blocks={kinds}", flush=True)
+        raise ChatError(f"Die KI hat keine Antwort geliefert (Grund: {stop or 'unbekannt'}). Bitte versuche es noch einmal.")
     follow = []
     m = re.search(r"^\s*FOLGEFRAGEN:\s*(.+)$", text, re.M)
     if m:
