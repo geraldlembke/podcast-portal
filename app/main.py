@@ -341,7 +341,7 @@ def podcast_new(title: str = Form(...), org_id: int = Form(...), user: User = De
     return go(f"/podcasts/{p.id}/allgemein", msg="Podcast angelegt. Bitte Angaben ergänzen.")
 
 
-PODCAST_TABS = [("episoden", "Episoden"), ("allgemein", "Allgemein"), ("audio", "Audio"), ("import", "Import"),
+PODCAST_TABS = [("episoden", "Episoden"), ("allgemein", "Allgemein"), ("audio", "Audio"), ("import", "Import"), ("umzug", "Umzug"),
                 ("intro-outro", "Intro & Outro"), ("feeds", "Feeds"), ("web-player", "Web-Player"), ("team", "Team")]
 
 
@@ -379,10 +379,31 @@ def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(curre
     if tab == "import":
         from . import importer
         ctx["imp"] = importer.STATE.get(pid)
+    if tab == "umzug":
+        ctx.update(old_feed=get_setting(db, f"pod_{p.id}_old_feed"), moved=get_setting(db, f"pod_{p.id}_moved") == "1",
+                   new_feed=f"{config.BASE_URL}/feed/{p.slug}.xml", checks=None)
     if tab == "analytics":
         days = int(request.query_params.get("tage", "30"))
         ctx.update(stats=tracking.podcast_stats(db, p.id, days), days=days)
     return render(request, f"podcast_{tab.replace('-', '_')}.html", **ctx)
+
+
+@app.post("/podcasts/{pid}/umzug", response_class=HTMLResponse)
+def podcast_move(request: Request, pid: int, old_feed: str = Form(""), moved: str = Form(""), action: str = Form("speichern"),
+                 user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from . import migration
+    p = need_podcast(db, user, pid, "editor")
+    set_setting(db, f"pod_{pid}_old_feed", old_feed.strip())
+    set_setting(db, f"pod_{pid}_moved", "1" if moved else "0")
+    new_feed = f"{config.BASE_URL}/feed/{p.slug}.xml"
+    checks = None
+    if action == "pruefen":
+        rows, guids = migration.own_feed_checks(p, feed.published_episodes(p))
+        if guids or not rows or rows[-1]["status"] != "fail":
+            rows += migration.old_feed_checks(old_feed.strip(), new_feed, guids)
+        checks = rows
+    ctx = podcast_ctx(request, db, user, p, "umzug", old_feed=old_feed.strip(), moved=bool(moved), new_feed=new_feed, checks=checks)
+    return render(request, "podcast_umzug.html", saved=checks is None, **ctx)
 
 
 @app.post("/podcasts/{pid}/allgemein")
@@ -873,7 +894,7 @@ def public_feed(request: Request, slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
     tracking.record(db, podcast_id=p.id, episode_id=None, kind="feed", ip=client_ip(request),
                     ua=request.headers.get("user-agent", ""))
-    return Response(feed.build_feed(p), media_type="application/rss+xml; charset=utf-8")
+    return Response(feed.build_feed(p, moved=get_setting(db, f"pod_{p.id}_moved") == "1"), media_type="application/rss+xml; charset=utf-8")
 
 
 @app.api_route("/media/{slug}/{guid}.mp3", methods=["GET", "HEAD"])

@@ -200,7 +200,7 @@ def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], a
              "Alle Folgen haben eine Beschreibung, Kapitel und ein vollständiges Transkript. "
              "Jede Folge gibt es auch als reinen Text (Markdown).", ""]
     if about:
-        lines += [f"## Über das {site}", ""]
+        lines += [f"## Über das Podcast-Studio", ""]
         for q, a in about:
             lines += [f"### {q}", "", a, ""]
     for p, eps in pods:

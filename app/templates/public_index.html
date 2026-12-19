@@ -11,6 +11,6 @@
 {% else %}
 {% for p, eps in pods %}{{ card(p, eps) }}{% else %}<p class="mut">Hier erscheinen bald die ersten Podcasts.</p>{% endfor %}
 {% endif %}
-{% if site.about %}<section class="about" aria-labelledby="ueber"><h2 id="ueber">Über das {{ site.name }}</h2>
+{% if site.about %}<section class="about" aria-labelledby="ueber"><h2 id="ueber">Über das Podcast-Studio</h2>
 {% for q, a in site.about %}<h3>{{ q }}</h3><p>{{ a }}</p>{% endfor %}</section>{% endif %}
 {% endblock %}

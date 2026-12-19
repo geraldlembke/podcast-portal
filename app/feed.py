@@ -81,7 +81,7 @@ def chapters_json(ep: Episode) -> dict:
     return {"version": "1.2.0", "chapters": chs}
 
 
-def build_feed(podcast: Podcast) -> bytes:
+def build_feed(podcast: Podcast, moved: bool = False) -> bytes:
     rss = ET.Element("rss", {"version": "2.0"})
     ch = ET.SubElement(rss, "channel")
     ET.SubElement(ch, "title").text = podcast.title
@@ -92,6 +92,8 @@ def build_feed(podcast: Podcast) -> bytes:
         ET.SubElement(ch, "copyright").text = podcast.copyright
     ET.SubElement(ch, "generator").text = "Podcast-Portal"
     _t(ch, "atom:link", href=f"{config.BASE_URL}/feed/{podcast.slug}.xml", rel="self", type="application/rss+xml")
+    if moved:  # Umzug von einem anderen Hoster: Hinweis für Apple Podcasts auf die neue Adresse
+        _t(ch, "itunes:new-feed-url", f"{config.BASE_URL}/feed/{podcast.slug}.xml")
     eps = published_episodes(podcast)
     if eps:
         ET.SubElement(ch, "lastBuildDate").text = format_datetime(eps[0].publish_at.replace(tzinfo=timezone.utc))

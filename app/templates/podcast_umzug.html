@@ -1,0 +1,28 @@
+{% extends "podcast_base.html" %}{% block panel %}
+<h2 style="margin-top:0">Umzug von einem anderen Hoster</h2>
+<p>Für Podcasts, die schon bei Apple Podcasts, Spotify, Amazon Music oder Deezer angemeldet sind. Die Anmeldungen bleiben bestehen. Nur die Feed-Adresse darunter ändert sich. Die Reihenfolge: Folgen importieren, hier prüfen, beim bisherigen Hoster die Weiterleitung einrichten, danach in den Verzeichnissen die neue Adresse eintragen.</p>
+<p><strong>Neue Feed-Adresse:</strong> <span class="mono">{{ new_feed }}</span></p>
+{% if saved %}<div class="flash ok">Gespeichert.</div>{% endif %}
+{% if can_edit %}
+<form method="post" action="/podcasts/{{ podcast.id }}/umzug">
+<div class="row"><label>Alter Feed</label><div><input type="text" name="old_feed" value="{{ old_feed }}" placeholder="https://….podigee.io/feed/mp3"><div class="hint">Die bisherige Feed-Adresse beim alten Hoster, vor der Weiterleitung.</div></div></div>
+<div class="row"><label></label><label style="font-weight:normal"><input type="checkbox" name="moved" value="1" {{ 'checked' if moved }}> Hinweis für Apple Podcasts in den neuen Feed schreiben (itunes:new-feed-url)</label></div>
+<p class="hint">Den Hinweis erst einschalten, wenn alle Prüfungen unten in Ordnung sind. Nach dem Umzug mindestens vier Wochen eingeschaltet lassen, genauso die Weiterleitung beim alten Hoster.</p>
+<div class="btns"><button class="btn" name="action" value="speichern">Speichern</button> <button class="btn primary" name="action" value="pruefen">Speichern und prüfen</button></div>
+</form>
+{% endif %}
+{% if checks %}
+<h2>Prüfung</h2>
+<div class="card">{% for c in checks %}<div style="margin:8px 0"><strong>{{ {'ok': '✔', 'warn': '⚠', 'fail': '✘'}[c.status] }}</strong> {{ c.title }}{% if c.detail %}<div class="hint" style="margin-left:22px">{{ c.detail }}</div>{% endif %}</div>{% endfor %}</div>
+{% endif %}
+<h2>Die Schritte im Überblick</h2>
+<ol>
+<li>Folgen aus dem alten Feed importieren (Reiter „Import“). Die Kennungen (GUID) bleiben gleich.</li>
+<li>Hier „Speichern und prüfen“ drücken. Alle Punkte sollen ✔ zeigen, nur die Weiterleitung steht noch auf ⚠.</li>
+<li>Hinweis oben einschalten und speichern.</li>
+<li>Beim bisherigen Hoster (zum Beispiel Podigee unter „Feeds“, Neue Feed-URL) die neue Feed-Adresse eintragen, für alle Formate.</li>
+<li>Hier erneut prüfen. Die alte Adresse soll jetzt dauerhaft (301) weiterleiten.</li>
+<li>In Apple Podcasts Connect und Spotify for Creators die neue Adresse eintragen. Spotify verlangt dafür die 301-Weiterleitung aus Schritt 4.</li>
+<li>Neue Folgen nur noch im Portal veröffentlichen. Den alten Hoster nicht kündigen, solange die Weiterleitung gebraucht wird (mindestens vier Wochen).</li>
+</ol>
+{% endblock %}

@@ -503,3 +503,16 @@ def test_19_about_section(c):
     c.post("/logout")
     h2 = c.get("/").text
     assert "Eigene Frage?" in h2 and "Was ist das Podcast-Studio?" not in h2
+
+
+def test_20_move_tab(c):
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    pid = 1
+    assert "Umzug" in c.get(f"/podcasts/{pid}/episoden").text
+    r = c.post(f"/podcasts/{pid}/umzug", data={"old_feed": "", "moved": "1", "action": "pruefen"})
+    assert r.status_code == 200 and "Prüfung" in r.text
+    slug = __import__("re").search(r"/feed/([\w-]+)\.xml", c.get(f"/podcasts/{pid}/umzug").text).group(1)
+    assert "itunes:new-feed-url" in c.get(f"/feed/{slug}.xml").text
+    c.post(f"/podcasts/{pid}/umzug", data={"old_feed": "", "action": "speichern"})
+    assert "itunes:new-feed-url" not in c.get(f"/feed/{slug}.xml").text
+    c.post("/logout")
