@@ -1,0 +1,77 @@
+(function () {
+  var box = document.getElementById("chat"); if (!box) return;
+  var log = document.getElementById("chat-log"), form = document.getElementById("chat-form"),
+      input = document.getElementById("chat-q"), go = document.getElementById("chat-go"), sug = document.getElementById("chat-sug");
+  var history = [], busy = false;
+  var suggestions = []; try { suggestions = JSON.parse(box.getAttribute("data-suggest") || "[]"); } catch (e) {}
+
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+
+  function richText(parent, text, sources) {
+    var map = {}; (sources || []).forEach(function (s) { map[s.n] = s; });
+    text.split(/\n{2,}/).forEach(function (para) {
+      var p = el("p");
+      para.split(/(\*\*[^*]+\*\*|\[\d+\])/).forEach(function (part) {
+        if (!part) return;
+        var m;
+        if ((m = part.match(/^\*\*([^*]+)\*\*$/))) { p.appendChild(el("strong", null, m[1])); }
+        else if ((m = part.match(/^\[(\d+)\]$/))) {
+          var s = map[m[1]];
+          if (s) { var a = el("a", "chat-ref", m[1]); a.href = s.url; a.title = s.episode + " ab " + s.time; p.appendChild(a); }
+        } else { p.appendChild(document.createTextNode(part)); }
+      });
+      parent.appendChild(p);
+    });
+  }
+
+  function addUser(t) { var m = el("div", "msg user"); m.appendChild(el("div", "bubble", t)); log.appendChild(m); m.scrollIntoView({block: "nearest"}); }
+
+  function addBot(res) {
+    var m = el("div", "msg bot"), b = el("div", "bubble"); richText(b, res.answer || "", res.sources); m.appendChild(b);
+    if (res.sources && res.sources.length) {
+      var src = el("div", "chat-src"); src.appendChild(el("strong", null, "Quellen: "));
+      res.sources.forEach(function (s) { var a = el("a", null, s.n + " " + s.episode + " (" + s.time + ")"); a.href = s.url; src.appendChild(a); });
+      m.appendChild(src);
+    }
+    if (res.cards && res.cards.length) {
+      var cards = el("div", "chat-cards");
+      res.cards.forEach(function (c) {
+        var a = el("a", "chat-card"); a.href = c.url;
+        if (c.cover) { var i = el("img"); i.src = c.cover; i.alt = ""; i.width = 56; i.height = 56; i.loading = "lazy"; a.appendChild(i); }
+        var d = el("div"); d.appendChild(el("strong", null, c.title)); d.appendChild(el("span", "mut", c.podcast)); a.appendChild(d); cards.appendChild(a);
+      });
+      m.appendChild(cards);
+    }
+    log.appendChild(m); m.scrollIntoView({block: "nearest"});
+  }
+
+  function addNote(t, cls) { var m = el("div", "msg bot"); m.appendChild(el("div", "bubble " + (cls || ""), t)); log.appendChild(m); m.scrollIntoView({block: "nearest"}); return m; }
+
+  function setSug(list) {
+    sug.textContent = "";
+    (list || []).slice(0, 4).forEach(function (q) {
+      var b = el("button", "chip", q); b.type = "button"; b.addEventListener("click", function () { ask(q); }); sug.appendChild(b);
+    });
+  }
+
+  function ask(q) {
+    q = (q || "").trim(); if (!q || busy) return;
+    busy = true; go.disabled = true; input.value = ""; addUser(q); setSug([]);
+    var wait = addNote("Ich suche in den Gesprächen …", "wait");
+    fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question: q, history: history})})
+      .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
+      .then(function (x) {
+        wait.remove();
+        if (!x.ok) { addNote(x.j.error || "Das hat leider nicht geklappt.", "err"); setSug(suggestions); return; }
+        history.push({role: "user", content: q}, {role: "assistant", content: x.j.answer});
+        history = history.slice(-6);
+        addBot(x.j); setSug(x.j.followups && x.j.followups.length ? x.j.followups : suggestions);
+      })
+      .catch(function () { wait.remove(); addNote("Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal.", "err"); setSug(suggestions); })
+      .then(function () { busy = false; go.disabled = false; input.focus(); });
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
+  setSug(suggestions);
+})();

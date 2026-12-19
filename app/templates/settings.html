@@ -29,5 +29,14 @@
 <div class="row"><label>Impressum</label><textarea name="impressum" rows="8">{{ web.impressum }}</textarea></div>
 <div class="row"><label>Datenschutz</label><textarea name="datenschutz" rows="8">{{ web.datenschutz }}</textarea></div>
 <div class="btns"><button class="btn primary">Speichern</button></div></form></div>{% endif %}
+{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">KI-Chat auf der Startseite</h2>
+<p>Besucher stellen Fragen zu allen Podcasts. Die KI antwortet nur aus den Transkripten, Kapiteln und Beschreibungen und nennt die Folge samt Zeitmarke. Jede Frage kostet Geld über deinen Anthropic-Schlüssel. Die Fragen werden nicht gespeichert.{% if not chatcfg.enabled and chatcfg.on %} <strong>Der Chat bleibt unsichtbar, bis ein API-Schlüssel hinterlegt ist und mindestens eine Folge veröffentlicht ist.</strong>{% endif %}</p>
+<form method="post" action="/einstellungen/chat">
+<div class="row"><label></label><label style="font-weight:normal"><input type="checkbox" name="chat_enabled" value="1" {{ 'checked' if chatcfg.on }}> Chat auf der Startseite anzeigen</label></div>
+<div class="row"><label>Modell</label><div><input type="text" name="chat_model" value="{{ chatcfg.model }}"><div class="hint">Standard: claude-haiku-5-5 (günstig und schnell).</div></div></div>
+<div class="row"><label>Fragen pro Besucher und Tag</label><input type="text" name="chat_limit_visitor" value="{{ chatcfg.per_visitor }}" style="max-width:120px"></div>
+<div class="row"><label>Fragen insgesamt pro Tag</label><div><input type="text" name="chat_limit_total" value="{{ chatcfg.total }}" style="max-width:120px"><div class="hint">0 bedeutet kein Limit.</div></div></div>
+<div class="row"><label>Beispielfragen</label><div><textarea name="chat_suggestions" rows="5">{{ chatcfg.suggestions_text }}</textarea><div class="hint">Eine Frage pro Zeile. Sie erscheinen als Knöpfe über dem Eingabefeld.</div></div></div>
+<div class="btns"><button class="btn primary">Speichern</button></div></form></div>{% endif %}
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
 {% endblock %}

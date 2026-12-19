@@ -56,6 +56,8 @@ Diese Seiten laufen auf einem gemieteten Server der Hostinger International Ltd.
 6. Suchmaschinen und KI-Assistenten
 Die öffentlichen Seiten dürfen von Suchmaschinen und KI-Diensten gelesen werden. Neue Folgen melden wir über das Protokoll IndexNow an Suchmaschinen. Dabei werden nur Internetadressen von Folgenseiten übermittelt, keine Daten von Besuchern.
 
+Auf der Startseite können Sie dem KI-Chat Fragen zu den Podcasts stellen. Ihre Frage und die gefundenen Textstellen aus den Podcasts werden dazu an die Anthropic, PBC (USA) übermittelt, die die Antwort erzeugt (Art. 6 Abs. 1 lit. f DSGVO). Wir speichern die Fragen nicht. Zur Begrenzung der Fragen pro Tag verwenden wir einen täglich wechselnden Zufallswert aus Internetadresse und Gerätekennung, der nach Tagesende verfällt. Bitte geben Sie im Chat keine persönlichen Daten ein.
+
 7. Kontaktaufnahme
 Wenn Sie uns schreiben, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten (Art. 6 Abs. 1 lit. b oder f DSGVO). Wir löschen sie, sobald der Zweck entfällt und keine Aufbewahrungsfristen entgegenstehen.
 

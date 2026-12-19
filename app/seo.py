@@ -151,7 +151,7 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
         lines.append(f"Mit: {e.authors or p.author}")
     if e.tags:
         lines.append(f"Themen: {e.tags}")
-    lines += ["", "## Beschreibung", "", (e.description or e.summary or "").strip()]
+    lines += ["", "## Worum geht es und was lerne ich", "", (e.description or e.summary or "").strip()]
     if e.shownotes:
         lines += ["", "## Shownotes", "", e.shownotes.strip()]
     if e.final_chapters:
@@ -166,7 +166,7 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
 
 def robots_txt() -> str:
     disallow = "\n".join(f"Disallow: {p}" for p in ADMIN_PREFIXES)
-    return (f"User-agent: *\nAllow: /\n{disallow}\nDisallow: /media/\n\n"
+    return (f"User-agent: *\nAllow: /\n{disallow}\nDisallow: /media/\nDisallow: /api/\n\n"
             f"# Suchmaschinen und KI-Assistenten dürfen die öffentlichen Seiten lesen und zitieren.\n"
             f"Sitemap: {url('/sitemap.xml')}\n")
 

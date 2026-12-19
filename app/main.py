@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from . import legal, config, audio, feed, security, tracking, seo
+from . import legal, config, audio, feed, security, tracking, seo, chat as chatmod
 from .db import SessionLocal, init_db
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, now)
 
@@ -960,6 +960,22 @@ Darf ich die Inhalte zitieren?
 Ja. Bitte nenne dabei den Podcast, den Folgentitel und die Adresse der Seite."""
 
 
+DEFAULT_SUGGESTIONS = """Worum geht es im Podcast Türspalt?
+Was sagt Sonja über Glück?
+Welche Folge passt zu Beziehungen?
+Was bedeutet „Digitaler Realist“?"""
+
+
+def chat_config(db: Session) -> dict:
+    def num(key, default):
+        v = get_setting(db, key).strip()
+        return int(v) if v.isdigit() else default
+    return {"enabled": get_setting(db, "chat_enabled", "1") != "0" and bool(get_setting(db, "anthropic_api_key")),
+            "model": get_setting(db, "chat_model") or chatmod.DEFAULT_CHAT_MODEL,
+            "per_visitor": num("chat_limit_visitor", 10), "total": num("chat_limit_total", 300),
+            "suggestions": [x.strip() for x in (get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS).splitlines() if x.strip()][:6]}
+
+
 def live_podcasts(db: Session) -> list[tuple[Podcast, list[Episode]]]:
     out = []
     for p in db.scalars(select(Podcast).order_by(Podcast.title)):
@@ -999,7 +1015,38 @@ def public_index(request: Request, db: Session):
     data = {"title": site["name"], "description": seo.short(desc), "canonical": seo.url("/"),
             "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
-    return public_render(request, "public_index.html", db, data, pods=pods, groups=groups)
+    cc = chat_config(db)
+    return public_render(request, "public_index.html", db, data, pods=pods, groups=groups,
+                         chat=cc if (cc["enabled"] and pods) else None)
+
+
+@app.post("/api/chat")
+async def api_chat(request: Request, db: Session = Depends(get_db)):
+    cc = chat_config(db)
+    pods = live_podcasts(db)
+    if not cc["enabled"] or not pods:
+        return JSONResponse({"error": "Der Chat ist gerade nicht verfügbar."}, status_code=503)
+    try:
+        body = await request.json()
+        question = str(body.get("question", "")).strip()[:500]
+        hist = [{"role": str(h.get("role")), "content": str(h.get("content", ""))} for h in (body.get("history") or [])[-6:]
+                if isinstance(h, dict)]
+    except Exception:
+        return JSONResponse({"error": "Ungültige Anfrage."}, status_code=400)
+    if len(question) < 3:
+        return JSONResponse({"error": "Bitte stelle eine Frage."}, status_code=400)
+    vis = tracking.visitor_hash(client_ip(request), request.headers.get("user-agent", ""), datetime.now(timezone.utc).date())
+    ok, why, left = chatmod.check_and_count(vis, cc["per_visitor"], cc["total"])
+    if not ok:
+        return JSONResponse({"error": why}, status_code=429)
+    idx = chatmod.get_index(pods)
+    from starlette.concurrency import run_in_threadpool
+    try:
+        res = await run_in_threadpool(chatmod.answer, get_setting(db, "anthropic_api_key"), cc["model"], question, hist, idx)
+    except chatmod.ChatError as ex:
+        return JSONResponse({"error": str(ex)}, status_code=502)
+    res["left"] = left
+    return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/p/{slug}", response_class=HTMLResponse)
@@ -1179,7 +1226,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -1205,6 +1252,20 @@ def settings_website(site_name: str = Form(""), site_intro: str = Form(""), site
                  ("bing_verify", bing_verify), ("impressum", impressum), ("datenschutz", datenschutz)):
         set_setting(db, k, v.strip())
     return go("/einstellungen", msg="Website-Angaben gespeichert.")
+
+
+@app.post("/einstellungen/chat")
+def settings_chat(chat_enabled: str = Form(""), chat_model: str = Form(""), chat_limit_visitor: str = Form("10"),
+                  chat_limit_total: str = Form("300"), chat_suggestions: str = Form(""),
+                  user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    set_setting(db, "chat_enabled", "1" if chat_enabled else "0")
+    set_setting(db, "chat_model", chat_model.strip())
+    set_setting(db, "chat_limit_visitor", chat_limit_visitor.strip() if chat_limit_visitor.strip().isdigit() else "10")
+    set_setting(db, "chat_limit_total", chat_limit_total.strip() if chat_limit_total.strip().isdigit() else "300")
+    set_setting(db, "chat_suggestions", chat_suggestions.strip())
+    return go("/einstellungen", msg="Chat-Einstellungen gespeichert.")
 
 
 @app.post("/einstellungen/organisation-neu")

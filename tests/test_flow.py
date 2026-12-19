@@ -516,3 +516,34 @@ def test_20_move_tab(c):
     c.post(f"/podcasts/{pid}/umzug", data={"old_feed": "", "action": "speichern"})
     assert "itunes:new-feed-url" not in c.get(f"/feed/{slug}.xml").text
     c.post("/logout")
+
+
+def test_21_chat(c, monkeypatch):
+    from app import chat, main
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    c.post("/einstellungen/key", data={"api_key": "sk-test", "model": "claude-haiku-5-5"})
+    c.post("/einstellungen/chat", data={"chat_enabled": "1", "chat_model": "", "chat_limit_visitor": "2", "chat_limit_total": "50", "chat_suggestions": "Erste Frage?\nZweite Frage?"})
+    c.post("/logout")
+    h = c.get("/").text
+    assert 'id="chat"' in h and "Erste Frage?" in h
+    seen = {}
+
+    class R:
+        status_code = 200
+        def json(self):
+            return {"content": [{"type": "text", "text": "Weihnachten sieht man im Rückblick anders [1].\n\nFOLGEFRAGEN: Mehr dazu? | Und Sonja?"}]}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        seen["system"] = json["system"]; seen["model"] = json["model"]
+        return R()
+    monkeypatch.setattr(chat.httpx, "post", fake_post)
+    r = c.post("/api/chat", json={"question": "Was ist ein perfektes Weihnachten?", "history": []})
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["sources"] and j["sources"][0]["url"].startswith("/p/") and j["cards"] and j["followups"] == ["Mehr dazu?", "Und Sonja?"]
+    assert "FOLGEFRAGEN" not in j["answer"] and seen["model"] == "claude-haiku-5-5"
+    assert "Weihnachten" in seen["system"]
+    assert c.post("/api/chat", json={"question": "Noch eine Frage hier", "history": []}).status_code == 200
+    assert c.post("/api/chat", json={"question": "Dritte Frage heute", "history": []}).status_code == 429
+    assert c.post("/api/chat", json={"question": "x"}).status_code in (400, 429)
+    assert "/api/" in c.get("/robots.txt").text
