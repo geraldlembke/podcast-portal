@@ -951,7 +951,7 @@ Welche Themen gibt es?
 Die Podcasts behandeln den Einsatz von digitalen Medien und KI, die digitale Transformation in Unternehmen, Lehre und Studium sowie Glück und Beziehungen. Der Blickwinkel ist der des „Digitalen Realisten“: Technik soll dem Menschen dienen.
 
 Welche Podcasts gibt es?
-Aktuell läuft „Türspalt“, ein Gespräch von Gerald Lembke und der Psychologin Sonja über Glück und Beziehungen. Weitere Podcasts folgen und erscheinen in Kategorien.
+Aktuell läuft „Türspalt“, ein Gespräch von Gerald Lembke und der Diplom-Psychologin Sonja über Glück und Beziehungen. Weitere Podcasts folgen und erscheinen in Kategorien.
 
 Wie kann ich die Folgen hören und nachlesen?
 Jede Folge lässt sich auf der Website abspielen und über ihre Kapitel ansteuern. Das Transkript steht unter jeder Folge und als Download (VTT, SRT, Markdown) bereit. Hören kannst du über Apple Podcasts, Spotify oder jede Podcast-App mit dem RSS-Feed.
