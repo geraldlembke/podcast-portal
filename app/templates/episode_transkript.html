@@ -4,7 +4,7 @@
 {% if can_edit %}<form method="post" action="/episodes/{{ episode.id }}/transkript/erstellen" class="btns" style="margin-bottom:14px">
 <button class="btn primary" {{ 'disabled' if not episode.audio_orig }}>Transkript automatisch erstellen</button>
 <span class="mut">Läuft auf deinem eigenen Server. Es entstehen keine zusätzlichen Kosten.</span></form>{% endif %}
-<form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<form method="post" action="/episodes/{{ episode.id }}/transkript"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
 <textarea name="text" rows="22" class="mono">{% for s in episode.segments %}[{{ s.start|mmss }}] {{ s.text }}
 {% endfor %}</textarea>
 <div class="hint">Eine Zeile pro Abschnitt, vorn die Zeit in Klammern. Zeilen ohne Zeit behalten ihre alte Zeit. Zeiten beziehen sich auf die Originalaufnahme.</div>

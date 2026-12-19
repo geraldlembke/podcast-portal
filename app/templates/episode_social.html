@@ -1,6 +1,6 @@
 {% extends "episode_base.html" %}{% block panel %}
 {% if can_edit %}<form method="post" action="/episodes/{{ episode.id }}/ki" class="btns" style="margin-bottom:12px"><button class="btn small" name="what" value="social">✨ Beitragstext vorschlagen</button></form>{% endif %}
-<form method="post"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
+<form method="post" action="/episodes/{{ episode.id }}/social"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
 <textarea name="social_text" rows="10">{{ draft_social if draft_social is defined and draft_social else episode.social_text }}</textarea>
 <div class="hint">Text für Beiträge auf LinkedIn, Instagram und Co. Link zur Folge: {{ BASE_URL }}/p/{{ podcast.slug }}/{{ episode.permalink }}</div>
 {% if can_edit %}<button class="btn primary" style="margin-top:10px">Speichern</button>{% endif %}</fieldset></form>

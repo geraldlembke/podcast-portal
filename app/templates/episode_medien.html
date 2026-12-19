@@ -6,7 +6,7 @@
 <div class="row"><label>Fertige Folge</label><div><audio controls preload="none" src="/preview/episode/{{ episode.id }}.mp3"></audio>
 <div class="hint">So hören es die Hörer: mit Intro, Outro und eingebauten Spots, Lautstärke {{ '%.0f'|format(podcast.target_lufs) }} LUFS.</div></div></div>{% endif %}
 {% if can_edit %}
-<form method="post" enctype="multipart/form-data">
+<form method="post" action="/episodes/{{ episode.id }}/medien" enctype="multipart/form-data">
 <div class="row"><label>Aufnahme hochladen</label><div><input type="file" name="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg" required>
 <div class="hint">mp3, wav, m4a, flac oder ogg. Die Originaldatei bleibt unverändert gespeichert. Ein neuer Upload ersetzt die bisherige Aufnahme.</div></div></div>
 <button class="btn primary">Hochladen und berechnen</button></form>

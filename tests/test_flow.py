@@ -370,3 +370,11 @@ def test_13_import_blocks_internal_addresses(c):
     assert "err=" in r.headers["location"]
     r = c.post("/podcasts/1/import", data={"feed_url": "ftp://alt.example/feed"})
     assert "err=" in r.headers["location"]
+
+
+def test_14_save_after_ai_suggestion(c, monkeypatch):
+    """Nach einem KI-Vorschlag speichert das Formular auf der richtigen Adresse."""
+    from app import ai
+    monkeypatch.setattr(ai, "generate", lambda *a, **k: "0:00 Start\n1:00 Thema")
+    page = c.post("/episodes/1/ki", data={"what": "kapitel"}).text
+    assert 'action="/episodes/1/kapitel"' in page
