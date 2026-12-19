@@ -207,6 +207,8 @@ class Download(Base):
     is_bot: Mapped[bool] = mapped_column(Boolean, default=False)
     range_start: Mapped[int] = mapped_column(Integer, default=0)
     counted: Mapped[bool] = mapped_column(Boolean, default=False)  # zählt als Hörer-Abruf
+    bytes_sent: Mapped[int] = mapped_column(Integer, default=0)  # tatsächlich ausgelieferte Bytes dieses Abrufs
+    reason: Mapped[str] = mapped_column(String(20), default="")  # gezaehlt | bot | spotify | kurz | doppelt | offen
 
 
 class ExternalStat(Base):

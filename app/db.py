@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 from .config import DATABASE_URL
@@ -22,3 +22,17 @@ SessionLocal = sessionmaker(engine, expire_on_commit=False)
 def init_db():
     from . import models  # noqa: F401
     Base.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns():
+    """create_all legt nur neue Tabellen an. Spalten, die später dazukamen, werden hier nachgetragen."""
+    insp = inspect(engine)
+    if not insp.has_table("downloads"):
+        return
+    have = {c["name"] for c in insp.get_columns("downloads")}
+    add = {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"}
+    with engine.begin() as con:
+        for name, ddl in add.items():
+            if name not in have:
+                con.execute(text(f"ALTER TABLE downloads ADD COLUMN {name} {ddl}"))

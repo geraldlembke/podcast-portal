@@ -65,34 +65,71 @@ def parse_range_start(header: str | None) -> int:
     return int(m.group(1)) if m and m.group(1) else 0
 
 
-def record(db: Session, *, podcast_id: int, episode_id: int | None, kind: str, ip: str, ua: str,
-           range_header: str | None = None) -> Download:
+IAB_SECONDS = 60          # so viel Audio muss mindestens übertragen worden sein
+FALLBACK_BYTES_PER_SEC = 16000  # 128 kbit/s, falls Länge oder Größe der Folge fehlen
+
+
+def min_bytes(episode: Episode) -> int:
+    """Bytes, die für 60 Sekunden Audio fließen müssen. Bei kürzeren Folgen fast die ganze Datei."""
+    dur, size = episode.duration or 0, episode.final_bytes or 0
+    if dur > 0 and size > 0:
+        return max(1, int(size * min(IAB_SECONDS, dur) / dur * 0.97))
+    return IAB_SECONDS * FALLBACK_BYTES_PER_SEC
+
+
+def begin_audio(db: Session, *, podcast_id: int, episode_id: int, ip: str, ua: str) -> int:
+    """Legt den Abruf an, bevor die Datei fließt. Ob er zählt, steht erst fest, wenn bekannt ist, wie viel ankam."""
     ua = (ua or "")[:300]
     app, is_bot = classify(ua)
     ts = now()
-    vis = visitor_hash(ip, ua, ts.date())
-    start = parse_range_start(range_header)
-    counted = False
-    # Spotify lädt die Datei nur zum Zwischenspeichern, die Hörer kommen aus dem Import
-    if kind == "audio" and not is_bot and start == 0 and app != "Spotify":
-        day_start = datetime.combine(ts.date(), datetime.min.time())
-        exists = db.scalar(select(func.count()).select_from(Download).where(
-            Download.episode_id == episode_id, Download.visitor == vis, Download.counted.is_(True),
-            Download.ts >= day_start))
-        counted = not exists
-    d = Download(ts=ts, podcast_id=podcast_id, episode_id=episode_id, kind=kind, visitor=vis, user_agent=ua,
-                 app=app, is_bot=is_bot, range_start=start, counted=counted)
+    reason = "bot" if is_bot else "spotify" if app == "Spotify" else "offen"
+    d = Download(ts=ts, podcast_id=podcast_id, episode_id=episode_id, kind="audio", visitor=visitor_hash(ip, ua, ts.date()),
+                 user_agent=ua, app=app, is_bot=is_bot, range_start=0, counted=False, reason=reason)
     db.add(d)
     db.commit()
-    return d
+    return d.id
+
+
+def finish_audio(download_id: int, bytes_sent: int, range_start: int = 0) -> None:
+    """Trägt nach, wie viele Bytes ankamen, und entscheidet nach den IAB-Regeln, ob der Abruf zählt.
+    Mehrere Teilabrufe desselben Geräts am selben Tag werden zusammengerechnet. Pro Folge, Gerät und Tag zählt es einmal."""
+    from .db import SessionLocal
+    with SessionLocal() as db:
+        d = db.get(Download, download_id)
+        if not d:
+            return
+        d.bytes_sent, d.range_start = max(0, bytes_sent), range_start
+        if d.reason == "offen":
+            ep = db.get(Episode, d.episode_id)
+            already = db.scalar(select(func.count()).select_from(Download).where(
+                Download.episode_id == d.episode_id, Download.visitor == d.visitor, Download.counted.is_(True)))
+            if already:
+                d.reason = "doppelt"
+            else:
+                total = db.scalar(select(func.coalesce(func.sum(Download.bytes_sent), 0)).where(
+                    Download.episode_id == d.episode_id, Download.visitor == d.visitor, Download.kind == "audio",
+                    Download.reason.in_(["offen", "kurz"]))) or 0
+                if ep and total >= min_bytes(ep):
+                    d.counted, d.reason = True, "gezaehlt"
+                else:
+                    d.reason = "kurz"
+        db.commit()
+
+
+def record_feed(db: Session, *, podcast_id: int, ip: str, ua: str) -> None:
+    ua = (ua or "")[:300]
+    app, is_bot = classify(ua)
+    ts = now()
+    db.add(Download(ts=ts, podcast_id=podcast_id, episode_id=None, kind="feed", visitor=visitor_hash(ip, ua, ts.date()),
+                    user_agent=ua, app=app, is_bot=is_bot, reason="bot" if is_bot else ""))
+    db.commit()
 
 
 # ---------- Auswertung ----------
 
-# Spotify und "Sonstige" kommen aus dem Import und werden zu den eigenen Zahlen addiert.
-# Apple und Amazon werden bei uns schon gemessen, ihre Importzahlen dienen nur dem Abgleich.
-ADDITIVE = {"spotify", "other"}
-COMPARE = {"apple", "amazon"}
+# Downloads (eigene Messung nach IAB-Regeln) und Plattformdaten (Wiedergaben aus Spotify, Apple, Amazon)
+# sind verschiedene Größen und werden nie addiert.
+SOURCE_NAMES = {"spotify": "Spotify", "apple": "Apple Podcasts", "amazon": "Amazon Music", "other": "Sonstige"}
 
 
 def _days(n: int) -> list[date]:
@@ -114,8 +151,8 @@ def podcast_stats(db: Session, podcast_id: int, days: int = 30) -> dict:
     per_ep = []
     for e in db.scalars(select(Episode).where(Episode.podcast_id == podcast_id).order_by(Episode.number.desc())):
         s = _stats(db, [e.id], days)
-        per_ep.append({"episode": e, "own": s["own_total"], "external": s["external_total"], "total": s["total"],
-                       "all_time_own": s["all_time_own"]})
+        per_ep.append({"episode": e, "downloads": s["downloads"], "platform": s["platform_total"],
+                       "all_time": s["all_time"]})
     out["per_episode"] = per_ep
     return out
 
@@ -123,41 +160,39 @@ def podcast_stats(db: Session, podcast_id: int, days: int = 30) -> dict:
 def _stats(db: Session, episode_ids: list[int], days: int) -> dict:
     ds = _days(days)
     since = datetime.combine(ds[0], datetime.min.time())
-    own_day: dict[date, int] = defaultdict(int)
+    per_day: dict[date, int] = defaultdict(int)
     apps: dict[str, int] = defaultdict(int)
-    ext_day: dict[date, int] = defaultdict(int)
-    ext_src: dict[str, int] = defaultdict(int)
-    compare: dict[str, int] = defaultdict(int)
-    all_time_own = 0
-    bots = 0
+    plat_day: dict[date, int] = defaultdict(int)
+    plat_src: dict[str, int] = defaultdict(int)
+    funnel = {"requests": 0, "counted": 0, "bot": 0, "kurz": 0, "doppelt": 0, "spotify": 0, "offen": 0}
+    all_time = 0
     if episode_ids:
         for ts, app in db.execute(select(Download.ts, Download.app).where(
                 Download.episode_id.in_(episode_ids), Download.counted.is_(True), Download.ts >= since)):
-            own_day[ts.date()] += 1
+            per_day[ts.date()] += 1
             apps[app] += 1
-        all_time_own = db.scalar(select(func.count()).select_from(Download).where(
+        all_time = db.scalar(select(func.count()).select_from(Download).where(
             Download.episode_id.in_(episode_ids), Download.counted.is_(True))) or 0
-        bots = db.scalar(select(func.count()).select_from(Download).where(
-            Download.episode_id.in_(episode_ids), Download.kind == "audio", Download.is_bot.is_(True),
-            Download.ts >= since)) or 0
+        for reason, counted, n in db.execute(select(Download.reason, Download.counted, func.count()).where(
+                Download.episode_id.in_(episode_ids), Download.kind == "audio", Download.ts >= since
+        ).group_by(Download.reason, Download.counted)):
+            funnel["requests"] += n
+            if counted:
+                funnel["counted"] += n
+            elif reason in funnel:
+                funnel[reason] += n
         for day, src, plays in db.execute(select(ExternalStat.day, ExternalStat.source, ExternalStat.plays).where(
                 ExternalStat.episode_id.in_(episode_ids), ExternalStat.day >= ds[0])):
-            if src in COMPARE:
-                compare[src] += plays
-                continue
-            ext_day[day] += plays
-            ext_src[src] += plays
-    own_total = sum(own_day.values())
-    ext_total = sum(ext_day.values())
+            plat_day[day] += plays
+            plat_src[src] += plays
     return {
         "days": ds,
-        "own_series": [own_day.get(d, 0) for d in ds],
-        "ext_series": [ext_day.get(d, 0) for d in ds],
-        "own_total": own_total, "external_total": ext_total, "total": own_total + ext_total,
-        "all_time_own": all_time_own, "bots_filtered": bots,
+        "series": [per_day.get(d, 0) for d in ds],
+        "plat_series": [plat_day.get(d, 0) for d in ds],
+        "downloads": sum(per_day.values()), "platform_total": sum(plat_day.values()), "all_time": all_time,
+        "funnel": funnel,
         "apps": sorted(apps.items(), key=lambda x: -x[1]),
-        "sources": sorted(ext_src.items(), key=lambda x: -x[1]),
-        "compare": sorted(compare.items(), key=lambda x: -x[1]),
+        "platforms": sorted(plat_src.items(), key=lambda x: -x[1]),
     }
 
 

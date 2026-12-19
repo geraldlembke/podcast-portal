@@ -1,7 +1,13 @@
 {% extends "podcast_base.html" %}{% block panel %}
 {% include "_stats.html" %}
 <h2>Folgen im Vergleich</h2>
-<table><tr><th>Nr.</th><th>Titel</th><th style="text-align:right">Eigene Messung</th><th style="text-align:right">Import</th><th style="text-align:right">Gesamt</th><th style="text-align:right">Seit Beginn (eigen)</th></tr>
-{% for r in stats.per_episode %}<tr><td>{{ r.episode.number }}</td><td><a href="/episodes/{{ r.episode.id }}/analytics">{{ r.episode.title }}</a></td><td style="text-align:right">{{ r.own }}</td><td style="text-align:right">{{ r.external }}</td><td style="text-align:right"><b>{{ r.total }}</b></td><td style="text-align:right">{{ r.all_time_own }}</td></tr>
-{% else %}<tr><td colspan="6" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
+<table><tr><th>Nr.</th><th>Titel</th><th style="text-align:right">Downloads</th><th style="text-align:right">Plattform-Wiedergaben</th><th style="text-align:right">Downloads seit Beginn</th></tr>
+{% for r in stats.per_episode %}<tr><td>{{ r.episode.number }}</td><td><a href="/episodes/{{ r.episode.id }}/analytics">{{ r.episode.title }}</a></td><td style="text-align:right"><b>{{ r.downloads }}</b></td><td style="text-align:right">{{ r.platform }}</td><td style="text-align:right">{{ r.all_time }}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
+
+<h2>Zweiter Zähler: OP3</h2>
+<form method="post" action="/podcasts/{{ podcast.id }}/analytics/op3">
+<div class="row"><label>OP3 nutzen</label><div><label><input type="checkbox" name="op3" value="1" {{ 'checked' if op3 }} {{ '' if can_edit else 'disabled' }}> OP3-Präfix in den Feed einbauen</label>
+<div class="hint">OP3 ist ein kostenloser, quelloffener Zähldienst. Er zählt unabhängig von uns mit und gibt den Hörer sofort an unseren Server weiter. Die Zahlen sind eine Gegenprobe zu unserer eigenen Messung. Die Statistik von OP3 ist öffentlich einsehbar: <a href="https://op3.dev/show/{{ podcast.guid|replace('-', '') }}" target="_blank" rel="noopener">op3.dev/show/{{ podcast.guid|replace('-', '') }}</a>. Beim Einschalten bitte die Datenschutzerklärung ergänzen: OP3 sieht die IP-Adresse des Hörers kurz und speichert nur einen Hash.</div></div></div>
+{% if can_edit %}<button class="btn primary">Speichern</button>{% endif %}</form>
 {% endblock %}

@@ -384,7 +384,8 @@ def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(curre
                    new_feed=f"{config.BASE_URL}/feed/{p.slug}.xml", checks=None)
     if tab == "analytics":
         days = int(request.query_params.get("tage", "30"))
-        ctx.update(stats=tracking.podcast_stats(db, p.id, days), days=days)
+        ctx.update(stats=tracking.podcast_stats(db, p.id, days), days=days,
+                   op3=get_setting(db, f"pod_{p.id}_op3") == "1")
     return render(request, f"podcast_{tab.replace('-', '_')}.html", **ctx)
 
 
@@ -451,6 +452,14 @@ def podcast_import(pid: int, bg: BackgroundTasks, feed_url: str = Form(...), pub
     importer.start_state(p.id, url)
     bg.add_task(importer.run_import, p.id, url, bool(publish))
     return go(f"/podcasts/{pid}/import", msg="Der Import läuft. Diese Seite aktualisiert sich selbst.")
+
+
+@app.post("/podcasts/{pid}/analytics/op3")
+def podcast_op3(pid: int, op3: str = Form(""), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    p = need_podcast(db, user, pid, "editor")
+    set_setting(db, f"pod_{p.id}_op3", "1" if op3 else "0")
+    return go(f"/podcasts/{pid}/analytics", msg="OP3 ist eingeschaltet. Der Feed enthält jetzt das OP3-Präfix." if op3
+              else "OP3 ist ausgeschaltet. Der Feed zeigt wieder die direkte Audio-Adresse.")
 
 
 @app.post("/podcasts/{pid}/audio")
@@ -889,12 +898,37 @@ def public_episode(db: Session, p: Podcast, perma: str) -> Episode:
     return e
 
 
+class CountingFileResponse(FileResponse):
+    """Liefert die Datei aus und zählt, wie viele Bytes wirklich beim Hörer ankamen. Bricht die App früher ab, steht die kleinere Zahl im Protokoll."""
+
+    def __init__(self, path, download_id: int, range_start: int, **kw):
+        super().__init__(path, **kw)
+        self._did, self._start = download_id, range_start
+
+    async def __call__(self, scope, receive, send):
+        sent = 0
+
+        async def counting_send(message):
+            nonlocal sent
+            if message["type"] == "http.response.body":
+                sent += len(message.get("body", b""))
+            await send(message)
+
+        try:
+            await super().__call__(scope, receive, counting_send)
+        finally:
+            try:
+                tracking.finish_audio(self._did, sent, self._start)
+            except Exception:  # Zählung darf die Auslieferung nie stören
+                pass
+
+
 @app.get("/feed/{slug}.xml")
 def public_feed(request: Request, slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    tracking.record(db, podcast_id=p.id, episode_id=None, kind="feed", ip=client_ip(request),
-                    ua=request.headers.get("user-agent", ""))
-    return Response(feed.build_feed(p, moved=get_setting(db, f"pod_{p.id}_moved") == "1"), media_type="application/rss+xml; charset=utf-8")
+    tracking.record_feed(db, podcast_id=p.id, ip=client_ip(request), ua=request.headers.get("user-agent", ""))
+    return Response(feed.build_feed(p, moved=get_setting(db, f"pod_{p.id}_moved") == "1",
+                                    op3=get_setting(db, f"pod_{p.id}_op3") == "1"), media_type="application/rss+xml; charset=utf-8")
 
 
 @app.api_route("/media/{slug}/{guid}.mp3", methods=["GET", "HEAD"])
@@ -903,11 +937,13 @@ def public_media(request: Request, slug: str, guid: str, db: Session = Depends(g
     e = db.scalar(select(Episode).where(Episode.guid == guid, Episode.podcast_id == p.id))
     if not e or not e.audio_final or e not in feed.published_episodes(p) or not Path(e.audio_final).exists():
         raise HTTPException(404)
-    if request.method == "GET":
-        tracking.record(db, podcast_id=p.id, episode_id=e.id, kind="audio", ip=client_ip(request),
-                        ua=request.headers.get("user-agent", ""), range_header=request.headers.get("range"))
-    return FileResponse(e.audio_final, media_type="audio/mpeg", filename=f"{e.permalink}.mp3",
-                        content_disposition_type="inline")
+    if request.method != "GET":
+        return FileResponse(e.audio_final, media_type="audio/mpeg", filename=f"{e.permalink}.mp3",
+                            content_disposition_type="inline")
+    did = tracking.begin_audio(db, podcast_id=p.id, episode_id=e.id, ip=client_ip(request),
+                               ua=request.headers.get("user-agent", ""))
+    return CountingFileResponse(e.audio_final, did, tracking.parse_range_start(request.headers.get("range")),
+                                media_type="audio/mpeg", filename=f"{e.permalink}.mp3", content_disposition_type="inline")
 
 
 @app.get("/cover/{slug}.jpg")

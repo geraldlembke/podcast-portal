@@ -47,8 +47,15 @@ def _inline(s: str) -> str:
     return s
 
 
-def media_url(podcast: Podcast, ep: Episode) -> str:
-    return f"{config.BASE_URL}/media/{podcast.slug}/{ep.guid}.mp3"
+OP3_PREFIX = "https://op3.dev/e/"
+
+
+def media_url(podcast: Podcast, ep: Episode, op3: bool = False) -> str:
+    url = f"{config.BASE_URL}/media/{podcast.slug}/{ep.guid}.mp3"
+    if op3 and url.startswith("https://"):
+        # OP3 zählt mit und leitet den Hörer an unseren Server weiter
+        return OP3_PREFIX + url[len("https://"):]
+    return url
 
 
 def page_url(podcast: Podcast, ep: Episode | None = None) -> str:
@@ -81,7 +88,7 @@ def chapters_json(ep: Episode) -> dict:
     return {"version": "1.2.0", "chapters": chs}
 
 
-def build_feed(podcast: Podcast, moved: bool = False) -> bytes:
+def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> bytes:
     rss = ET.Element("rss", {"version": "2.0"})
     ch = ET.SubElement(rss, "channel")
     ET.SubElement(ch, "title").text = podcast.title
@@ -128,7 +135,7 @@ def build_feed(podcast: Podcast, moved: bool = False) -> bytes:
             ET.SubElement(it, f"{{{NS['content']}}}encoded").text = md_lite(shown)
         ET.SubElement(it, "guid", isPermaLink="false").text = e.guid
         ET.SubElement(it, "pubDate").text = format_datetime(e.publish_at.replace(tzinfo=timezone.utc))
-        ET.SubElement(it, "enclosure", url=media_url(podcast, e), length=str(e.final_bytes), type="audio/mpeg")
+        ET.SubElement(it, "enclosure", url=media_url(podcast, e, op3), length=str(e.final_bytes), type="audio/mpeg")
         _t(it, "itunes:title", e.title)
         if e.subtitle:
             _t(it, "itunes:subtitle", e.subtitle)

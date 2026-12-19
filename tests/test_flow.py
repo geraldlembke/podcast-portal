@@ -128,7 +128,7 @@ def test_05_publish_feed_and_tracking(c):
     assert items[0].find("itunes:episode", ns).text == "1"
     url = enc.get("url").replace("https://podcast.example", "")
 
-    # Zählregeln
+    # Zählregeln (IAB: mindestens 60 Sekunden übertragen, Teilabrufe addieren sich, ein Gerät pro Folge und Tag)
     def hit(ua, rng=None, ip="1.2.3.4", method="get"):
         h = {"user-agent": ua, "x-forwarded-for": ip}
         if rng:
@@ -139,17 +139,20 @@ def test_05_publish_feed_and_tracking(c):
     hit(APPLE)                       # gleiches Gerät, gleicher Tag: zählt nicht doppelt
     hit(APPLE, ip="9.9.9.9")         # anderes Gerät: zählt
     hit("curl/8.4", ip="5.5.5.5")    # Bot: zählt nicht
-    hit("Spotify/8.9 Android", ip="6.6.6.6")  # Spotify-Abruf: zählt nicht (Import)
-    hit("Overcast/3.0", rng="bytes=5000-", ip="7.7.7.7")  # mitten drin gestartet: zählt nicht
-    r = hit("Overcast/3.0", rng="bytes=0-", ip="7.7.7.7")  # von vorn: zählt
+    hit("Spotify/8.9 Android", ip="6.6.6.6")  # Spotify-Abruf: zählt nicht (Zwischenspeicher)
+    hit("Overcast/3.0", rng="bytes=0-1", ip="7.7.7.7")      # Probe-Abruf: zu kurz, zählt noch nicht
+    r = hit("Overcast/3.0", rng="bytes=2-", ip="7.7.7.7")   # Rest der Datei: zusammen genug, zählt
     assert r.status_code in (200, 206)
     hit(APPLE, ip="8.8.8.8", method="head")  # HEAD zählt nicht
+    hit("Pocket Casts", rng="bytes=0-1999", ip="4.4.4.4")   # nur ein Schnipsel: zählt nicht
     from app.db import SessionLocal
     from app.models import Download
     from sqlalchemy import select, func
     with SessionLocal() as db:
         counted = db.scalar(select(func.count()).select_from(Download).where(Download.counted.is_(True), Download.kind == "audio"))
         assert counted == 3, counted
+        reasons = {r for (r,) in db.execute(select(Download.reason).where(Download.kind == "audio"))}
+        assert {"gezaehlt", "doppelt", "bot", "spotify", "kurz"} <= reasons, reasons
         assert db.scalar(select(func.count()).select_from(Download).where(Download.is_bot.is_(True))) >= 1
         # Keine IP im Protokoll
         rows = db.scalars(select(Download)).all()
@@ -170,12 +173,25 @@ def test_06_import_spotify_and_apple(c):
     from app import tracking
     with SessionLocal() as db:
         s = tracking.episode_stats(db, 1, 30)
-    assert s["own_total"] == 3
-    assert s["external_total"] == 42            # nur Spotify wird addiert
-    assert s["total"] == 45
-    assert dict(s["compare"]) == {"apple": 40}  # Apple nur zum Abgleich
+    assert s["downloads"] == 3                  # eigene Messung
+    assert s["platform_total"] == 82            # Plattformdaten stehen getrennt daneben
+    assert dict(s["platforms"]) == {"spotify": 42, "apple": 40}
+    assert s["funnel"]["bot"] >= 1 and s["funnel"]["kurz"] >= 1
     bad = c.post("/episodes/1/stats/import", data={"source": "spotify"}, files={"file": ("x.csv", b"foo,bar\n1,2\n", "text/csv")})
     assert "err=" in bad.headers["location"]
+
+
+def test_06b_op3_switch(c):
+    slug = "tuerspalt-ueber-glueck-beziehungen"
+    assert "op3.dev" not in c.get(f"/feed/{slug}.xml").text
+    r = c.post("/podcasts/1/analytics/op3", data={"op3": "1"})
+    assert "msg=" in r.headers["location"]
+    xml = c.get(f"/feed/{slug}.xml").text
+    assert 'url="https://op3.dev/e/podcast.example/media/' in xml
+    html = c.get("/podcasts/1/analytics").text
+    assert "op3.dev/show/" in html and "checked" in html
+    c.post("/podcasts/1/analytics/op3", data={})
+    assert "op3.dev" not in c.get(f"/feed/{slug}.xml").text
 
 
 def test_07_public_pages_transcript_chapters(c):

@@ -1,22 +1,32 @@
 {% from "_m.html" import chart %}
 {% set SRC = {'spotify':'Spotify','other':'Sonstige','apple':'Apple Podcasts','amazon':'Amazon Music'} %}
+{% set f = stats.funnel %}
 <div class="btns" style="margin-bottom:14px"><span class="mut">Zeitraum:</span>
 {% for d in (7,30,90,365) %}<a class="pill" style="{{ 'background:#1f2a5a;color:#fff' if d==days }}" href="?tage={{ d }}">{{ d }} Tage</a>{% endfor %}</div>
+
+<h2 style="margin-top:0">Downloads (eigene Messung)</h2>
 <div class="tiles">
-<div class="tile"><b>{{ stats.total }}</b><span>Hörer-Abrufe gesamt</span></div>
-<div class="tile"><b>{{ stats.own_total }}</b><span>davon eigene Messung</span></div>
-<div class="tile"><b>{{ stats.external_total }}</b><span>davon aus Import (Spotify u. a.)</span></div>
-<div class="tile"><b>{{ stats.all_time_own }}</b><span>eigene Abrufe seit Beginn</span></div>
+<div class="tile"><b>{{ stats.downloads }}</b><span>Downloads im Zeitraum</span></div>
+<div class="tile"><b>{{ stats.all_time }}</b><span>Downloads seit Beginn</span></div>
 {% if stats.feed_visitors is defined %}<div class="tile"><b>{{ stats.feed_visitors }}</b><span>Feed-Abonnenten-Geräte (ohne Bots)</span></div>{% endif %}
 </div>
-<div class="card" style="padding:14px">{{ chart(stats) }}
-<div class="hint"><span style="color:#2a3670">■</span> eigene Messung &nbsp; <span style="color:#7f8de0">■</span> aus Import</div></div>
+<div class="card" style="padding:14px">{{ chart(stats.days, stats.series) }}</div>
 <div class="cols" style="grid-template-columns:1fr 1fr">
-<div><h2 style="margin-top:0">Nach App</h2><table>{% for a, n in stats.apps %}<tr><td>{{ a }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch keine Abrufe.</td></tr>{% endfor %}</table>
-<div class="hint">{{ stats.bots_filtered }} Abrufe von Bots und Diensten wurden herausgefiltert.</div></div>
-<div><h2 style="margin-top:0">Aus Import</h2><table>{% for s, n in stats.sources %}<tr><td>{{ SRC[s] }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch nichts importiert.</td></tr>{% endfor %}</table>
-{% if stats.compare %}<h2>Zum Abgleich</h2><table>{% for s, n in stats.compare %}<tr><td>{{ SRC[s] }}</td><td style="text-align:right">{{ n }}</td></tr>{% endfor %}</table>
-<div class="hint">Apple und Amazon sind in der eigenen Messung schon enthalten und werden nicht addiert.</div>{% endif %}</div></div>
+<div><h2>Nach App</h2><table>{% for a, n in stats.apps %}<tr><td>{{ a }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch keine Downloads.</td></tr>{% endfor %}</table></div>
+<div><h2>Was herausgefiltert wurde</h2><table>
+<tr><td>Abrufe der Audio-Datei</td><td style="text-align:right">{{ f.requests }}</td></tr>
+<tr><td><b>Gezählt als Download</b></td><td style="text-align:right"><b>{{ f.counted }}</b></td></tr>
+<tr><td>Bots und Dienste</td><td style="text-align:right">{{ f.bot }}</td></tr>
+<tr><td>Weniger als 60 Sekunden geladen</td><td style="text-align:right">{{ f.kurz }}</td></tr>
+<tr><td>Gleiches Gerät, gleicher Tag</td><td style="text-align:right">{{ f.doppelt }}</td></tr>
+<tr><td>Spotify (Zwischenspeicher)</td><td style="text-align:right">{{ f.spotify }}</td></tr></table></div></div>
+
+<h2>Plattformdaten (Wiedergaben)</h2>
+<div class="tiles"><div class="tile"><b>{{ stats.platform_total }}</b><span>Wiedergaben laut Spotify, Apple, Amazon</span></div></div>
+{% if stats.platform_total %}<div class="card" style="padding:14px">{{ chart(stats.days, stats.plat_series, "#7f8de0", "Wiedergaben") }}</div>{% endif %}
+<table>{% for s, n in stats.platforms %}<tr><td>{{ SRC[s] }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch nichts eingetragen.</td></tr>{% endfor %}</table>
+<div class="hint">Die Plattformen messen Wiedergaben auf dem Gerät. Das ist eine andere Größe als ein Download. Beide Zahlen werden deshalb nie zusammengerechnet.</div>
+
 <details style="margin-top:18px"><summary class="mut">So wird gezählt</summary>
-<p class="hint">Ein Abruf zählt, wenn eine Hörer-App die Folge von vorn lädt. Dasselbe Gerät zählt pro Folge und Tag einmal. Dienste, Suchmaschinen und Prüfprogramme zählen nicht. Die IP-Adresse wird nicht gespeichert, nur ein Tages-Kürzel, das sich am nächsten Tag ändert.
-Spotify liefert Folgen aus eigenen Speichern aus. Diese Hörer tauchen bei uns nicht auf und kommen deshalb aus dem Import der Spotify-Zahlen.</p></details>
+<p class="hint">Die Zählung folgt den Regeln des IAB Tech Lab für Podcast-Messung (IAB-konform, nicht zertifiziert). Ein Download zählt, wenn bei einem Abruf mindestens 60 Sekunden Audio tatsächlich übertragen wurden. Mehrere Teilabrufe desselben Geräts werden zusammengerechnet. Dasselbe Gerät zählt pro Folge und Tag einmal. Bots, Suchmaschinen und Prüfdienste zählen nicht. Die IP-Adresse wird nicht gespeichert, nur ein Tages-Kürzel, das sich am nächsten Tag ändert.
+Spotify liefert Folgen aus eigenen Speichern aus. Diese Hörer tauchen bei uns nicht auf. Ihre Zahlen kommen aus dem Spotify-Export und stehen getrennt bei den Plattformdaten.</p></details>

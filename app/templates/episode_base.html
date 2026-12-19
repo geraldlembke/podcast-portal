@@ -31,7 +31,7 @@
   <dl><dt>Episoden-ID</dt><dd>{{ episode.id }}</dd>
   <dt>Veröffentlicht am</dt><dd>{{ episode.publish_at|berlin if episode.publish_at else '–' }}</dd>
   <dt>Länge</dt><dd>{{ episode.duration|mmss if episode.duration else '–' }}</dd>
-  <dt>Hörer (30 Tage)</dt><dd>{{ quick.total }}</dd></dl>
+  <dt>Downloads (30 Tage)</dt><dd>{{ quick.downloads }}</dd></dl>
   <h3>Schnelle Aktionen</h3>
   <a class="pill" href="/podcasts/{{ podcast.id }}/episoden">Alle Episoden</a>
   <a class="pill" href="/episodes/{{ episode.id }}/analytics">Episoden-Analytics ansehen</a>
