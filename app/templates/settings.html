@@ -8,7 +8,7 @@
 <div class="row"><label>Modell</label><input type="text" name="model" value="{{ model }}"></div>
 {% if user.is_admin %}<div class="btns"><button class="btn primary">Speichern</button></div>{% else %}<div class="hint">Nur Administratoren können das ändern.</div>{% endif %}</form>
 {% if key_hint and user.is_admin %}<div class="btns" style="margin-top:10px"><form method="post" action="/einstellungen/schluessel-testen" style="display:inline"><button class="btn small">Schlüssel testen</button></form> <form method="post" action="/einstellungen/schluessel-loeschen" style="display:inline"><button class="btn small danger">Schlüssel entfernen</button></form></div>{% endif %}</div>
-{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Organisationen</h2>
+{% if user.is_admin %}<div class="card"><details><summary style="cursor:pointer;list-style-position:inside"><h2 style="margin:0;display:inline">Organisationen</h2></summary><div style="margin-top:14px"></div>
 <p>Jeder Podcast gehört zu einer Organisation. Darüber steuerst du, wer was bearbeiten darf. Ab zwei öffentlichen Podcasts erscheinen die Organisationen als Kategorien auf der Startseite.</p>
 {% for o, n in orgs %}{% set pub = orgpub[o.id] %}<div style="border-top:1px solid #ddd;padding:12px 0">
 <form method="post" action="/einstellungen/organisation-umbenennen" class="btns"><input type="hidden" name="org_id" value="{{ o.id }}"><input type="text" name="name" value="{{ o.name }}" style="max-width:320px"><button class="btn small">Umbenennen</button><span class="mut">{{ n }} Podcast{{ '' if n == 1 else 's' }}</span></form>
@@ -27,7 +27,7 @@
 <p><strong>Apple Podcasts:</strong> In Apple Podcasts Connect (podcastsconnect.apple.com) mit der Apple-ID anmelden, „Neue Sendung“, „Sendung mit RSS-Feed hinzufügen“, Feed-Adresse eintragen, prüfen lassen und absenden. Die Freigabe dauert meist einige Tage.</p>
 <p><strong>Amazon Music und Audible:</strong> Bei Amazon Music for Podcasters (podcasters.amazon.com) anmelden, neuen Podcast per RSS-Feed hinzufügen und den Code bestätigen.</p>
 <p>Die Menübezeichnungen ändern sich bei den Anbietern gelegentlich. Neue Folgen holen die Plattformen danach selbst ab. Wenn die Verzeichnisse freigegeben sind, kommen die Zahlen per Import ins Portal (Analytics bei der Folge).</p>
-</details></div>{% endif %}
+</details></details></div>{% endif %}
 {% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Öffentliche Website und Suchmaschinen</h2>
 <p>Die Startseite, die Podcast- und Folgenseiten mit Transkripten sind öffentlich. Sitemap, robots.txt, llms.txt und strukturierte Daten entstehen automatisch.</p>
 <form method="post" action="/einstellungen/website">
