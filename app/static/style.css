@@ -108,3 +108,4 @@ a.seek:hover{text-decoration:underline}
 .pubmenu{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 22px}.pubmenu a{padding:8px 16px;border-radius:999px;border:1px solid #c9cfe8;background:#fff;color:#151d44;text-decoration:none;font-weight:600}.pubmenu a:hover{background:#151d44;color:#fff}html{scroll-behavior:smooth}
 
 .topmenu{display:flex;flex-wrap:wrap;gap:6px}.topmenu a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-weight:600;font-size:15px}.topmenu a:hover{background:#fff;color:#151d44}
+.public .podlist-h{margin:34px 0 6px}

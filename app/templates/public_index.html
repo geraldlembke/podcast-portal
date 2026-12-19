@@ -11,6 +11,7 @@
 {% macro card(p, eps) %}<section class="pod"><div class="head">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="120" height="120" loading="lazy">{% endif %}
 <div class="grow"><h3 style="margin:0"><a href="/p/{{ p.slug }}">{{ p.title }}</a></h3>{% if p.subtitle %}<div class="mut">{{ p.subtitle }}</div>{% endif %}<p>{{ p.description|truncate(280) }}</p></div></div>
 {% if eps %}<ul class="eplist">{% for e in eps[:3] %}<li><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a> <span class="mut">· {{ e.publish_at|berlin('%d.%m.%Y') }}</span></li>{% endfor %}</ul>{% endif %}</section>{% endmacro %}
+{% if pods %}<h2 class="podlist-h">Die Podcasts im Einzelnen</h2>{% endif %}
 {% for p, eps in pods %}{{ card(p, eps) }}{% else %}<p class="mut">Hier erscheinen bald die ersten Podcasts.</p>{% endfor %}
 {% if chat %}<script src="/static/chat.js" defer></script>{% endif %}
 {% endblock %}
