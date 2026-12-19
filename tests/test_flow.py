@@ -470,6 +470,10 @@ def test_16_seo_geo(c):
     llms = c.get("/llms.txt").text
     assert llms.startswith("# ") and "episode.md" in llms
     assert "#" in c.get("/llms-full.txt").text
+    assert "podcast.md" in llms
+    slug_ = re.search(r"/p/([\w-]+)/podcast\.md", llms).group(1)
+    pm = c.get(f"/p/{slug_}/podcast.md")
+    assert pm.status_code == 200 and "## Über den Podcast" in pm.text and "## Folgen" in pm.text
     home = c.get("/").text
     assert "<h1>" in home and "application/ld+json" in home
     assert c.get("/impressum").status_code == 200 and c.get("/datenschutz").status_code == 200

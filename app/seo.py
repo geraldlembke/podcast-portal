@@ -164,6 +164,26 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+def podcast_markdown(p: Podcast, eps: list[Episode]) -> str:
+    lines = [f"# {p.title}", ""]
+    if p.subtitle:
+        lines += [p.subtitle.strip(), ""]
+    meta = [f"Webseite: {feed.page_url(p)}", f"RSS-Feed: {url('/feed/' + p.slug + '.xml')}", f"Sprache: {p.language}"]
+    if p.author:
+        meta.append(f"Mit: {p.author}")
+    if p.category:
+        meta.append(f"Kategorie: {p.category}")
+    if p.keywords:
+        meta.append(f"Themen: {p.keywords}")
+    if p.website:
+        meta.append(f"Weitere Seite: {p.website}")
+    lines += meta + ["", "## Über den Podcast", "", (p.description or p.subtitle or p.title).strip(), "", "## Folgen", ""]
+    for e in eps:
+        lines.append(f"- [{e.title}]({feed.page_url(p, e)}/episode.md) ({e.publish_at.strftime('%d.%m.%Y') if e.publish_at else ''}): "
+                     f"{short(e.description or e.summary, 200)}")
+    return "\n".join(lines).strip() + "\n"
+
+
 def robots_txt() -> str:
     disallow = "\n".join(f"Disallow: {p}" for p in ADMIN_PREFIXES)
     return (f"User-agent: *\nAllow: /\n{disallow}\nDisallow: /media/\nDisallow: /api/\n\n"
@@ -206,7 +226,7 @@ def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], a
             lines += [f"### {q}", "", a, ""]
     for p, eps in pods:
         lines += [f"## {p.title}", "", f"{short(p.description or p.subtitle, 300)}", "",
-                  f"- [Podcast-Seite]({feed.page_url(p)})", f"- [RSS-Feed]({url('/feed/' + p.slug + '.xml')})", ""]
+                  f"- [Podcast-Seite]({feed.page_url(p)})", f"- [Podcast als Text]({feed.page_url(p)}/podcast.md)", f"- [RSS-Feed]({url('/feed/' + p.slug + '.xml')})", ""]
         for e in eps:
             lines.append(f"- [{e.title}]({feed.page_url(p, e)}/episode.md): {short(e.description or e.summary, 200)}")
         lines.append("")
@@ -216,6 +236,7 @@ def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], a
 def llms_full(pods: list[tuple[Podcast, list[Episode]]]) -> str:
     parts = []
     for p, eps in pods:
+        parts.append(podcast_markdown(p, eps))
         for e in eps:
             parts.append(episode_markdown(p, e))
     return "\n\n---\n\n".join(parts)

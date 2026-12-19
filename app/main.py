@@ -1201,8 +1201,15 @@ def public_page(request: Request, slug: str, db: Session = Depends(get_db)):
     data = {"title": f"{p.title} – Podcast" + (f": {p.subtitle}" if p.subtitle else ""),
             "description": seo.short(p.description or p.subtitle or p.title), "canonical": feed.page_url(p),
             "image": feed.cover_url(p), "jsonld": seo.graph(seo.podcast_ld(p, eps), crumbs),
-            "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
+            "markdown": feed.page_url(p) + "/podcast.md", "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
     return public_render(request, "public_podcast.html", db, data, lang=p.language, podcast=p, episodes=eps)
+
+
+@app.get("/p/{slug}/podcast.md")
+def public_podcast_md(slug: str, db: Session = Depends(get_db)):
+    p = public_podcast(db, slug)
+    return Response(seo.podcast_markdown(p, feed.published_episodes(p)), media_type="text/markdown; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=300"})
 
 
 @app.get("/p/{slug}/{perma}", response_class=HTMLResponse)

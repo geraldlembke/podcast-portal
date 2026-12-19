@@ -74,6 +74,10 @@ def run_once(limit: int = 50):
         kind, eid = job
         if kind == "transcript":
             transcribe.run_for_episode(eid)
+            with SessionLocal() as db2:
+                e2 = db2.get(Episode, eid)
+                if e2 and e2.transcript_status == "done":
+                    _announce(e2)
             continue
         _tried_chapters.add(eid)
         with SessionLocal() as db:
@@ -91,3 +95,14 @@ def run_once(limit: int = 50):
             e.chapters = json.dumps(chapters, ensure_ascii=False)
             embed_chapters(e)
             db.commit()
+            _announce(e)
+
+
+def _announce(e):
+    """Meldet die Folgenseite an Bing & Co. (IndexNow), sobald Kapitel oder Transkript neu sind."""
+    import asyncio
+    from . import feed, seo
+    try:
+        asyncio.run(seo.ping_indexnow([feed.page_url(e.podcast, e), feed.page_url(e.podcast, e) + "/episode.md", seo.url("/llms-full.txt")]))
+    except Exception:
+        pass
