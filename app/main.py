@@ -557,6 +557,73 @@ def api_stats_upload(request: Request, podcast: str = Form(...), source: str = F
     return JSONResponse({"ok": True, "tageswerte": n, "nicht_zugeordnet": missed if has_title else 0})
 
 
+def _api_auth(request: Request, db: Session) -> bool:
+    import hmac
+    auth = request.headers.get("authorization", "")
+    stored = get_setting(db, "stats_upload_token")
+    tok = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    return bool(stored and tok and hmac.compare_digest(_token_hash(tok), stored))
+
+
+_DENY = JSONResponse({"ok": False, "error": "Schlüssel ungültig"}, status_code=401)
+
+
+@app.get("/api/transcribe/next")
+def api_transcribe_next(request: Request, db: Session = Depends(get_db)):
+    """Gibt einer externen Transkription (zum Beispiel auf dem eigenen Mac) die nächste Folge ohne Transkript und merkt sie vor.
+    Es beginnt bei der neuesten Folge, der Server selbst arbeitet von der ältesten aus."""
+    if not _api_auth(request, db):
+        return _DENY
+    for e in db.scalars(select(Episode).order_by(Episode.id.desc())):
+        if (e.proc_status == "done" and e.audio_orig and Path(e.audio_orig).exists()
+                and e.transcript_status == "none" and not e.segments):
+            e.transcript_status = "processing"
+            db.commit()
+            return {"ok": True, "id": e.id, "title": e.title, "language": e.podcast.language or "de",
+                    "audio_url": str(request.base_url).rstrip("/") + f"/api/transcribe/{e.id}/audio"}
+    return {"ok": True, "id": None}
+
+
+@app.get("/api/transcribe/{eid}/audio")
+def api_transcribe_audio(eid: int, request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    e = db.get(Episode, eid)
+    if not e or not e.audio_orig or not Path(e.audio_orig).exists():
+        raise HTTPException(404)
+    return FileResponse(e.audio_orig)
+
+
+@app.post("/api/transcribe/{eid}")
+async def api_transcribe_save(eid: int, request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    e = db.get(Episode, eid)
+    if not e:
+        raise HTTPException(404)
+    data = await request.json()
+    segs = [{"start": round(float(x["start"]), 2), "end": round(float(x.get("end", x["start"])), 2), "text": str(x["text"]).strip()}
+            for x in data.get("segments", []) if str(x.get("text", "")).strip()]
+    if not segs:
+        e.transcript_status = "none"
+        db.commit()
+        return JSONResponse({"ok": False, "error": "Keine Segmente"}, status_code=422)
+    e.transcript_segments, e.transcript_status = json.dumps(segs, ensure_ascii=False), "done"
+    db.commit()
+    return {"ok": True, "segmente": len(segs)}
+
+
+@app.post("/api/transcribe/{eid}/release")
+def api_transcribe_release(eid: int, request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    e = db.get(Episode, eid)
+    if e and e.transcript_status == "processing" and not e.segments:
+        e.transcript_status = "none"
+        db.commit()
+    return {"ok": True}
+
+
 @app.post("/podcasts/{pid}/analytics/op3")
 def podcast_op3(pid: int, op3: str = Form(""), user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")
