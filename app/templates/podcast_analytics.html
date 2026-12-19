@@ -8,6 +8,12 @@
 {% if can_edit %}<h2>Zahlen aus Spotify, Apple oder Amazon für alle Folgen eintragen</h2>
 <form method="post" action="/podcasts/{{ podcast.id }}/stats/import" enctype="multipart/form-data">
 <div class="row"><label>Quelle</label><select name="source" style="width:220px"><option value="spotify">Spotify</option><option value="apple">Apple Podcasts</option><option value="amazon">Amazon Music</option><option value="other">Sonstige</option></select></div>
+<div class="row"><label>Export holen</label><div style="display:flex;flex-direction:column;gap:6px">
+<a href="https://creators.spotify.com/" target="_blank" rel="noopener">Spotify for Creators öffnen: Analytik, Export als CSV</a>
+<a href="https://podcastsconnect.apple.com/" target="_blank" rel="noopener">Apple Podcasts Connect öffnen: Analyse, Export als CSV</a>
+<a href="https://podcasters.amazon.com/" target="_blank" rel="noopener">Amazon Music für Podcaster öffnen: Statistik, Export als CSV</a>
+<a href="/podcasts/{{ podcast.id }}/stats/vorlage.csv" download>Sonstige: CSV-Vorlage herunterladen</a>
+<div class="hint">Die ersten drei Links verlangen Ihr eigenes Login und laden nicht von selbst herunter. Den Export-Knopf drücken Sie dort selbst. Die Datei laden Sie danach hier hoch.</div></div></div>
 <div class="row"><label>Exportdatei (CSV)</label><div><input type="file" name="file" accept=".csv,text/csv" required><div class="hint">Enthält die Datei eine Spalte mit dem Folgentitel, ordnet das Portal jede Zeile der passenden Folge zu. Gebraucht werden außerdem eine Spalte mit dem Datum und eine mit den Wiedergaben.</div></div></div>
 <div class="row"><label>Folge</label><select name="episode_id" style="max-width:420px"><option value="">Aus der Datei zuordnen</option>{% for r in stats.per_episode %}<option value="{{ r.episode.id }}">{{ r.episode.number }}. {{ r.episode.title }}</option>{% endfor %}</select></div>
 <div class="hint" style="margin-bottom:10px">Die Auswahl gilt nur, wenn die Datei keine Folgenspalte hat. Die Plattformzahlen stehen getrennt von der eigenen Messung und werden nie dazugezählt.</div>

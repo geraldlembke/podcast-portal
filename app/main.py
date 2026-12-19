@@ -466,6 +466,16 @@ def podcast_import(pid: int, bg: BackgroundTasks, feed_url: str = Form(...), pub
     return go(f"/podcasts/{pid}/import", msg="Der Import läuft. Diese Seite aktualisiert sich selbst.")
 
 
+@app.get("/podcasts/{pid}/stats/vorlage.csv")
+def stats_vorlage(pid: int, request: Request, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    need_podcast(db, user, pid)
+    from fastapi.responses import Response
+    eps = db.query(Episode).filter(Episode.podcast_id == pid).order_by(Episode.number).all()
+    rows = ["Folge;Datum;Wiedergaben"] + [f"{e.title};{datetime.utcnow().date().isoformat()};0" for e in eps]
+    return Response("\ufeff" + "\n".join(rows) + "\n", media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="plattformzahlen-vorlage.csv"'})
+
+
 @app.post("/podcasts/{pid}/stats/import")
 def podcast_stats_import(pid: int, source: str = Form(...), file: UploadFile | None = File(None), episode_id: str = Form(""),
                          user: User = Depends(current_user), db: Session = Depends(get_db)):

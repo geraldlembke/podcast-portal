@@ -595,3 +595,10 @@ def test_22_meta_description(c):
     c.post("/einstellungen/website", data={"site_name": "", "site_intro": "Einleitung Eins", "site_meta": "", "site_about": ""})
     c.post("/logout")
     assert 'name="description" content="Einleitung Eins"' in c.get("/").text
+
+
+def test_06b_stats_vorlage(c):
+    r = c.get("/podcasts/1/stats/vorlage.csv")
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    assert "Folge;Datum;Wiedergaben" in r.text and "Weihnachten" in r.text
+    assert "Spotify for Creators" in c.get("/podcasts/1/analytics").text
