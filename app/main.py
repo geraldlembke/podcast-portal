@@ -908,6 +908,7 @@ def public_ep_cover(slug: str, guid: str, db: Session = Depends(get_db)):
 
 def site_info(db: Session) -> dict:
     return {"name": get_setting(db, "site_name") or "Podcast-Studio", "intro": get_setting(db, "site_intro") or DEFAULT_INTRO,
+            "about": seo.about_blocks(get_setting(db, "site_about") or DEFAULT_ABOUT),
             "google_verify": get_setting(db, "google_verify"), "bing_verify": get_setting(db, "bing_verify")}
 
 
@@ -920,6 +921,22 @@ def org_public(db: Session, o: Organization) -> dict:
 
 DEFAULT_INTRO = ("Gespräche über Digitales, Lernen und das Leben. Mit Prof. Dr. Gerald Lembke und seinen Gästen. "
                  "Wähle ein Thema und hör rein.")
+
+
+DEFAULT_ABOUT = """Was ist das Podcast-Studio?
+Das Podcast-Studio ist die Website mit den Podcasts von Prof. Dr. Gerald Lembke. Er ist Professor an der DHBW Mannheim, leitet das Steinbeis Transferzentrum Digitale Medien und Kommunikation in Weinheim und arbeitet seit über 35 Jahren mit digitalen Medien.
+
+Welche Themen gibt es?
+Die Podcasts behandeln den Einsatz von digitalen Medien und KI, die digitale Transformation in Unternehmen, Lehre und Studium sowie Glück und Beziehungen. Der Blickwinkel ist der des „Digitalen Realisten“: Technik soll dem Menschen dienen.
+
+Welche Podcasts gibt es?
+Aktuell läuft „Türspalt“, ein Gespräch von Gerald Lembke und der Psychologin Sonja über Glück und Beziehungen. Weitere Podcasts folgen und erscheinen in Kategorien.
+
+Wie kann ich die Folgen hören und nachlesen?
+Jede Folge lässt sich auf der Website abspielen und über ihre Kapitel ansteuern. Das Transkript steht unter jeder Folge und als Download (VTT, SRT, Markdown) bereit. Hören kannst du über Apple Podcasts, Spotify oder jede Podcast-App mit dem RSS-Feed.
+
+Darf ich die Inhalte zitieren?
+Ja. Bitte nenne dabei den Podcast, den Folgentitel und die Adresse der Seite."""
 
 
 def live_podcasts(db: Session) -> list[tuple[Podcast, list[Episode]]]:
@@ -952,6 +969,9 @@ def public_index(request: Request, db: Session):
     desc = site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
     nodes = [{"@type": "WebSite", "@id": seo.url("/#website"), "name": site["name"], "url": seo.url("/"),
               "description": seo.short(desc, 300), "inLanguage": "de"}]
+    if site["about"]:
+        nodes.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in site["about"]]})
     if pods:
         nodes.append({"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i, "url": feed.page_url(p), "name": p.title} for i, (p, _) in enumerate(pods, 1)]})
@@ -1011,7 +1031,7 @@ def sitemap(db: Session = Depends(get_db)):
 @app.get("/llms.txt")
 def llms(db: Session = Depends(get_db)):
     site = site_info(db)
-    return PlainTextResponse(seo.llms_txt(site["name"], site["intro"], live_podcasts(db)), media_type="text/plain; charset=utf-8",
+    return PlainTextResponse(seo.llms_txt(site["name"], site["intro"], live_podcasts(db), site["about"]), media_type="text/plain; charset=utf-8",
                              headers={"Cache-Control": "public, max-age=900"})
 
 
@@ -1138,7 +1158,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -1155,12 +1175,12 @@ def settings_save(api_key: str = Form(""), model: str = Form(""), user: User = D
 
 
 @app.post("/einstellungen/website")
-def settings_website(site_name: str = Form(""), site_intro: str = Form(""), google_verify: str = Form(""),
+def settings_website(site_name: str = Form(""), site_intro: str = Form(""), site_about: str = Form(""), google_verify: str = Form(""),
                      bing_verify: str = Form(""), impressum: str = Form(""), datenschutz: str = Form(""),
                      user: User = Depends(current_user), db: Session = Depends(get_db)):
     if not user.is_admin:
         raise HTTPException(403)
-    for k, v in (("site_name", site_name), ("site_intro", site_intro), ("google_verify", google_verify),
+    for k, v in (("site_name", site_name), ("site_intro", site_intro), ("site_about", site_about), ("google_verify", google_verify),
                  ("bing_verify", bing_verify), ("impressum", impressum), ("datenschutz", datenschutz)):
         set_setting(db, k, v.strip())
     return go("/einstellungen", msg="Website-Angaben gespeichert.")

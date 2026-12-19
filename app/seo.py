@@ -185,10 +185,24 @@ def sitemap_xml(pods: list[tuple[Podcast, list[Episode]]]) -> str:
     return "\n".join(out)
 
 
-def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]]) -> str:
+def about_blocks(text: str) -> list[tuple[str, str]]:
+    """Zerlegt den Text „Über die Website“ in (Frage, Antwort). Absätze trennt eine Leerzeile, die erste Zeile ist die Überschrift."""
+    out = []
+    for block in re.split(r"\n\s*\n", (text or "").strip()):
+        lines = [l.strip() for l in block.strip().splitlines() if l.strip()]
+        if len(lines) >= 2:
+            out.append((lines[0], " ".join(lines[1:])))
+    return out
+
+
+def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], about: list[tuple[str, str]] | None = None) -> str:
     lines = [f"# {site}", "", f"> {short(intro, 300) or site}", "",
              "Alle Folgen haben eine Beschreibung, Kapitel und ein vollständiges Transkript. "
              "Jede Folge gibt es auch als reinen Text (Markdown).", ""]
+    if about:
+        lines += [f"## Über das {site}", ""]
+        for q, a in about:
+            lines += [f"### {q}", "", a, ""]
     for p, eps in pods:
         lines += [f"## {p.title}", "", f"{short(p.description or p.subtitle, 300)}", "",
                   f"- [Podcast-Seite]({feed.page_url(p)})", f"- [RSS-Feed]({url('/feed/' + p.slug + '.xml')})", ""]

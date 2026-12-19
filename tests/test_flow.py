@@ -485,3 +485,21 @@ def test_18_categories_and_podcast_org(c):
     assert c.post("/einstellungen/organisation-oeffentlich", data={"org_id": str(old_org), "title": "", "text": ""}).status_code == 303
     c.post("/logout")
     assert "Zweiter Podcast" not in c.get("/").text
+
+
+def test_19_about_section(c):
+    h = c.get("/").text
+    assert "Über das Podcast-Studio" in h and "Was ist das Podcast-Studio?" in h
+    assert "Darf ich die Inhalte zitieren?" in h
+    assert h.index('class="lead"') < h.index('class="about"')
+    assert '"FAQPage"' in h
+    t = c.get("/llms.txt").text
+    assert "## Über das" in t and "### Welche Themen gibt es?" in t
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    st = c.get("/einstellungen").text
+    assert "Was ist das Podcast-Studio?" in st
+    r = c.post("/einstellungen/website", data={"site_name": "", "site_intro": "", "site_about": "Eigene Frage?\nEigene Antwort."})
+    assert r.status_code == 303
+    c.post("/logout")
+    h2 = c.get("/").text
+    assert "Eigene Frage?" in h2 and "Was ist das Podcast-Studio?" not in h2
