@@ -112,3 +112,6 @@ a.seek:hover{text-decoration:underline}
 .pubtop .projekt{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font-size:14px;font-weight:400;color:#cfd8e6;white-space:nowrap}
 .pubtop .projekt img{display:block;border-radius:6px}
 .pubtop .brandbox{display:flex;align-items:center;flex-wrap:wrap}
+
+.pubtop .projekt-link{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:600;text-decoration:none}
+.pubtop .projekt-link:hover{text-decoration:underline}
