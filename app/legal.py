@@ -51,6 +51,8 @@ Aus IP-Adresse, Gerätekennung und einem täglich wechselnden Zufallswert bilden
 
 Ein Abruf zählt als Download, wenn mindestens 60 Sekunden Audio übertragen wurden. Dasselbe Gerät zählt pro Folge und Tag einmal. Abrufe durch Suchmaschinen, Prüfdienste und andere Programme sortieren wir aus. Wir folgen dabei den Messregeln des IAB Tech Lab für Podcasts, ohne zertifiziert zu sein.
 
+Zusätzlich kann ein Podcast den freien Zähldienst OP3 (op3.dev) als zweiten Zähler nutzen. Das ist nur der Fall, wenn der Betreiber diese Option einschaltet. Dann läuft der Abruf einer Folge kurz über OP3 und wird von dort an unseren Server weitergegeben. OP3 sieht dabei die IP-Adresse des Hörers kurz und speichert nur einen Hash davon.
+
 Daraus entstehen Zahlen zu Downloads und Podcast-Apps, keine Profile einzelner Personen (Art. 6 Abs. 1 lit. f DSGVO). Unser Interesse ist, den Erfolg unserer Folgen zu kennen und Werbepartnern nachvollziehbare Zahlen zu nennen.
 
 4. Podcast-Verzeichnisse und Abspielen
