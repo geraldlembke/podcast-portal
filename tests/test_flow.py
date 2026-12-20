@@ -538,7 +538,7 @@ def test_18_categories_and_podcast_org(c):
     from sqlalchemy import select
     c.post("/logout")
     r = c.get("/")
-    assert "Podcast Studio" in r.text and 'class="topmenu"' in r.text and "Über Podcast Studio" in r.text
+    assert "Podcast Studio" in r.text and 'class="topmenu"' in r.text and ">Über uns<" in r.text
     # Anmelden (Zugangsdaten wie in den früheren Tests)
     c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
     with SessionLocal() as db:
