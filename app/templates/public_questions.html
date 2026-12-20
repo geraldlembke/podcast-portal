@@ -13,9 +13,9 @@ main.public{max-width:1180px}
 .fq-tools input{flex:1 1 240px}
 .fq-layout{display:block}
 .fq-side{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;border-bottom:1px solid #e6e9f2;margin-bottom:10px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #c9cfe0;border-radius:999px;background:#fff;color:#151d44;text-decoration:none;font-size:15px;cursor:pointer;font-family:inherit}
-.chip[aria-pressed=true]{background:#151d44;color:#fff;border-color:#151d44}
+.tchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tchips::-webkit-scrollbar{display:none}
+.tchip{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #c9cfe0;border-radius:999px;background:#fff;color:#151d44;text-decoration:none;font-size:15px;cursor:pointer;font-family:inherit}
+.tchip[aria-pressed=true]{background:#151d44;color:#fff;border-color:#151d44}
 .fq-main{max-width:760px}
 .fq-main h2{margin:26px 0 8px;scroll-margin-top:70px}
 .faq{border-bottom:1px solid #e6e9f2;padding:10px 0}
@@ -34,7 +34,7 @@ main.public{max-width:1180px}
 #totop{position:fixed;right:14px;bottom:110px;z-index:30;min-height:44px;min-width:44px;border-radius:999px;border:1px solid #151d44;background:#fff;color:#151d44;font:inherit;font-weight:600;cursor:pointer;display:none;box-shadow:0 2px 8px rgba(21,29,68,.2)}
 #count{color:#6a7190;font-size:14px;margin:0 0 6px}
 @media(min-width:1100px){.fq-layout{display:grid;grid-template-columns:230px minmax(0,760px);gap:36px;align-items:start}
-.fq-side{top:16px;border:0;margin:0;padding:0}.chips{flex-direction:column;overflow:visible}.chip{justify-content:flex-start;border-radius:12px}}
+.fq-side{top:16px;border:0;margin:0;padding:0}.tchips{flex-direction:column;overflow:visible}.tchip{justify-content:flex-start;border-radius:12px}}
 @media(max-width:700px){
 .fq-card img{width:64px;height:64px}.btn{flex:1 1 140px}.faq h3{font-size:18px}
 .fq-dock{left:0;right:0;bottom:0;flex-direction:row;justify-content:space-around;background:#fff;border-top:1px solid #dfe3ee;padding:8px 10px;gap:8px}
@@ -49,15 +49,22 @@ main.public{max-width:1180px}
 <div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/">Beratungsgespräch buchen</a></div>
 </div>
 <p class="lead fq-head">{{ answered }} Fragen zu KI, Digitalisierung und Lernen, kurz beantwortet. Ein Klick auf „Anhören“ führt an die Stelle im Podcast.</p>
-{% if has_chat %}<p class="fq-head"><a href="/#chat">Eigene Frage stellen: Frag die Podcasts</a></p>{% endif %}
+{% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]" style="max-width:760px">
+<h2>Frag die Podcasts</h2>
+<p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
+<div class="chat-log" id="chat-log" aria-live="polite"></div>
+<div class="chat-sug" id="chat-sug"></div>
+<form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
+<p class="chat-note">Deine Frage wird zur Beantwortung an die KI von Anthropic übermittelt. Bitte gib keine persönlichen Daten ein. Antworten können Fehler enthalten, die Folge ist die verlässliche Quelle.</p>
+</section>{% endif %}
 <div class="fq-tools">
 <input id="q" type="search" placeholder="Fragen durchsuchen" aria-label="Fragen durchsuchen">
 <select id="pod" aria-label="Podcast wählen"><option value="">Alle Podcasts</option>{% for p in pod_list %}<option value="{{ p.slug }}">{{ p.title }}</option>{% endfor %}</select>
 </div>
 <div class="fq-layout">
-<aside class="fq-side" aria-label="Themen"><div class="chips">
-<a class="chip" href="#top" data-topic="" aria-pressed="true">Alle Themen</a>
-{% for g in groups %}<a class="chip" href="#{{ g.slug }}" data-topic="{{ g.slug }}" aria-pressed="false">{{ g.title }}</a>{% endfor %}
+<aside class="fq-side" aria-label="Themen"><div class="tchips">
+<a class="tchip" href="#top" data-topic="" aria-pressed="true">Alle Themen</a>
+{% for g in groups %}<a class="tchip" href="#{{ g.slug }}" data-topic="{{ g.slug }}" aria-pressed="false">{{ g.title }}</a>{% endfor %}
 </div></aside>
 <div class="fq-main" id="top">
 <p id="count" aria-live="polite"></p>
@@ -80,7 +87,7 @@ main.public{max-width:1180px}
 <button id="totop" type="button" aria-label="Nach oben">↑</button>
 <script>
 (function(){
-var items=[].slice.call(document.querySelectorAll('.faq,.oq')),chips=[].slice.call(document.querySelectorAll('.chip'));
+var items=[].slice.call(document.querySelectorAll('.faq,.oq')),chips=[].slice.call(document.querySelectorAll('.tchip'));
 var st={q:'',topic:'',pod:''},q=document.getElementById('q'),pod=document.getElementById('pod'),cnt=document.getElementById('count');
 function apply(){var n=0;items.forEach(function(el){var ok=(!st.topic||el.dataset.topic===st.topic)&&(!st.pod||el.dataset.pod===st.pod)&&(!st.q||el.dataset.text.indexOf(st.q)>-1);el.hidden=!ok;if(ok&&el.classList.contains('faq'))n++;});
 [].forEach.call(document.querySelectorAll('.grp'),function(g){g.hidden=!g.querySelector('.faq:not([hidden])');});
@@ -94,4 +101,5 @@ var up=document.getElementById('totop');window.addEventListener('scroll',functio
 up.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 })();
 </script>
+{% if has_chat %}<script src="/static/chat.js" defer></script>{% endif %}
 {% endblock %}
