@@ -1420,8 +1420,11 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
             "image": feed.cover_url(p, e) or feed.cover_url(p), "published": seo.iso(e.publish_at),
             "jsonld": seo.graph(seo.episode_ld(p, e), seo.person_ld(), crumbs), "markdown": page + "/episode.md",
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
-    more = [x for x in feed.published_episodes(p) if x.id != e.id][:5]
-    return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e,
+    alle = feed.published_episodes(p)
+    more = [x for x in alle if x.id != e.id][:5]
+    pos = next((i for i, x in enumerate(alle) if x.id == e.id), None)
+    next_ep = alle[pos + 1] if pos is not None and pos + 1 < len(alle) else None   # nächste Folge in der Liste (die ältere)
+    return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e, next_ep=next_ep,
                          chapters=chapters, paras=seo.paragraphs(e.final_segments), more=more,
                          topics=hubs.topics_of(e, live_podcasts(db)))
 
