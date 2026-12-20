@@ -76,7 +76,48 @@
           throw err;
         });
     }
-    send(0)
+    function clean(raw) {
+      return raw.replace(/\n?\s*FOLGEFRAGEN:[\s\S]*$/, "").replace(/\[\d+\]/g, "").replace(/\*\*/g, "");
+    }
+    function sendStream() {
+      return fetch("/api/chat/stream", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question: q, history: history})}).then(function (r) {
+        var ct = r.headers.get("content-type") || "";
+        if (!r.body || ct.indexOf("text/event-stream") < 0) {  // Fehlermeldung als JSON oder kein Streaming möglich
+          return r.json().then(function (j) { return {ok: r.ok, j: j}; });
+        }
+        var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", raw = "", live = null, result = null;
+        function show() {
+          if (!live) { wait.remove(); live = el("div", "msg bot"); var b = el("div", "bubble"); b.style.whiteSpace = "pre-wrap"; live.appendChild(b); log.appendChild(live); }
+          live.firstChild.textContent = clean(raw); live.scrollIntoView({block: "nearest"});
+        }
+        function handle(block) {
+          var line = block.split("\n").filter(function (l) { return l.indexOf("data:") === 0; })[0]; if (!line) return;
+          var ev; try { ev = JSON.parse(line.slice(5).trim()); } catch (e) { return; }
+          if (ev.t === "delta") { raw += ev.x; show(); }
+          else if (ev.t === "done") { result = {ok: true, j: ev}; }
+          else if (ev.t === "error") { result = {ok: false, j: {error: ev.error}}; }
+        }
+        function pump() {
+          return reader.read().then(function (s) {
+            if (s.done) { return; }
+            buf += dec.decode(s.value, {stream: true});
+            var parts = buf.split("\n\n"); buf = parts.pop(); parts.forEach(handle);
+            return pump();
+          });
+        }
+        return pump().then(function () {
+          if (buf) handle(buf);
+          if (live) live.remove();
+          if (!result) throw new Error("abgebrochen");
+          return result;
+        });
+      });
+    }
+    function sendAny() {
+      return sendStream().catch(function () { return send(0); });  // ohne Streaming oder bei Abbruch wie bisher fragen
+    }
+    sendAny()
       .then(function (x) {
         wait.remove();
         if (!x.ok) { addNote(x.j.error || "Das hat leider nicht geklappt.", "err"); setSug(suggestions); return; }

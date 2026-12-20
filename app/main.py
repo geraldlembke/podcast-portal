@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request, Depends, Form, UploadFile, File, BackgroundTasks, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, Response, PlainTextResponse, JSONResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, Response, PlainTextResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
@@ -1271,6 +1271,42 @@ async def api_chat(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": str(ex)}, status_code=502)
     res["left"] = left
     return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/chat/stream")
+async def api_chat_stream(request: Request, db: Session = Depends(get_db)):
+    cc = chat_config(db)
+    pods = live_podcasts(db)
+    if not cc["enabled"] or not pods:
+        return JSONResponse({"error": "Der Chat ist gerade nicht verfügbar."}, status_code=503)
+    try:
+        body = await request.json()
+        question = str(body.get("question", "")).strip()[:500]
+        hist = [{"role": str(h.get("role")), "content": str(h.get("content", ""))} for h in (body.get("history") or [])[-6:]
+                if isinstance(h, dict)]
+    except Exception:
+        return JSONResponse({"error": "Ungültige Anfrage."}, status_code=400)
+    if len(question) < 3:
+        return JSONResponse({"error": "Bitte stelle eine Frage."}, status_code=400)
+    vis = tracking.visitor_hash(client_ip(request), request.headers.get("user-agent", ""), datetime.now(timezone.utc).date())
+    ok, why, left = chatmod.check_and_count(vis, cc["per_visitor"], cc["total"])
+    if not ok:
+        return JSONResponse({"error": why}, status_code=429)
+    idx = chatmod.get_index(pods)
+    key, model = get_setting(db, "anthropic_api_key"), cc["model"]
+
+    def events():
+        try:
+            for ev in chatmod.answer_stream(key, model, question, hist, idx):
+                if ev.get("t") == "done":
+                    ev["left"] = left
+                yield "data: " + json.dumps(ev, ensure_ascii=False) + "\n\n"
+        except chatmod.ChatError as ex:
+            yield "data: " + json.dumps({"t": "error", "error": str(ex)}, ensure_ascii=False) + "\n\n"
+        except Exception:
+            yield "data: " + json.dumps({"t": "error", "error": "Das hat leider nicht geklappt."}, ensure_ascii=False) + "\n\n"
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.get("/p/{slug}", response_class=HTMLResponse)

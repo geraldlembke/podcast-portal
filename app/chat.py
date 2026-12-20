@@ -1,5 +1,6 @@
 """KI-Chat für die öffentliche Startseite: durchsucht Transkripte, Kapitel und Beschreibungen aller Podcasts
 und lässt die KI nur aus den gefundenen Textstellen antworten. Fragen werden nicht gespeichert."""
+import json
 import math
 import re
 import threading
@@ -152,7 +153,7 @@ class ChatError(RuntimeError):
     pass
 
 
-def answer(api_key: str, model: str, question: str, history: list[dict], idx: dict) -> dict:
+def _prepare(question: str, history: list[dict], idx: dict):
     prev_q = " ".join(h["content"] for h in history if h["role"] == "user")[-400:]
     n_eps = max(1, len(idx["eps"]))
     hits = search(idx, question + " " + (prev_q if len(_tokens(question)) < 4 else ""), k=10, per_episode=max(3, math.ceil(10 / n_eps)))
@@ -166,6 +167,11 @@ def answer(api_key: str, model: str, question: str, history: list[dict], idx: di
     msgs.append({"role": "user", "content": question})
     if msgs and msgs[0]["role"] != "user":
         msgs = msgs[1:]
+    return system, msgs, hits
+
+
+def answer(api_key: str, model: str, question: str, history: list[dict], idx: dict) -> dict:
+    system, msgs, hits = _prepare(question, history, idx)
     def call(max_tokens: int):
         try:
             r = httpx.post(API_URL, headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
@@ -187,6 +193,10 @@ def answer(api_key: str, model: str, question: str, history: list[dict], idx: di
     if not text:
         print(f"[chat] leere Antwort: stop_reason={stop} blocks={kinds}", flush=True)
         raise ChatError(f"Die KI hat keine Antwort geliefert (Grund: {stop or 'unbekannt'}). Bitte versuche es noch einmal.")
+    return _finish(text, hits, idx)
+
+
+def _finish(text: str, hits: list, idx: dict) -> dict:
     follow = []
     m = re.search(r"^\s*FOLGEFRAGEN:\s*(.+)$", text, re.M)
     if m:
@@ -212,3 +222,35 @@ def answer(api_key: str, model: str, question: str, history: list[dict], idx: di
     cards = [{"title": byid[i]["etitle"], "podcast": byid[i]["ptitle"], "sub": byid[i]["sub"], "cover": byid[i]["cover"],
               "url": f"/p/{byid[i]['pslug']}/{byid[i]['perma']}"} for i in order[:3] if i in byid] if hits else []
     return {"answer": text, "sources": sources, "cards": cards, "followups": follow}
+
+
+def answer_stream(api_key: str, model: str, question: str, history: list[dict], idx: dict):
+    """Wie answer(), liefert die Antwort aber schrittweise: {"t": "delta", "x": Text} und am Ende {"t": "done", ...}."""
+    system, msgs, hits = _prepare(question, history, idx)
+    text, stop = "", ""
+    try:
+        with httpx.stream("POST", API_URL, headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                          json={"model": model or DEFAULT_CHAT_MODEL, "max_tokens": 1500, "system": system, "messages": msgs, "stream": True}, timeout=90) as r:
+            if r.status_code >= 400:
+                raise ChatError(f"Der Chat kann gerade nicht antworten (Fehler {r.status_code}). Bitte versuche es später noch einmal.")
+            for line in r.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                try:
+                    ev = json.loads(line[5:].strip())
+                except ValueError:
+                    continue
+                if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
+                    x = ev["delta"].get("text", "")
+                    text += x
+                    yield {"t": "delta", "x": x}
+                elif ev.get("type") == "message_delta":
+                    stop = (ev.get("delta") or {}).get("stop_reason") or stop
+    except httpx.HTTPError:
+        if not text:
+            raise ChatError("Die KI ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.")
+    text = text.strip()
+    if not text or stop == "max_tokens":  # selten: ohne Streaming mit mehr Platz neu antworten
+        yield {"t": "done", **answer(api_key, model, question, history, idx), "replace": True}
+        return
+    yield {"t": "done", **_finish(text, hits, idx)}
