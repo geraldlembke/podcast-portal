@@ -1240,7 +1240,13 @@ def public_index(request: Request, db: Session):
         pool.append(q)
     today = datetime.now(ZoneInfo("Europe/Berlin")).date()
     phase = max(0, (today - date(2026, 12, 20)).days) // 21
-    hero_q = {"q": pool[phase % len(pool)]["q"], "id": pool[phase % len(pool)]["id"]} if pool else None
+    # drei Fragen: alle 21 Tage rückt eine neue an die erste Stelle, die bisherigen rutschen nach hinten, die dritte fällt weg
+    picks = []
+    for k in range(min(3, len(pool))):
+        i = (phase - k) % len(pool)
+        if i not in picks:
+            picks.append(i)
+    hero_qs = [{"q": pool[i]["q"], "id": pool[i]["id"]} for i in picks]
     per_year: dict[int, int] = {}
     for _, eps in pods:
         for e in eps:
@@ -1250,7 +1256,7 @@ def public_index(request: Request, db: Session):
     for y, n in sorted(per_year.items()):
         run += n   # laufende Summe aller Folgen: die Kurve steigt von selbst jedes Jahr
         years_strip.append({"year": y, "n": n, "cum": run, "y": round(6 + 58 * (1 - run / total), 1)})
-    return public_render(request, "public_index.html", db, data, pods=pods, hero_q=hero_q, years_strip=years_strip,
+    return public_render(request, "public_index.html", db, data, pods=pods, hero_qs=hero_qs, years_strip=years_strip,
                          years_total=sum(per_year.values()), chat=cc if (cc["enabled"] and pods) else None)
 
 

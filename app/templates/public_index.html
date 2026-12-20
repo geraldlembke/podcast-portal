@@ -11,6 +11,9 @@
 .hero-q .txt{display:block;font-size:20px;line-height:1.3;font-weight:500}
 .hero-q .go{display:block;margin-top:8px;font-size:14px;color:#ffd77a}
 .hero-q.fade{opacity:0}
+.hero-nav{display:flex;align-items:center;gap:12px;margin-top:10px;color:#cfd8e6;font-size:14px}
+.hero-nav button{min-width:44px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.hero-nav button:hover{background:rgba(255,255,255,.22)}
 .strip{margin:0 0 14px}
 .strip .curve{display:block;width:100%;height:64px}
 .strip .lab{display:flex;gap:3px;margin-top:3px}.strip .lab span{flex:1;text-align:center;font-size:10px;color:#6a7190}
@@ -23,7 +26,8 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 <section class="hero" aria-label="Willkommen">
 <div class="hero-img"><img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="600" height="400" fetchpriority="high"></div>
 <div class="hero-txt"><p class="hero-kicker">Prof. Dr. Gerald Lembke</p><p class="hero-line">Hören. Verstehen. Mitgestalten.</p>
-{% if hero_q %}<a class="hero-q" id="hero-q" href="/fragen#f-{{ hero_q.id }}"><span class="lbl">Aktuelle Frage</span><span class="txt">{{ hero_q.q }}</span><span class="go">Antwort ansehen →</span></a>{% endif %}</div>
+{% if hero_qs %}<div class="hero-qs" id="hero-qs">{% for h in hero_qs %}<a class="hero-q" href="/fragen#f-{{ h.id }}"{% if not loop.first %} hidden{% endif %}><span class="lbl">Aktuelle Frage</span><span class="txt">{{ h.q }}</span><span class="go">Antwort ansehen →</span></a>{% endfor %}
+<div class="hero-nav" id="hero-nav" hidden><button type="button" id="hq-prev" aria-label="Vorherige Frage">‹</button><span id="hq-pos" aria-live="polite">1 / {{ hero_qs|length }}</span><button type="button" id="hq-next" aria-label="Nächste Frage">›</button></div></div>{% endif %}</div>
 </section>
 {% if years_strip %}{% set cnt = years_strip|length %}<div class="strip" role="img" aria-label="Wachsende Zahl der Folgen von {{ years_strip[0].year }} bis {{ years_strip[-1].year }}: insgesamt {{ years_total }} Folgen">
 <svg viewBox="0 0 600 76" preserveAspectRatio="none" class="curve" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26346e" stop-opacity=".35"/><stop offset="1" stop-color="#26346e" stop-opacity="0"/></linearGradient></defs>
@@ -46,4 +50,6 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 {% for p, eps in pods %}{{ card(p, eps) }}{% else %}<p class="mut">Hier erscheinen bald die ersten Podcasts.</p>{% endfor %}
 {% if chat %}<script src="/static/chat.js" defer></script>{% endif %}
 {% endblock %}
-
+{% if hero_qs and hero_qs|length > 1 %}<script>(function(){var box=document.getElementById("hero-qs");if(!box)return;var items=[].slice.call(box.querySelectorAll(".hero-q")),nav=document.getElementById("hero-nav"),pos=document.getElementById("hq-pos"),i=0;
+nav.hidden=false;function show(n){i=(n+items.length)%items.length;items.forEach(function(a,k){a.hidden=k!==i;});pos.textContent=(i+1)+" / "+items.length;}
+document.getElementById("hq-prev").addEventListener("click",function(){show(i-1);});document.getElementById("hq-next").addEventListener("click",function(){show(i+1);});})();</script>{% endif %}
