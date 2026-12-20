@@ -60,7 +60,7 @@ main.public{max-width:1180px}
 <div class="fq-main" id="top">
 <p id="count" aria-live="polite"></p>
 {% for g in groups %}<section class="grp" id="{{ g.slug }}"><h2>{% if g.topic %}<a href="/themen/{{ g.topic.slug }}">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</h2>
-{% for q in g.qs %}<details class="faq" open data-topic="{{ g.slug }}" data-pod="{{ q.podcast.slug }}" data-text="{{ (q.q ~ ' ' ~ q.answer)|lower }}">
+{% for q in g.qs %}<details class="faq" open id="f-{{ q.id }}" data-topic="{{ g.slug }}" data-pod="{{ q.podcast.slug }}" data-text="{{ (q.q ~ ' ' ~ q.answer)|lower }}">
 <summary><h3>{{ q.q }}</h3></summary>
 <p class="ans">{{ q.answer }}</p>
 {% if q.cta %}<p class="cta">{% if q.cta.k == 'w' %}Dazu biete ich auch Workshops an:{% else %}Dazu halte ich auch Vorträge:{% endif %} <a href="{{ q.cta.u }}">{{ q.cta.t }}</a></p>{% endif %}
@@ -82,6 +82,7 @@ var no=document.querySelector('.noans');if(no)no.hidden=!no.querySelector('.oq:n
 cnt.textContent=st.topic?n+' Fragen':'';}
 chips.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();st.topic=c.dataset.topic;chips.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false');});apply();var t=st.topic&&document.getElementById(st.topic);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
 if(window.matchMedia('(max-width:700px)').matches){[].forEach.call(document.querySelectorAll('details.faq'),function(d){d.open=false;});}
+var hm=location.hash.match(/^#f-\w+$/);if(hm){var tg=document.querySelector(location.hash);if(tg){tg.open=true;setTimeout(function(){tg.scrollIntoView({block:'start'});},50);}}
 var up=document.getElementById('totop');window.addEventListener('scroll',function(){up.style.display=window.scrollY>700?'block':'none';},{passive:true});
 up.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 })();

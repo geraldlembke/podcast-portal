@@ -492,7 +492,7 @@ def test_16_seo_geo(c):
     pm = c.get(f"/p/{slug_}/podcast.md")
     assert pm.status_code == 200 and "## Über den Podcast" in pm.text and "## Folgen" in pm.text
     home = c.get("/").text
-    assert "<h1>" in home and "application/ld+json" in home
+    assert "<h1" in home and "application/ld+json" in home
     assert "<title>Podcasts von Prof. Dr. Gerald Lembke" in home and '"@type":"Organization"' in home
     assert "<lastmod>" in sm.text.split("<loc>")[1] + sm.text.split("<loc>")[2]
     assert len(llms.splitlines()) < 120 and "Gesamttext" in llms

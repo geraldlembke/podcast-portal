@@ -1228,8 +1228,17 @@ def public_index(request: Request, db: Session):
             "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
     cc = chat_config(db)
-    return public_render(request, "public_index.html", db, data, pods=pods,
-                         chat=cc if (cc["enabled"] and pods) else None)
+    answered = [q for q in hubs.questions(pods) if q["answer"]]
+    step = max(1, len(answered) // 12)
+    hero_qs = [{"q": q["q"], "id": q["id"]} for q in answered[::step][:12]]
+    per_year: dict[int, int] = {}
+    for _, eps in pods:
+        for e in eps:
+            per_year[e.publish_at.year] = per_year.get(e.publish_at.year, 0) + 1
+    top = max(per_year.values()) if per_year else 1
+    years_strip = [{"year": y, "n": n, "h": max(8, round(100 * n / top))} for y, n in sorted(per_year.items())]
+    return public_render(request, "public_index.html", db, data, pods=pods, hero_qs=hero_qs, years_strip=years_strip,
+                         years_total=sum(per_year.values()), chat=cc if (cc["enabled"] and pods) else None)
 
 
 @app.get("/ueber", response_class=HTMLResponse)

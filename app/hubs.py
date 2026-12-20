@@ -1,5 +1,6 @@
 """Sammelseiten: Themen (aus den Schlagwörtern der Folgen), Jahresarchive und Fragen aus den Kapiteln.
 Alles entsteht aus den vorhandenen Folgendaten, es werden keine Texte erfunden."""
+import hashlib
 import json
 import re
 from functools import lru_cache
@@ -111,6 +112,7 @@ def questions(pods) -> list[dict]:
                 if entry.get("hide"):
                     continue
                 t = int(float(c.get("start", 0)))
-                out.append({"podcast": p, "episode": e, "q": entry.get("q") or title, "t": t, "time": _clock(t),
+                out.append({"id": hashlib.sha1(f"{p.slug}/{e.permalink}/{title}".encode()).hexdigest()[:8],
+                            "podcast": p, "episode": e, "q": entry.get("q") or title, "t": t, "time": _clock(t),
                             "answer": entry.get("a"), "cta": entry.get("cta"), "topic": topic})
     return out
