@@ -1,8 +1,15 @@
 {% extends "public_base.html" %}{% block content %}
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Themen</nav>
 <h1>Themen der Podcasts</h1>
-<p class="lead">Jedes Thema sammelt die passenden Folgen aus allen Podcasts.</p>
-{% for t, items in topics %}<section class="pod"><h2 style="margin:0"><a href="/themen/{{ t.slug }}">{{ t.title }}</a> <span class="mut small">{{ items|length }} Folgen</span></h2><p>{{ t.intro }}</p>
-<ul class="eplist">{% for p, e in items[:3] %}<li><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a> <span class="mut">· {{ e.publish_at|berlin('%d.%m.%Y') }}</span></li>{% endfor %}</ul></section>{% endfor %}
+<p class="lead">Jedes Thema sammelt die passenden Folgen aus allen Podcasts. Unter dem Bild siehst du die neueste Folge als Beispiel.</p>
+<div class="topicgrid">
+{% for t, items in topics %}{% set p, e = items[0] %}<article class="tcard">
+<a class="tcover" href="/themen/{{ t.slug }}" aria-label="Thema {{ t.title }}">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% else %}<span class="tnocover"></span>{% endif %}</a>
+<h2 class="ttitle"><a href="/themen/{{ t.slug }}">{{ t.title }}</a></h2>
+<div class="mut">{{ items|length }} {{ 'Folge' if items|length == 1 else 'Folgen' }}</div>
+<p class="tintro">{{ t.intro|truncate(150) }}</p>
+<div class="tnewest"><span class="mut small">Neueste Folge · {{ e.publish_at|berlin('%d.%m.%Y') }}</span><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></div>
+</article>{% endfor %}
+</div>
 <p><a href="/fragen">Fragen aus den Podcasts</a></p>
 {% endblock %}
