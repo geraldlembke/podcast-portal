@@ -107,7 +107,7 @@ a.seek:hover{text-decoration:underline}
 
 .pubmenu{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 22px}.pubmenu a{padding:8px 16px;border-radius:999px;border:1px solid #c9cfe8;background:#fff;color:#151d44;text-decoration:none;font-weight:600}.pubmenu a:hover{background:#151d44;color:#fff}html{scroll-behavior:smooth}
 
-.topmenu{display:flex;flex-wrap:wrap;gap:6px}.topmenu a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-weight:600;font-size:15px}.topmenu a:hover{background:#fff;color:#151d44}
+.topmenu{display:flex;flex-wrap:wrap;gap:6px}.topmenu a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-weight:600;font-size:14px}.topmenu a:hover{background:#fff;color:#151d44}
 .public .podlist-h{margin:34px 0 6px}
 .pubtop .projekt{display:inline-flex;align-items:center;gap:8px;margin-left:14px;font-size:14px;font-weight:400;color:#cfd8e6;white-space:nowrap}
 .pubtop .projekt img{display:block;border-radius:6px}
@@ -117,4 +117,4 @@ a.seek:hover{text-decoration:underline}
 .pubtop .projekt-link:hover{text-decoration:underline}
 
 /* Menü auf dem Smartphone: eine Zeile, seitlich wischbar */
-@media(max-width:700px){.pubtop{padding-bottom:8px}.topmenu{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.topmenu::-webkit-scrollbar{display:none}.topmenu a{white-space:nowrap;flex:0 0 auto;min-height:40px;display:inline-flex;align-items:center}}
+@media(max-width:700px){.pubtop{padding:10px 14px 8px;justify-content:center;gap:8px}.pubtop .brandbox{width:100%;justify-content:center;text-align:center;gap:2px 0}.pubtop .projekt{margin-left:10px;font-size:13px}.topmenu{width:100%;justify-content:center;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.topmenu::-webkit-scrollbar{display:none}.topmenu a{white-space:nowrap;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;font-size:13px;padding:4px 11px}}

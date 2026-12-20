@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ lang or 'de' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{{ lang or 'de' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ seo.title }}</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/static/kompetenz-radar.svg"><link rel="icon" type="image/png" sizes="48x48" href="/static/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <meta name="description" content="{{ seo.description }}">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/static/style.css">
 {% if seo.jsonld %}<script type="application/ld+json">{{ seo.jsonld|safe }}</script>{% endif %}
 </head><body class="pub">
-<header class="pubtop"><div class="brandbox"><a class="brand" href="/">{{ site.name }}</a><span class="projekt">ein Projekt von <a class="projekt-link" href="https://kompetenz-radar.de" rel="noopener"><img src="/static/kompetenz-radar.svg" alt="" width="28" height="28"><span>Kompetenz-Radar</span></a></span></div><nav class="topmenu" aria-label="Menü"><a href="/">Home</a><a href="/themen">Themen</a><a href="/fragen">Fragen</a><a href="/ueber">Über Podcast Studio</a>{% if has_chat %}<a href="/#chat">KI-Suche</a>{% endif %}</nav></header>
+<header class="pubtop"><div class="brandbox"><a class="brand" href="/">{{ site.name }}</a><span class="projekt">ein Projekt von <a class="projekt-link" href="https://kompetenz-radar.de" rel="noopener"><img src="/static/kompetenz-radar.svg" alt="" width="28" height="28"><span>Kompetenz-Radar</span></a></span></div><nav class="topmenu" aria-label="Menü"><a href="/">Home</a>{% if has_chat %}<a href="/#chat">KI-Suche</a>{% endif %}<a href="/ueber">Über uns</a><a href="/themen">Themen</a><a href="/fragen">Fragen</a></nav></header>
 <main class="public">{% block content %}{% endblock %}</main>
 <footer class="pubfoot"><a href="/">{{ site.name }}</a> · <a href="/themen">Themen</a> · <a href="/fragen">Fragen</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">Für KI-Assistenten</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/login" rel="nofollow">Anmelden</a></footer>
 </body></html>
