@@ -1338,27 +1338,29 @@ def public_questions(request: Request, db: Session = Depends(get_db)):
     if not qs:
         raise HTTPException(404)
     page = seo.url("/fragen")
-    # nach Themen gegliedert, Fragen ohne Thema unter "Weitere Fragen"; neueste Folgen zuerst, Fragen einer Folge in Reihenfolge
     qs.sort(key=lambda q: (q["episode"].publish_at, q["episode"].id), reverse=True)  # stabil: Kapitelreihenfolge bleibt
+    answered = [q for q in qs if q["answer"]]
+    open_qs = [q for q in qs if not q["answer"]]
     groups, seen = [], {}
-    for q in qs:
-        key = q["topic"]["slug"] if q["topic"] else ""
+    for q in answered:
+        key = q["topic"]["slug"] if q["topic"] else "weitere"
         if key not in seen:
-            seen[key] = {"topic": q["topic"], "title": q["topic"]["title"] if q["topic"] else "Weitere Fragen", "qs": []}
+            seen[key] = {"slug": key, "topic": q["topic"], "title": q["topic"]["title"] if q["topic"] else "Weitere Fragen", "qs": []}
             groups.append(seen[key])
         seen[key]["qs"].append(q)
     groups.sort(key=lambda g: (g["topic"] is None, -len(g["qs"])))
+    pod_list = [p for p, _ in pods if any(q["podcast"].id == p.id for q in qs)]
     link = lambda q: f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}"
-    answered = [q for q in qs if q["answer"]]
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Fragen", page)])
     coll = seo.collection_ld("Fragen aus den Podcasts", page, [(q["q"], link(q)) for q in qs])
     nodes = [coll, crumbs]
     if answered:
         nodes.append(seo.faq_ld(page, [(q["q"], q["answer"], link(q)) for q in answered]))
     data = {"title": "Fragen aus den Podcasts von Prof. Dr. Gerald Lembke: KI, Digitalisierung, Lernen",
-            "description": f"{len(qs)} Fragen aus den Podcast-Folgen, {len(answered)} davon mit kurzer Antwort aus dem Gespräch. Jede Frage führt an die Stelle in der Folge.",
+            "description": f"{len(answered)} Fragen zu KI, Digitalisierung und Lernen mit kurzer Antwort von Prof. Dr. Gerald Lembke und Team. Jede Antwort führt an die Stelle im Podcast.",
             "canonical": page, "jsonld": seo.graph(*nodes)}
-    return public_render(request, "public_questions.html", db, data, groups=groups, total=len(qs), answered=len(answered))
+    return public_render(request, "public_questions.html", db, data, groups=groups, open_qs=open_qs, pod_list=pod_list,
+                         total=len(qs), answered=len(answered))
 
 
 @app.get("/p/{slug}/podcast.md")

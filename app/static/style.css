@@ -115,3 +115,6 @@ a.seek:hover{text-decoration:underline}
 
 .pubtop .projekt-link{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:600;text-decoration:none}
 .pubtop .projekt-link:hover{text-decoration:underline}
+
+/* Menü auf dem Smartphone: eine Zeile, seitlich wischbar */
+@media(max-width:700px){.pubtop{padding-bottom:8px}.topmenu{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.topmenu::-webkit-scrollbar{display:none}.topmenu a{white-space:nowrap;flex:0 0 auto;min-height:40px;display:inline-flex;align-items:center}}
