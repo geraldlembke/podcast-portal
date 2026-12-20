@@ -1,6 +1,6 @@
 {% extends "public_base.html" %}{% block content %}
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Fragen</nav>
-<h1>Fragen aus den Podcasts</h1>
+<h1>Prof. Dr. Gerald Lembke &amp; Team beantworten die Fragen der ZuhörerInnen</h1>
 <p class="lead">{{ total }} Fragen aus den Gesprächen, nach Themen geordnet. {{ answered }} davon haben eine kurze Antwort aus dem Transkript der Folge. Ein Klick führt an die Stelle im Gespräch.</p>
 {% if has_chat %}<p><a href="/#chat">Eigene Frage stellen: Frag die Podcasts</a></p>{% endif %}
 <p class="mut">{% for g in groups %}<a href="#{{ g.topic.slug if g.topic else 'weitere' }}">{{ g.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
