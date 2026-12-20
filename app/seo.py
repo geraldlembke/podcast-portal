@@ -98,12 +98,11 @@ def org_ld(name: str = "Podcast Studio") -> dict:
 
 
 def author_ld(names: str):
-    """Gerald verweist auf den festen Personen-Knoten, andere Namen bleiben einfache Personen."""
+    """Gerald verweist auf den festen Personen-Knoten, weitere Namen bleiben einfache Personen."""
     if not names:
         return None
-    if "gerald" in names.lower():
-        return {"@id": PERSON_ID}
-    return {"@type": "Person", "name": feed.full_name(names)}
+    people = [{"@id": PERSON_ID} if n.lower().startswith("gerald") else {"@type": "Person", "name": n} for n in feed._people(names)]
+    return people[0] if len(people) == 1 else people
 
 
 def episode_ld(p: Podcast, e: Episode, full: bool = True) -> dict:

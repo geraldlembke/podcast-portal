@@ -89,8 +89,8 @@ def chapters_json(ep: Episode) -> dict:
 
 
 def full_name(names: str) -> str:
-    """Ergänzt ein alleinstehendes "Gerald" zu "Gerald Lembke" (nur für die Anzeige, die Datenbank bleibt unverändert)."""
-    return re.sub(r"\bGerald\b(?!\s+Lembke)", "Gerald Lembke", names or "")
+    """Steht als Autor nur "Gerald", wird daraus "Gerald Lembke". Mehrere Namen ("Sonja & Gerald") bleiben unverändert."""
+    return "Gerald Lembke" if (names or "").strip() == "Gerald" else (names or "")
 
 
 def _people(names: str) -> list[str]:
@@ -117,7 +117,7 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
     _t(ch, "itunes:author", full_name(podcast.author) or podcast.title)
     if podcast.copyright:
         _t(ch, "podcast:license", podcast.copyright)
-    for name in _people(full_name(podcast.author)):
+    for name in _people(podcast.author):
         attrs = {"role": "host"}
         if name.lower().startswith("gerald"):
             attrs["href"] = "https://gerald-lembke.de/"
