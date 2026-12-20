@@ -1338,17 +1338,27 @@ def public_questions(request: Request, db: Session = Depends(get_db)):
     if not qs:
         raise HTTPException(404)
     page = seo.url("/fragen")
-    groups = []
-    for p, eps in pods:
-        mine = sorted((q for q in qs if q["podcast"].id == p.id), key=lambda q: q["episode"].publish_at, reverse=True)
-        if mine:
-            groups.append((p, mine))
+    # nach Themen gegliedert, Fragen ohne Thema unter "Weitere Fragen"; neueste Folgen zuerst, Fragen einer Folge in Reihenfolge
+    qs.sort(key=lambda q: (q["episode"].publish_at, q["episode"].id), reverse=True)  # stabil: Kapitelreihenfolge bleibt
+    groups, seen = [], {}
+    for q in qs:
+        key = q["topic"]["slug"] if q["topic"] else ""
+        if key not in seen:
+            seen[key] = {"topic": q["topic"], "title": q["topic"]["title"] if q["topic"] else "Weitere Fragen", "qs": []}
+            groups.append(seen[key])
+        seen[key]["qs"].append(q)
+    groups.sort(key=lambda g: (g["topic"] is None, -len(g["qs"])))
+    link = lambda q: f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}"
+    answered = [q for q in qs if q["answer"]]
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Fragen", page)])
-    coll = seo.collection_ld("Fragen aus den Podcasts", page, [(q["q"], f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}") for q in qs])
+    coll = seo.collection_ld("Fragen aus den Podcasts", page, [(q["q"], link(q)) for q in qs])
+    nodes = [coll, crumbs]
+    if answered:
+        nodes.append(seo.faq_ld(page, [(q["q"], q["answer"], link(q)) for q in answered]))
     data = {"title": "Fragen aus den Podcasts von Prof. Dr. Gerald Lembke: KI, Digitalisierung, Lernen",
-            "description": f"{len(qs)} Fragen, die in den Podcast-Folgen beantwortet werden. Jede Frage führt an die Stelle im Gespräch.",
-            "canonical": page, "jsonld": seo.graph(coll, crumbs)}
-    return public_render(request, "public_questions.html", db, data, groups=groups, total=len(qs))
+            "description": f"{len(qs)} Fragen aus den Podcast-Folgen, {len(answered)} davon mit kurzer Antwort aus dem Gespräch. Jede Frage führt an die Stelle in der Folge.",
+            "canonical": page, "jsonld": seo.graph(*nodes)}
+    return public_render(request, "public_questions.html", db, data, groups=groups, total=len(qs), answered=len(answered))
 
 
 @app.get("/p/{slug}/podcast.md")
