@@ -66,9 +66,17 @@
     q = (q || "").trim(); if (!q || busy) return;
     busy = true; go.disabled = true; input.value = ""; addUser(q); setSug([]);
     var wait = addNote("Ich suche in den Gesprächen …", "wait");
-    fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+    function send(attempt) {
+      return fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, keepalive: false,
           body: JSON.stringify({question: q, history: history})})
-      .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
+        .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
+        .catch(function (err) {
+          // Auf dem Handy bricht die Verbindung bei langen Antworten manchmal ab: einmal automatisch wiederholen
+          if (attempt < 1) { return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return send(attempt + 1); }); }
+          throw err;
+        });
+    }
+    send(0)
       .then(function (x) {
         wait.remove();
         if (!x.ok) { addNote(x.j.error || "Das hat leider nicht geklappt.", "err"); setSug(suggestions); return; }
