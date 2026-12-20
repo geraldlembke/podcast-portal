@@ -574,9 +574,13 @@ def api_transcribe_next(request: Request, db: Session = Depends(get_db)):
     Es beginnt bei der neuesten Folge, der Server selbst arbeitet von der ältesten aus."""
     if not _api_auth(request, db):
         return _DENY
-    for e in db.scalars(select(Episode).order_by(Episode.id.desc())):
-        if (e.proc_status == "done" and e.audio_orig and Path(e.audio_orig).exists()
-                and e.transcript_status == "none" and not e.segments):
+    eps = [e for e in db.scalars(select(Episode).order_by(Episode.id.desc()))
+           if e.proc_status == "done" and e.audio_orig and Path(e.audio_orig).exists() and not e.segments]
+    # erst Folgen ohne Versuch, danach noch einmal die fehlgeschlagenen
+    for wanted in ("none", "error"):
+        for e in eps:
+            if e.transcript_status != wanted:
+                continue
             e.transcript_status = "processing"
             db.commit()
             return {"ok": True, "id": e.id, "title": e.title, "language": e.podcast.language or "de",
@@ -619,7 +623,7 @@ def api_transcribe_release(eid: int, request: Request, db: Session = Depends(get
         return _DENY
     e = db.get(Episode, eid)
     if e and e.transcript_status == "processing" and not e.segments:
-        e.transcript_status = "none"
+        e.transcript_status = "error" if request.query_params.get("fail") else "none"
         db.commit()
     return {"ok": True}
 

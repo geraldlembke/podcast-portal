@@ -45,7 +45,7 @@ def main():
             raise
         except Exception as ex:
             print("    Fehler:", ex, flush=True)
-            call(f"/api/transcribe/{eid}/release", {}, "POST")
+            call(f"/api/transcribe/{eid}/release?fail=1", {}, "POST")
             time.sleep(30)
 
 
