@@ -110,8 +110,6 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
     if eps:
         ET.SubElement(ch, "lastBuildDate").text = format_datetime(eps[0].publish_at.replace(tzinfo=timezone.utc))
     _t(ch, "itunes:author", podcast.author or podcast.title)
-    if podcast.owner_email:
-        _t(ch, "podcast:locked", "yes", owner=podcast.owner_email)
     if podcast.copyright:
         _t(ch, "podcast:license", podcast.copyright)
     for name in _people(podcast.author):
