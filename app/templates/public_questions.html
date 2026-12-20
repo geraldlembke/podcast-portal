@@ -1,14 +1,97 @@
 {% extends "public_base.html" %}{% block content %}
+<style>
+main.public{max-width:1180px}
+.fq-head,.fq-bar{max-width:760px}
+.fq-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,#dfe3ee);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:#f7f8fc;max-width:760px}
+.fq-card img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
+.fq-card .who{flex:1 1 220px}.fq-card .who strong{display:block;font-size:18px;color:#151d44}.fq-card .who span{color:#4a5270}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:#151d44;color:#fff!important;text-decoration:none!important;font-weight:600;font-size:15px;border:1px solid #151d44}
+.btn.alt{background:#fff;color:#151d44!important}
+.fq-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px;max-width:760px}
+.fq-tools input,.fq-tools select{min-height:44px;font:inherit;padding:0 12px;border:1px solid #c9cfe0;border-radius:10px;background:#fff}
+.fq-tools input{flex:1 1 240px}
+.fq-layout{display:block}
+.fq-side{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;border-bottom:1px solid #e6e9f2;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #c9cfe0;border-radius:999px;background:#fff;color:#151d44;text-decoration:none;font-size:15px;cursor:pointer;font-family:inherit}
+.chip[aria-pressed=true]{background:#151d44;color:#fff;border-color:#151d44}
+.fq-main{max-width:760px}
+.fq-main h2{margin:26px 0 8px;scroll-margin-top:70px}
+.faq{border-bottom:1px solid #e6e9f2;padding:10px 0}
+.faq summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:flex-start;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"▾";margin-left:auto;color:#6a7190;padding-left:8px;line-height:1.6}
+.faq[open] summary::after{content:"▴"}
+.faq h3{margin:0;font-size:19px;font-weight:600;color:#151d44;line-height:1.35}
+.faq .ans{font-size:18px;line-height:1.6;margin:8px 0}
+.faq .cta{font-size:15px;margin:6px 0;color:#4a5270}
+.faq .src{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:#6a7190;margin:6px 0 4px}
+.play{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #151d44;color:#151d44!important;text-decoration:none!important;font-weight:600;font-size:14px}
+.noans{margin:30px 0}.noans ul{padding-left:20px}.noans li{margin:6px 0}
+.fq-dock{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;gap:6px;flex-direction:column;align-items:flex-end}
+.fq-dock .btn{min-height:36px;padding:0 14px;font-size:13px;box-shadow:0 2px 8px rgba(21,29,68,.25)}
+#totop{position:fixed;right:14px;bottom:110px;z-index:30;min-height:44px;min-width:44px;border-radius:999px;border:1px solid #151d44;background:#fff;color:#151d44;font:inherit;font-weight:600;cursor:pointer;display:none;box-shadow:0 2px 8px rgba(21,29,68,.2)}
+#count{color:#6a7190;font-size:14px;margin:0 0 6px}
+@media(min-width:1100px){.fq-layout{display:grid;grid-template-columns:230px minmax(0,760px);gap:36px;align-items:start}
+.fq-side{top:16px;border:0;margin:0;padding:0}.chips{flex-direction:column;overflow:visible}.chip{justify-content:flex-start;border-radius:12px}}
+@media(max-width:700px){
+.fq-card img{width:64px;height:64px}.btn{flex:1 1 140px}.faq h3{font-size:18px}
+.fq-dock{left:0;right:0;bottom:0;flex-direction:row;justify-content:space-around;background:#fff;border-top:1px solid #dfe3ee;padding:8px 10px;gap:8px}
+.fq-dock .btn{flex:1;min-height:44px;font-size:15px;box-shadow:none}
+#totop{bottom:70px}body.pub{padding-bottom:64px}}
+</style>
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Fragen</nav>
 <h1>Prof. Dr. Gerald Lembke &amp; Team beantworten die Fragen der ZuhörerInnen</h1>
-<p class="lead">{{ total }} Fragen aus den Gesprächen, nach Themen geordnet. {{ answered }} davon haben eine kurze Antwort aus dem Transkript der Folge. Ein Klick führt an die Stelle im Gespräch.</p>
-{% if has_chat %}<p><a href="/#chat">Eigene Frage stellen: Frag die Podcasts</a></p>{% endif %}
-<p class="mut">{% for g in groups %}<a href="#{{ g.topic.slug if g.topic else 'weitere' }}">{{ g.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
-{% for g in groups %}<section id="{{ g.topic.slug if g.topic else 'weitere' }}"><h2>{% if g.topic %}<a href="/themen/{{ g.topic.slug }}">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</h2>
-{% for q in g.qs %}<article class="faq">
-<h3><a href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">{{ q.q }}</a></h3>
-{% if q.answer %}<p>{{ q.answer }}</p>{% endif %}
-<p class="mut">{{ q.podcast.title }} · {{ q.episode.title|truncate(70) }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</p>
-</article>{% endfor %}</section>{% endfor %}
+<div class="fq-card">
+<img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="84" height="84">
+<div class="who"><strong>Prof. Dr. Gerald Lembke</strong><span>Digitaler Realist, Mensch im Mittelpunkt</span></div>
+<div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/">Beratungsgespräch buchen</a></div>
+</div>
+<p class="lead fq-head">{{ answered }} Fragen zu KI, Digitalisierung und Lernen, kurz beantwortet. Ein Klick auf „Anhören“ führt an die Stelle im Podcast.</p>
+{% if has_chat %}<p class="fq-head"><a href="/#chat">Eigene Frage stellen: Frag die Podcasts</a></p>{% endif %}
+<div class="fq-tools">
+<input id="q" type="search" placeholder="Fragen durchsuchen" aria-label="Fragen durchsuchen">
+<select id="pod" aria-label="Podcast wählen"><option value="">Alle Podcasts</option>{% for p in pod_list %}<option value="{{ p.slug }}">{{ p.title }}</option>{% endfor %}</select>
+</div>
+<div class="fq-layout">
+<aside class="fq-side" aria-label="Themen"><div class="chips">
+<a class="chip" href="#top" data-topic="" aria-pressed="true">Alle Themen</a>
+{% for g in groups %}<a class="chip" href="#{{ g.slug }}" data-topic="{{ g.slug }}" aria-pressed="false">{{ g.title }}</a>{% endfor %}
+</div></aside>
+<div class="fq-main" id="top">
+<p id="count" aria-live="polite"></p>
+{% for g in groups %}<section class="grp" id="{{ g.slug }}"><h2>{% if g.topic %}<a href="/themen/{{ g.topic.slug }}">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</h2>
+{% for q in g.qs %}<details class="faq" open data-topic="{{ g.slug }}" data-pod="{{ q.podcast.slug }}" data-text="{{ (q.q ~ ' ' ~ q.answer)|lower }}">
+<summary><h3>{{ q.q }}</h3></summary>
+<p class="ans">{{ q.answer }}</p>
+{% if q.cta %}<p class="cta">{% if q.cta.k == 'w' %}Dazu biete ich auch Workshops an:{% else %}Dazu halte ich auch Vorträge:{% endif %} <a href="{{ q.cta.u }}">{{ q.cta.t }}</a></p>{% endif %}
+<p class="src"><span>{{ q.episode.title|truncate(80) }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</span><a class="play" href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">▶ Anhören ab {{ q.time }}</a></p>
+</details>{% endfor %}</section>{% endfor %}
+{% if open_qs %}<details class="noans"><summary><strong>Weitere Fragen ohne Kurzantwort ({{ open_qs|length }})</strong></summary><ul>
+{% for q in open_qs %}<li class="oq" data-topic="{{ q.topic.slug if q.topic else 'weitere' }}" data-pod="{{ q.podcast.slug }}" data-text="{{ q.q|lower }}"><a href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">{{ q.q }}</a> <span class="mut">· {{ q.episode.title|truncate(60) }}, ab {{ q.time }}</span></li>{% endfor %}
+</ul></details>{% endif %}
 <p><a href="/themen">Themen der Podcasts</a></p>
+</div></div>
+<div class="fq-dock" role="complementary" aria-label="Kontakt">
+<a class="btn alt" href="mailto:Hallo@Gerald-Lembke.de?subject=Frage%20an%20Gerald">Frage an Gerald stellen</a>
+<a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a>
+</div>
+<button id="totop" type="button" aria-label="Nach oben">↑</button>
+<script>
+(function(){
+var items=[].slice.call(document.querySelectorAll('.faq,.oq')),chips=[].slice.call(document.querySelectorAll('.chip'));
+var st={q:'',topic:'',pod:''},q=document.getElementById('q'),pod=document.getElementById('pod'),cnt=document.getElementById('count');
+function apply(){var n=0;items.forEach(function(el){var ok=(!st.topic||el.dataset.topic===st.topic)&&(!st.pod||el.dataset.pod===st.pod)&&(!st.q||el.dataset.text.indexOf(st.q)>-1);el.hidden=!ok;if(ok&&el.classList.contains('faq'))n++;});
+[].forEach.call(document.querySelectorAll('.grp'),function(g){g.hidden=!g.querySelector('.faq:not([hidden])');});
+var no=document.querySelector('.noans');if(no)no.hidden=!no.querySelector('.oq:not([hidden])');
+cnt.textContent=(st.q||st.topic||st.pod)?n+' Treffer':'';}
+q.addEventListener('input',function(){st.q=q.value.trim().toLowerCase();apply();});
+pod.addEventListener('change',function(){st.pod=pod.value;apply();});
+chips.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();st.topic=c.dataset.topic;chips.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false');});apply();var t=st.topic&&document.getElementById(st.topic);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
+if(window.matchMedia('(max-width:700px)').matches){[].forEach.call(document.querySelectorAll('details.faq'),function(d){d.open=false;});}
+var up=document.getElementById('totop');window.addEventListener('scroll',function(){up.style.display=window.scrollY>700?'block':'none';},{passive:true});
+up.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
 {% endblock %}

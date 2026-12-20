@@ -1,238 +1,913 @@
 {
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/1-neue-episode": {
-  "Wie funktioniert ChatGPT wirklich?": "Die GPT-Modelle sind Text-Transformer. Sie berechnen, wie ein begonnener Satz wahrscheinlich weitergeht; auf „ich esse eine“ folgt mit hoher Wahrscheinlichkeit „Pizza“. Neu bei ChatGPT war laut Gespräch das eingebaute Feedback, durch das das Modell innerhalb einer Sitzung mit dazulernt."
+  "Wie funktioniert ChatGPT wirklich?": {
+   "a": "Die GPT-Modelle sind Text-Transformer. Sie berechnen, wie ein begonnener Satz wahrscheinlich weitergeht; auf „ich esse eine“ folgt mit hoher Wahrscheinlichkeit „Pizza“. Neu bei ChatGPT war das eingebaute Feedback, durch das das Modell innerhalb einer Sitzung mit dazulernt.",
+   "q": "Wie berechnet ChatGPT, wie ein Text weitergeht?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/12-live-microsoft-gpt4-365-copilot": {
-  "Finden alle den richtigen Prompt?": "Die Sprecher bezweifeln es. Prompt-Listen und Bücher, mit denen man angeblich ein Buch in drei Minuten schreibt, funktionieren nicht. Auch mit GPT-4o muss man experimentieren und per Versuch und Irrtum zum gewünschten Ergebnis kommen."
+  "Finden alle den richtigen Prompt?": {
+   "a": "Prompt-Listen und Bücher, mit denen man angeblich ein Buch in drei Minuten schreibt, funktionieren nicht. Auch mit GPT-4o muss man experimentieren und per Versuch und Irrtum zum gewünschten Ergebnis kommen.",
+   "q": "Gibt es den einen richtigen Prompt für ChatGPT?"
+  },
+  "Wie ordnest du das ein?": {
+   "q": "Wie lässt sich Microsoft Copilot in Office 365 einordnen?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/13-new-episode": {
-  "Was bedeutet KI für Texte und Qualität?": "Die Sprecher halten eine Inflation an Texten für möglich. Spannender finden sie das neue Wissensmanagement: Ein Jahresbericht mit 100 Seiten lässt sich schnell analysieren und zusammenfassen, was früher eine anstrengende Analysearbeit war."
+  "Was bedeutet KI für Texte und Qualität?": {
+   "a": "Es droht eine Inflation an Texten. Spannender ist das neue Wissensmanagement: Ein Jahresbericht mit 100 Seiten lässt sich schnell analysieren und zusammenfassen, was früher eine anstrengende Analysearbeit war.",
+   "q": "Was bedeutet KI für Texte und ihre Qualität?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/14-die-richtige-strategie-fur-unternehmen-ki-einzufuhren-und-zu-nutzen": {
-  "Gleich im Großen starten oder erst mal ausprobieren?": "Die Sprecher finden den Rat gut, einfach anzufangen und mit ChatGPT zu experimentieren, und Führungskräfte sollen mit gutem Beispiel vorangehen. Entscheider, die sofort Ressourcen einplanen wollen, schrecke ein Sprung zur Vollautomatisierung eher ab."
+  "Gleich im Großen starten oder erst mal ausprobieren?": {
+   "a": "Der bessere Rat lautet, einfach anzufangen und mit ChatGPT zu experimentieren, und Führungskräfte gehen mit gutem Beispiel voran. Entscheider, die sofort Ressourcen einplanen wollen, schreckt ein Sprung zur Vollautomatisierung eher ab.",
+   "cta": {
+    "k": "w",
+    "t": "Workshop KI im Business: Vom Buzzword zur Wertschöpfung",
+    "u": "https://gerald-lembke.de/keynote/ki-im-business-vom-buzzword-zur-wertschoepfung/"
+   },
+   "q": "Soll ein Unternehmen KI gleich im Großen einführen oder erst ausprobieren?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/15-ki-news-talk-14-autogpt-chatgpt-code-interpreter": {
-  "Was ist AutoGPT?": "Auto GPT steht für Anwendungen, die gleichzeitig auf mehrere verschiedene Sprachmodelle zugreifen. Der Begriff war damals relativ neu.",
-  "Welche Plugins passen zu welcher Aufgabe?": "Im Internet gibt es Verzeichnisse, die zeigen, welche Plugins zu welchem Thema passen, etwa Wolfram Alpha für die Kalorienrechnung und Instacart für Rezepte. In einer Chat-Sitzung lassen sich nur drei Plugins gleichzeitig nutzen. Im Zweifel hilft Ausprobieren."
+  "Was ist AutoGPT?": {
+   "a": "Auto GPT steht für Anwendungen, die gleichzeitig auf mehrere verschiedene Sprachmodelle zugreifen. Der Begriff war damals relativ neu.",
+   "q": "Was ist AutoGPT?"
+  },
+  "Welche Plugins passen zu welcher Aufgabe?": {
+   "a": "Im Internet gibt es Verzeichnisse, die zeigen, welche Plugins zu welchem Thema passen, etwa Wolfram Alpha für die Kalorienrechnung und Instacart für Rezepte. In einer Chat-Sitzung lassen sich nur drei Plugins gleichzeitig nutzen. Im Zweifel hilft Ausprobieren.",
+   "q": "Welche ChatGPT-Plugins passen zu welcher Aufgabe?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/20-ki-news-talk-19-die-wichtigste-rechtsfragen-fur-die-ki-nutzung": {
-  "Wer ist Carsten Ulbricht?": "Carsten Ulbricht ist Rechtsanwalt in einer Stuttgarter Kanzlei und dort der „Digital Guy“: Er berät zu IT-Recht, Datenschutz und Internetrecht, früher viel zu Social Media, jetzt zu KI. Dazu schreibt er an einem Buch."
+  "Angst vor dem AI Act: Wer trägt Verantwortung?": {
+   "hide": true
+  },
+  "Wer ist Carsten Ulbricht?": {
+   "hide": true
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/25-nvidia-k-zukunftompetenzen-fur-die-zukunft": {
-  "Wer ist NVIDIA?": "NVIDIA ist ein Chip-Hersteller. Er hat den KI-Chip H100 entwickelt, einen sehr schnellen Grafikprozessor, der in viele große KI-Rechenzentren eingezogen ist. An der Börse gilt das Unternehmen als Liebling des KI-Hypes."
+  "Wer ist NVIDIA?": {
+   "a": "NVIDIA ist ein Chip-Hersteller. Er hat den KI-Chip H100 entwickelt, einen sehr schnellen Grafikprozessor, der in viele große KI-Rechenzentren eingezogen ist. An der Börse gilt das Unternehmen als Liebling des KI-Hypes.",
+   "q": "Was ist NVIDIA und warum ist das Unternehmen für KI so wichtig?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/28-ki-fuers-herz-mit-bruder-ki": {
-  "Verändert KI uns Menschen?": "Ein Gast, ein franziskanischer Ordensbruder, antwortet mit Ja: Wie das Fließband die Menschen verändert hat, verändert auch KI uns. Er sieht darin mehr als einen Werkzeugkasten, denn Technik prägt, wie wir arbeiten und leben.",
-  "Was würde Franz von Assisi zur KI sagen?": "Der Gast meint, Franziskus hätte KI zuerst als Werkzeug gesehen, mit dem man arbeiten und Geld verdienen darf, aber ohne Selbstsucht. Die von einer KI genannte Antwort, sie solle dem Gemeinwohl dienen, hält er für einen Allgemeinplatz."
+  "Verändert KI uns Menschen?": {
+   "a": "Ja. Wie das Fließband die Menschen verändert hat, verändert auch KI uns. Sie ist mehr als ein Werkzeugkasten, denn Technik prägt, wie wir arbeiten und leben.",
+   "q": "Verändert KI uns Menschen?"
+  },
+  "Was würde Franz von Assisi zur KI sagen?": {
+   "a": "Franziskus hätte KI zuerst als Werkzeug gesehen, mit dem man arbeiten und Geld verdienen darf, aber ohne Selbstsucht. Die Antwort einer KI, sie solle dem Gemeinwohl dienen, bleibt ein Allgemeinplatz.",
+   "q": "Was würde Franz von Assisi zu Künstlicher Intelligenz sagen?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/29-ki-umbruch-neue-rollen-in-der-arbeitswelt": {
-  "ChatGPT plus me: offen oder heimlich?": "Die Sprecher sehen die Sorge, Lorbeeren abzugeben, wenn man offenlegt, dass ChatGPT mitgearbeitet hat. Ein Report mit dem Vermerk „ChatGPT plus me“ zeige aber auch Kompetenz und Arbeit. Vermutet wird, dass der Hinweis anfangs üblich ist und nach drei bis sechs Monaten verschwindet."
+  "ChatGPT plus me: offen oder heimlich?": {
+   "a": "Es gibt die Sorge, Lorbeeren abzugeben, wenn man offenlegt, dass ChatGPT mitgearbeitet hat. Ein Report mit dem Vermerk „ChatGPT plus me“ zeigt aber auch Kompetenz und Arbeit. Zu erwarten ist, dass der Hinweis anfangs üblich ist und nach drei bis sechs Monaten verschwindet.",
+   "q": "Sollte man offenlegen, dass ein Text mit ChatGPT entstanden ist?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/30-seo-und-kuenstliche-intelligenz": {
-  "Wie gut liefert Google heute?": "Ein Sprecher findet, dass interessante Treffer bei Google oft erst im unteren Drittel oder ab Seite zwei und drei auftauchen, bei Bing ähnlich. Der andere sieht das weniger kritisch: Bei einfacheren Fragen, etwa zur Budgetplanung im Marketing, seien die Antworten ganz in Ordnung."
+  "Wie gut liefert Google heute?": {
+   "a": "Interessante Treffer bei Google tauchen oft erst im unteren Drittel oder ab Seite zwei und drei auf, bei Bing ähnlich. Bei einfacheren Fragen, etwa zur Budgetplanung im Marketing, sind die Antworten ganz in Ordnung.",
+   "cta": {
+    "k": "v",
+    "t": "SEO im Wandel: GEO und AEO",
+    "u": "https://gerald-lembke.de/keynote/seo-im-wandel-generative-engine-optimization-geo-und-answer-engine-optimization-aeo/"
+   },
+   "q": "Wie gut liefert Google heute noch brauchbare Suchergebnisse im Vergleich zu KI?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/33-mit-kunstlicher-intelligenz-zu-nachhaltigem-und-unterhaltsamem-lernen": {
-  "Was ist Learn.xyz?": "Learn.xyz ist eine Lernplattform für Unternehmen. Nach dem Vorbild von Duolingo will sie Corporate Learning mit spielerischen Elementen (Gamification) so gestalten, dass auch trockene Themen Spaß machen."
+  "Was ist Learn.xyz?": {
+   "a": "Learn.xyz ist eine Lernplattform für Unternehmen. Nach dem Vorbild von Duolingo will sie Corporate Learning mit spielerischen Elementen (Gamification) so gestalten, dass auch trockene Themen Spaß machen.",
+   "q": "Was ist Learn.xyz und wie funktioniert die Lernplattform?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/35-was-kann-deutschland-vom-silicon-valley-lernen": {
-  "Probleme lösen oder User zuhören?": "Im Gespräch heißt es, dass im Silicon Valley Firmen und Investoren vor allem auf Problemlösungen mit Technologie schauen. Die Sprecher meinen, das gelte weltweit: Die meisten Startups entstehen aus einem erkannten Problem, und viele ändern später ihre Richtung."
+  "Gründen mit 25 oder mit 50?": {
+   "q": "Ist es besser, mit 25 oder mit 50 ein Unternehmen zu gründen?"
+  },
+  "Probleme lösen oder User zuhören?": {
+   "a": "Im Silicon Valley schauen Firmen und Investoren vor allem auf Problemlösungen mit Technologie. Das gilt weltweit: Die meisten Startups entstehen aus einem erkannten Problem, und viele ändern später ihre Richtung.",
+   "q": "Sollten Gründer vor allem Probleme lösen oder ihren Nutzern zuhören?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/37": {
-  "Denkt die Maschine besser als der Mensch?": "Nach der besprochenen Recherche (Deep Research von Gemini) ist die Maschine vom menschlichen Denken noch weit entfernt. Als Grund wird genannt, dass Maschinen kontextfrei denken und eine Aussage nicht in ihren Zusammenhang einordnen.",
-  "Reasoning oder Kreativität: Welches Modell wann?": "Für kreative Aufgaben wie das Brainstorming abgefahrener Headlines kann ein klassisches Modell besser passen, weil es einfach eines nach dem anderen aneinanderreiht und so Abwegiges hervorbringt. Reasoning-Modelle gehen stärker in Richtung Logik und Rationalität. Die Modellauswahl gilt als unübersichtlich.",
-  "Was ist Reasoning?": "Reasoning bedeutet tieferes Nachdenken und kennzeichnet die nächste Generation von Sprachmodellen. Zur Erklärung dient der Unterschied zum intuitiven Denken, das automatisch über Mustererkennung abläuft, wie es Daniel Kahneman beschrieben hat."
+  "Denkt die Maschine besser als der Mensch?": {
+   "a": "Nach einer Recherche mit Deep Research von Gemini ist die Maschine vom menschlichen Denken noch weit entfernt. Maschinen denken kontextfrei und ordnen eine Aussage nicht in ihren Zusammenhang ein.",
+   "q": "Denkt eine KI besser als ein Mensch?"
+  },
+  "Reasoning oder Kreativität: Welches Modell wann?": {
+   "a": "Für kreative Aufgaben wie das Brainstorming abgefahrener Headlines passt oft ein klassisches Modell besser, weil es einfach eines nach dem anderen aneinanderreiht und so Abwegiges hervorbringt. Reasoning-Modelle gehen stärker in Richtung Logik und Rationalität. Die Modellauswahl ist unübersichtlich.",
+   "q": "Wann nutze ich ein Reasoning-Modell und wann ein klassisches Sprachmodell für kreative Aufgaben?"
+  },
+  "Was ist Reasoning?": {
+   "a": "Reasoning bedeutet tieferes Nachdenken und kennzeichnet die nächste Generation von Sprachmodellen. Zur Erklärung dient der Unterschied zum intuitiven Denken, das automatisch über Mustererkennung abläuft, wie es Daniel Kahneman beschrieben hat.",
+   "q": "Was bedeutet Reasoning bei KI-Sprachmodellen?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/39-kann-ki-auch-menschlich": {
-  "Schlechtes Team plus KI?": "Eine ältere Europa-Studie zu digitalen Medien in Schulklassen zeigte die größten Lerneffekte dort, wo Teams schon gut funktionierten. KI macht aus einem schlechten Team also kein gutes. Ob Sprachmodelle das heute ein Stück weit ausgleichen könnten, sehen die Sprecher als offen.",
-  "Wer ist Ethan Mollick?": "Er untersucht, welche Anwendungsfälle KI-Systeme im Geschäftsalltag haben, und macht dazu auch Feldstudien. Im Gespräch geht es um seine Studie zu den Produktivitätsvorteilen von KI im Unternehmen. Auf X ist er sehr aktiv, geschrieben Mollick."
+  "Schlechtes Team plus KI?": {
+   "a": "Eine ältere Europa-Studie zu digitalen Medien in Schulklassen zeigte die größten Lerneffekte dort, wo Teams schon gut funktionierten. KI macht aus einem schlechten Team also kein gutes. Ob Sprachmodelle das heute ein Stück weit ausgleichen können, ist offen.",
+   "q": "Kann KI ein schlechtes Team verbessern?"
+  },
+  "Wer ist Ethan Mollick?": {
+   "a": "Ethan Mollick untersucht, welche Anwendungsfälle KI-Systeme im Geschäftsalltag haben, und macht dazu auch Feldstudien. Bekannt ist seine Studie zu den Produktivitätsvorteilen von KI im Unternehmen. Auf X ist er sehr aktiv.",
+   "q": "Wer ist Ethan Mollick und was untersucht er zur Nutzung von KI im Unternehmen?"
+  }
+ },
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/4-der-ki-news-talk-bild-und-sprachgenerierung": {
+  "Studie: Schreibt die KI besseren Content?": {
+   "hide": true
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/44-ki-richtlinien-in-unternehmen": {
-  "Brauchen Unternehmen eine KI-Richtlinie?": "Eine Pflicht gibt es in Europa und Deutschland nicht: Weder das Datenschutzgesetz noch die EU-KI-Verordnung verpflichten Unternehmen zu eigenen KI-Richtlinien. Unternehmen beschäftigen sich trotzdem damit, auch weil Kunden fragen, wo KI genutzt wird."
+  "Brauchen Unternehmen eine KI-Richtlinie?": {
+   "a": "Eine Pflicht gibt es in Europa und Deutschland nicht: Weder das Datenschutzgesetz noch die EU-KI-Verordnung verpflichten Unternehmen zu eigenen KI-Richtlinien. Unternehmen beschäftigen sich trotzdem damit, auch weil Kunden fragen, wo KI genutzt wird.",
+   "cta": {
+    "k": "v",
+    "t": "KI Compliance: Rechtssicher handeln im Zeitalter der KI-Regulierung",
+    "u": "https://gerald-lembke.de/keynote/ki-governance-compliance/"
+   },
+   "q": "Braucht ein Unternehmen eine KI-Richtlinie?"
+  },
+  "Wie entsteht eine Richtlinie im Unternehmen?": {
+   "q": "Wie entsteht eine KI-Richtlinie im Unternehmen?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/47-zukunft-der-arbeit": {
-  "Lesen, Schreiben, Rechnen: Brauchen wir das noch?": "Studien sehen Lesen, Schreiben und Rechnen als am stärksten abnehmende Fähigkeiten, weil Maschinen die Routine übernehmen. Im Gespräch wird gewarnt: Wer alles dem Sprachmodell überlässt, schreibt, denkt und rechnet bald selbst nicht mehr, und ungeprüfter KI-Output wird schnell zu „KI-Slop“.",
-  "Welche Fähigkeiten braucht es künftig?": "Genannt werden kreatives Denken, Resilienz (weitermachen, wenn die KI nicht funktioniert) und soziale Fähigkeiten wie Empathie. Dazu wird mehr Weiterbildung gefordert, damit Beschäftigte flexibler arbeiten können."
+  "Lesen, Schreiben, Rechnen: Brauchen wir das noch?": {
+   "a": "Studien sehen Lesen, Schreiben und Rechnen als die am stärksten abnehmenden Fähigkeiten, weil Maschinen die Routine übernehmen. Wer alles dem Sprachmodell überlässt, schreibt, denkt und rechnet bald selbst nicht mehr, und ungeprüfter KI-Output wird schnell zu „KI-Slop“.",
+   "cta": {
+    "k": "v",
+    "t": "Mehr KI, weniger Denken?",
+    "u": "https://gerald-lembke.de/keynote/mehr-ki-weniger-denken-warum-wir-gerade-jetzt-kritischer-werden-muessen/"
+   },
+   "q": "Muss man im KI-Zeitalter noch Lesen, Schreiben und Rechnen können?"
+  },
+  "Welche Fähigkeiten braucht es künftig?": {
+   "a": "Genannt werden kreatives Denken, Resilienz (weitermachen, wenn die KI nicht funktioniert) und soziale Fähigkeiten wie Empathie. Dazu wird mehr Weiterbildung gefordert, damit Beschäftigte flexibler arbeiten können.",
+   "cta": {
+    "k": "v",
+    "t": "Digitale Fitness: 3 Tipps für Zukunftskompetenzen",
+    "u": "https://gerald-lembke.de/keynote/digitale-fitness-3-zukunftskompetenzen-in-unternehmen-mitarbeiter/"
+   },
+   "q": "Welche Fähigkeiten brauchen Beschäftigte künftig in der Arbeitswelt mit KI?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/48-ki-news-talk-folge-41-ki-agenten-auf-freigang": {
-  "Was passiert mit Daten und Trainingsmaterial?": "Besprochen wird, dass Agenten mit Sprachmodellen aus verschiedenen Ländern jeweils eigenes Trainingsmaterial mitbringen und im Dialog miteinander neue Inhalte erzeugen. Daraus ergibt sich die Frage, ob sich KI auf diese Weise selbst weiterentwickeln kann.",
-  "Wer haftet, wenn der Agent Mist baut?": "Die Sprecher sehen die Lage ähnlich wie beim autonomen Fahren: Wer den Agenten startet, trägt voraussichtlich die Verantwortung, ähnlich wie Eltern für ihre Kinder haften. Sie sagen ausdrücklich, dass sie keine Juristen sind und die Frage ihres Wissens noch nicht geklärt ist.",
-  "Wie sicher sind KI-Agenten?": "Je mehr Freiheit ein Agent bekommt, desto mehr kann schiefgehen. Selbsthandelnde Agenten wie OpenClaw werden deshalb zunächst in abgeschotteten Testumgebungen (Sandboxes) erprobt. Kontrollierte Agenten mit klaren Handlungsgrenzen setzen die Sprecher in der Softwareentwicklung schon länger ein."
+  "Was passiert mit Daten und Trainingsmaterial?": {
+   "a": "Agenten mit Sprachmodellen aus verschiedenen Ländern bringen jeweils eigenes Trainingsmaterial mit und erzeugen im Dialog miteinander neue Inhalte. Daraus ergibt sich die Frage, ob sich KI auf diese Weise selbst weiterentwickeln kann.",
+   "q": "Was passiert mit Daten und Trainingsmaterial, wenn KI-Agenten miteinander arbeiten?"
+  },
+  "Wer haftet, wenn der Agent Mist baut?": {
+   "a": "Die Lage ähnelt dem autonomen Fahren: Wer den Agenten startet, trägt voraussichtlich die Verantwortung, ähnlich wie Eltern für ihre Kinder haften. Juristisch ist die Frage nach heutigem Stand noch nicht geklärt.",
+   "cta": {
+    "k": "v",
+    "t": "KI-Agenten im Unternehmen",
+    "u": "https://gerald-lembke.de/keynote/ki-agenten-unternehmen/"
+   },
+   "q": "Wer haftet, wenn ein KI-Agent Fehler macht?"
+  },
+  "Wie sicher sind KI-Agenten?": {
+   "a": "Je mehr Freiheit ein Agent bekommt, desto mehr kann schiefgehen. Selbsthandelnde Agenten wie OpenClaw werden deshalb zunächst in abgeschotteten Testumgebungen (Sandboxes) erprobt. Kontrollierte Agenten mit klaren Handlungsgrenzen sind in der Softwareentwicklung schon länger im Einsatz.",
+   "cta": {
+    "k": "v",
+    "t": "KI-Agenten im Unternehmen",
+    "u": "https://gerald-lembke.de/keynote/ki-agenten-unternehmen/"
+   },
+   "q": "Wie sicher sind autonome KI-Agenten wie OpenClaw?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/50-ki-news-talk-folge-42-notebooklm-oder-gemini-notebook": {
-  "Für wen ist das Tool geeignet?": "Die Sprecher nennen es eine Grundausstattung für jeden Wissensarbeiter, die viel Zeit spart. Es gibt eine kostenlose Version, es braucht also keine Ausrede. Als weitere Möglichkeit wird Claude genannt, das Inhalte direkt von der Festplatte verarbeiten kann.",
-  "Was ist NotebookLM?": "NotebookLM ist ein Werkzeug aus dem Google-Labor, das es auch kostenlos gibt. Man lädt Dokumente wie Skripte, Bücher oder Folien hinein und kann sie als Grafik oder als Audio im Podcast-Stil weiterverarbeiten. Es gilt seit Langem als Geheimtipp für persönliches Wissensmanagement."
+  "Für wen ist das Tool geeignet?": {
+   "a": "NotebookLM gehört zur Grundausstattung für Wissensarbeit und spart viel Zeit. Es gibt eine kostenlose Version, eine Ausrede gibt es also nicht. Eine weitere Möglichkeit ist Claude, das Inhalte direkt von der Festplatte verarbeiten kann.",
+   "q": "Für wen lohnt sich NotebookLM als Werkzeug für Wissensarbeit?"
+  },
+  "Was ist NotebookLM?": {
+   "a": "NotebookLM ist ein Werkzeug aus dem Google-Labor, das es auch kostenlos gibt. Man lädt Dokumente wie Skripte, Bücher oder Folien hinein und kann sie als Grafik oder als Audio im Podcast-Stil weiterverarbeiten. Es gilt seit Langem als Geheimtipp für persönliches Wissensmanagement.",
+   "q": "Was ist NotebookLM von Google und was lässt sich damit machen?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/52-openai-hat-skydive-vorgestellt": {
-  "Kann Astra 6.3 mit HeyGen und Synthesia mithalten?": "Das Beispielvideo des neuen Modells beeindruckt, etwa bei optischen Täuschungen. Ob die Fähigkeiten für ein gutes lippensynchrones Video aus dem Bild oder Videoschnipsel einer Person reichen, sehen die Sprecher als offene und deutlich anspruchsvollere Aufgabe.",
-  "Verlieren wir unsere Arbeitsplätze?": "Im Gespräch heißt es, die Arbeitsumgebungen würden sich radikal verändern. Eine Maschine ganz ohne Menschen am Arbeitsplatz halten die Sprecher für unwahrscheinlich, weil menschliche Kompetenz zur Steuerung nötig bleibt und der Mensch am Ende entscheidet."
+  "Kann Astra 6.3 mit HeyGen und Synthesia mithalten?": {
+   "a": "Das Beispielvideo des neuen Modells beeindruckt, etwa bei optischen Täuschungen. Ob die Fähigkeiten für ein gutes lippensynchrones Video aus einem Bild oder Videoschnipsel einer Person reichen, ist offen und eine deutlich anspruchsvollere Aufgabe.",
+   "q": "Kann das KI-Videomodell Astra 6.3 lippensynchrone Avatar-Videos so gut wie HeyGen und Synthesia?"
+  },
+  "Verlieren wir unsere Arbeitsplätze?": {
+   "a": "Die Arbeitsumgebungen verändern sich radikal. Eine Maschine ganz ohne Menschen am Arbeitsplatz ist unwahrscheinlich, weil menschliche Kompetenz zur Steuerung nötig bleibt und der Mensch am Ende entscheidet.",
+   "cta": {
+    "k": "v",
+    "t": "Zukunft der Arbeit & KI",
+    "u": "https://gerald-lembke.de/keynote/zukunft-arbeit-ki-vortrag/"
+   },
+   "q": "Verlieren wir durch Künstliche Intelligenz unsere Arbeitsplätze?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/7-revolution-chatgpt-openai": {
-  "Was steckt technisch dahinter?": "Das System sammelt Informationen aus dem Internet, aus Foren, sozialen Medien, Artikeln, Büchern und gesprochener Sprache und ist auf die Eigenarten menschlicher Sprache trainiert. Deshalb kann es Sprache so gut ausgeben. Komplexe Eingaben verlangen viel Rechenleistung."
+  "Was steckt technisch dahinter?": {
+   "a": "Das System sammelt Informationen aus dem Internet, aus Foren, sozialen Medien, Artikeln, Büchern und gesprochener Sprache und ist auf die Eigenarten menschlicher Sprache trainiert. Deshalb kann es Sprache so gut ausgeben. Komplexe Eingaben verlangen viel Rechenleistung.",
+   "q": "Womit wird ein Sprachmodell wie ChatGPT trainiert und warum kann es Sprache so gut?"
+  }
  },
  "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/macht-ki-produktiver-oder-einfach-nur-muede": {
-  "Wie verträgt jeder Multitasking?": "Auch gelernte Multitasker, etwa IT-Fachleute, zeigten in der besprochenen Beobachtung starke Müdigkeit und weniger Produktivität. Die Sprecher vermuten, dass es auf die Aufgaben ankommt: Wissensarbeiter verarbeiten viele Informationen leichter als Menschen, die das nicht gewohnt sind."
+  "Wie verträgt jeder Multitasking?": {
+   "a": "Auch gelernte Multitasker, etwa IT-Fachleute, zeigten in der untersuchten Beobachtung starke Müdigkeit und weniger Produktivität. Vermutlich kommt es auf die Aufgaben an: Wissensarbeiter verarbeiten viele Informationen leichter als Menschen, die das nicht gewohnt sind.",
+   "cta": {
+    "k": "v",
+    "t": "KI-bedingte mentale Erschöpfung am Arbeitsplatz",
+    "u": "https://gerald-lembke.de/keynote/wie-ki-tools-bei-mitarbeitern-zu-erschoepfungen-fuehren/"
+   },
+   "q": "Wie wirkt sich Multitasking mit KI auf Müdigkeit und Produktivität aus?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/100-flugtaxis-und-die-zukunft-der-mobilitat": {
-  "Führt Video zu mehr Treffen vor Ort?": "Nach Aussage des Sprechers zeigt die Studienlage eher das Gegenteil: Ist der persönliche Kontakt einmal hergestellt, kann die weitere Kommunikation virtuell laufen und trotzdem Vertrauen und Zusammenarbeit entstehen.",
-  "Wie sicher ist Fliegen heute?": "Objektiv ist die Wahrscheinlichkeit eines Unfalls extrem gering, dank Technik mit viel Redundanz, Verfahren im Cockpit und ständigem Training der Piloten. Hundertprozentige Sicherheit gibt es aber nicht."
+  "Führt Video zu mehr Treffen vor Ort?": {
+   "a": "Die Studienlage zeigt eher das Gegenteil: Ist der persönliche Kontakt einmal hergestellt, kann die weitere Kommunikation virtuell laufen und trotzdem Vertrauen und Zusammenarbeit entstehen.",
+   "q": "Führen mehr Videokonferenzen zu mehr Treffen vor Ort?"
+  },
+  "Videokonferenz oder Flugreise?": {
+   "q": "Ersetzen Videokonferenzen Geschäftsreisen mit dem Flugzeug?"
+  },
+  "Wann kommt die Branche zurück?": {
+   "q": "Wann erholt sich die Luftfahrtbranche nach der Corona-Krise?"
+  },
+  "Wie sicher ist Fliegen heute?": {
+   "a": "Objektiv ist die Wahrscheinlichkeit eines Unfalls extrem gering, dank Technik mit viel Redundanz, Verfahren im Cockpit und ständigem Training der Piloten. Hundertprozentige Sicherheit gibt es aber nicht.",
+   "q": "Wie sicher ist Fliegen heute?"
+  },
+  "Würde er in Flugtaxi-Aktien investieren?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/101-der-perfekte-podcast-typen-dos-und-donts-erfolgsfaktoren-und-chancen": {
+  "Warum Podcasts für Fach- und Führungskräfte?": {
+   "q": "Warum lohnt sich ein Podcast für Fach- und Führungskräfte?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/103-der-perfekte-podcast-wie-finde-ich-meine-zielgruppe": {
+  "Wie finde ich meine Zielgruppe?": {
+   "q": "Wie finde ich meine Zielgruppe?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/104-die-zukunft-im-digitalen-marketing-kuenstliche-intelligenz": {
-  "Von 270 auf 1000 Kunden: Womit anfangen?": "Der Sprecher würde mit Gegenfragen beginnen: Was für ein Unternehmen, was für Kunden, welche Zielgruppe und welche Persona?"
+  "Friseurtermine: Wie viele freie Slots wirken?": {
+   "q": "Wie viele freie Online-Termine sollte ein Friseur anzeigen, damit Kunden buchen?"
+  },
+  "Von 270 auf 1000 Kunden: Womit anfangen?": {
+   "a": "Am Anfang stehen Gegenfragen: Was für ein Unternehmen ist es, was für Kunden, welche Zielgruppe und welche Persona?",
+   "cta": {
+    "k": "v",
+    "t": "KI in Marketing & Vertrieb",
+    "u": "https://gerald-lembke.de/keynote/ki-marketing-vertrieb/"
+   },
+   "q": "Wie steigere ich die Zahl meiner Kunden von 270 auf 1000?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/105-smartes-marketing-mit-hilfe-kunstlicher-intelligenz": {
-  "Werden wir durch KI blöder?": "Im Gespräch werden zwei Positionen vorgestellt. Prof. Peter Gensch sagt, KI übernimmt Routineaufgaben und lässt mehr Zeit für Wichtiges, der Mensch wird also wichtiger. Prof. Wolfgang Henseler erwartet, dass irgendwann Mittelsleute wie Marketingabteilungen und Marktforschungsinstitute nicht mehr gebraucht werden."
+  "Werden wir durch KI blöder?": {
+   "a": "Zwei Positionen stehen sich gegenüber. Prof. Peter Gensch sagt, KI übernimmt Routineaufgaben und lässt mehr Zeit für Wichtiges, der Mensch wird also wichtiger. Prof. Wolfgang Henseler erwartet, dass irgendwann Mittelsleute wie Marketingabteilungen und Marktforschungsinstitute nicht mehr gebraucht werden.",
+   "cta": {
+    "k": "v",
+    "t": "Mehr KI, weniger Denken?",
+    "u": "https://gerald-lembke.de/keynote/mehr-ki-weniger-denken-warum-wir-gerade-jetzt-kritischer-werden-muessen/"
+   },
+   "q": "Machen uns KI-Werkzeuge dümmer?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/106-digital-update-digitale-wahlen-hate-speech-influencer-marketing": {
-  "Ermittlungen: Wie digital sind Polizei und Justiz?": "Noch nicht wirklich digital: Ermittlungsakten sind meist ausgedrucktes Papier, sogar Facebook-Seiten werden ausgedruckt. Wer clever ist und etwa seine IP-Adresse verschleiert, hat gute Chancen, nicht erwischt zu werden.",
-  "Hasskommentare: Was tun ohne Anwalt?": "Man sollte zuerst einschätzen, woher der Kommentar kommt: Wie wirkt er auf andere, schreibt jemand aus Unzufriedenheit oder Neid, oder kennt mich die Person und zielt gezielt auf mich?",
-  "Was hilft gegen Desinformation?": "Juristisch kann man sich kaum wehren: Eine Anzeige gegen eine Zeitung wegen einer unpassenden Schlagzeile bringt leider nichts. Nötig ist Kompetenz, neben der Medienkompetenz auch, Informationen einzuordnen und sich mit anderen Meinungen auseinanderzusetzen.",
-  "Wie sicher ist die Bundestagswahl wirklich?": "Der Sprecher ist überzeugt, dass der Prozess sicher ist. Deutschland wählt noch analog, mit guten Mechanismen, und Szenen wie bei der Duma-Wahl in Russland, wo mehrere Stimmzettel auf einmal eingeworfen werden, seien hier nicht denkbar."
+  "Ermittlungen: Wie digital sind Polizei und Justiz?": {
+   "a": "Noch nicht wirklich digital: Ermittlungsakten sind meist ausgedrucktes Papier, sogar Facebook-Seiten werden ausgedruckt. Wer clever ist und etwa seine IP-Adresse verschleiert, hat gute Chancen, nicht erwischt zu werden.",
+   "q": "Wie digital sind Polizei und Justiz bei Ermittlungen im Netz?"
+  },
+  "Hasskommentare: Was tun ohne Anwalt?": {
+   "a": "Man sollte zuerst einschätzen, woher der Kommentar kommt: Wie wirkt er auf andere, schreibt jemand aus Unzufriedenheit oder Neid, oder kennt mich die Person und zielt gezielt auf mich?",
+   "q": "Was kann ich gegen Hasskommentare tun, ohne gleich einen Anwalt einzuschalten?"
+  },
+  "Was hilft gegen Desinformation?": {
+   "a": "Juristisch kann man sich kaum wehren: Eine Anzeige gegen eine Zeitung wegen einer unpassenden Schlagzeile bringt leider nichts. Nötig ist Kompetenz, neben der Medienkompetenz auch, Informationen einzuordnen und sich mit anderen Meinungen auseinanderzusetzen.",
+   "q": "Was hilft gegen Desinformation im Netz?"
+  },
+  "Wie sicher ist die Bundestagswahl wirklich?": {
+   "a": "Der Prozess ist sicher. Deutschland wählt noch analog, mit guten Mechanismen, und Szenen wie bei der Duma-Wahl in Russland, wo mehrere Stimmzettel auf einmal eingeworfen werden, sind hier nicht denkbar.",
+   "q": "Wie sicher ist die Bundestagswahl vor Manipulation?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/109-kunstliche-intelligenz-im-marketing-tipps-fur-den-mittelstand": {
-  "IP-Tracking: Welche Firmen besuchen die Website?": "Ein IP-Tracking-Tool auf der Website zeigt über die IP-Adresse, welche Unternehmen sich für Startseite, Landingpage oder Produktseite interessieren, etwa nach einer Google-, Facebook- oder LinkedIn-Anzeige. Für B2B-Vertriebler ist das laut Sprecher ein wertvoller Hinweis.",
-  "Was bringt KI betriebswirtschaftlich?": "Am Anfang gibt es Quick Wins, vor allem Erkenntnisse, die aber nicht direkt aufs Geschäftskonto einzahlen. Ein Beispiel: Die Analyse der Kundenstammdaten zeigte, dass der Kundenstamm sehr alt war."
+  "IP-Tracking: Welche Firmen besuchen die Website?": {
+   "a": "Ein IP-Tracking-Tool auf der Website zeigt über die IP-Adresse, welche Unternehmen sich für Startseite, Landingpage oder Produktseite interessieren, etwa nach einer Google-, Facebook- oder LinkedIn-Anzeige. Für B2B-Vertriebler ist das ein wertvoller Hinweis.",
+   "q": "Wie finde ich per IP-Tracking heraus, welche Firmen meine Website besuchen?"
+  },
+  "Was bringt KI betriebswirtschaftlich?": {
+   "a": "Am Anfang gibt es Quick Wins, vor allem Erkenntnisse, die aber nicht direkt aufs Geschäftskonto einzahlen. Ein Beispiel: Die Analyse der Kundenstammdaten zeigte, dass der Kundenstamm sehr alt war.",
+   "cta": {
+    "k": "v",
+    "t": "KI-ROI & Business Case",
+    "u": "https://gerald-lembke.de/keynote/ki-roi-business-case/"
+   },
+   "q": "Was bringt KI betriebswirtschaftlich?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/110-digitale-transformation-mittelstand-nocode-lowcode-visualmakers": {
-  "Was bedeutet No-Code?": "No-Code-Werkzeuge bieten Drag-and-drop-Designer, mit denen man Software wie mit Legosteinen zusammensetzt. Bei Low-Code, für technikaffine Menschen, begrenzt sich der Codeanteil auf etwa 10 bis 20 Prozent.",
-  "Was ist Visual Makers?": "Visual Makers ist eine Lernplattform mit Online-Kursen und Community, auf der man lernt, Software ohne Programmieren zu bauen (No-Code), zum Beispiel Websites, Apps oder automatisierte Prozesse. Die Macher glauben, dass diese Fähigkeit in Unternehmen so wichtig wird wie Excel oder Word."
+  "Was bedeutet No-Code?": {
+   "a": "No-Code-Werkzeuge bieten Drag-and-drop-Designer, mit denen man Software wie mit Legosteinen zusammensetzt. Bei Low-Code, für technikaffine Menschen, begrenzt sich der Codeanteil auf etwa 10 bis 20 Prozent.",
+   "q": "Was bedeuten No-Code und Low-Code?"
+  },
+  "Was ist Visual Makers?": {
+   "a": "Visual Makers ist eine Lernplattform mit Online-Kursen und Community, auf der man lernt, Software ohne Programmieren zu bauen (No-Code), zum Beispiel Websites, Apps oder automatisierte Prozesse. Die Macher glauben, dass diese Fähigkeit in Unternehmen so wichtig wird wie Excel oder Word.",
+   "q": "Was ist Visual Makers?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/112-neue-episode": {
-  "Freelancer oder Festanstellung?": "Wer für eine Rolle mindestens sechs Monate bezahlte Arbeit hat, die 60 bis 70 Prozent der Arbeitszeit füllt, stellt fest an. Sonst nimmt man einen Freelancer, den man in einer Woche bekommt, während eine Festanstellung drei bis sechs Monate dauert."
+  "Freelancer oder Festanstellung?": {
+   "a": "Wer für eine Rolle mindestens sechs Monate bezahlte Arbeit hat, die 60 bis 70 Prozent der Arbeitszeit füllt, stellt fest an. Sonst nimmt man einen Freelancer, den man in einer Woche bekommt, während eine Festanstellung drei bis sechs Monate dauert.",
+   "q": "Wann stelle ich Mitarbeitende fest ein und wann nehme ich Freelancer?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/115-wege-zu-mehr-digitaler-fitness-und-kompetenzen-in-unternehmen-die-keynote-li": {
-  "Welches Menschenbild haben wir im Unternehmen?": "Der Sprecher beschreibt ein Unternehmen, in dem Mitarbeiter vor allem Aufgaben abarbeiten: Es optimiert Prozesse und Stellenbeschreibungen, und Schulungen bleiben fachorientiert. Er fordert ein humanorientiertes Menschenbild auch im Unternehmen."
+  "Welches Menschenbild haben wir im Unternehmen?": {
+   "a": "In vielen Unternehmen arbeiten Mitarbeiter vor allem Aufgaben ab: Prozesse und Stellenbeschreibungen werden optimiert, und Schulungen bleiben fachorientiert. Nötig ist ein humanorientiertes Menschenbild auch im Unternehmen.",
+   "cta": {
+    "k": "v",
+    "t": "Digitale Führung & Leadership",
+    "u": "https://gerald-lembke.de/keynote/digitale-fuehrung-leadership/"
+   },
+   "q": "Welches Menschenbild prägt die Führung im Unternehmen?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/116-neue-episode": {
-  "Gibt es Führung überhaupt?": "Die These im Gespräch lautet: Führung als solche gibt es gar nicht. Es gibt verschiedene Tätigkeiten und Aufgaben, die man zur Führung zusammenfasst, und andere Menschen zu etwas zu bewegen tun auch Werbung, Lehrer und Eltern."
+  "Gibt es Führung überhaupt?": {
+   "a": "Führung als solche gibt es gar nicht. Es gibt verschiedene Tätigkeiten und Aufgaben, die man zur Führung zusammenfasst, und andere Menschen zu etwas zu bewegen tun auch Werbung, Lehrer und Eltern.",
+   "cta": {
+    "k": "v",
+    "t": "Digitale Führung & Leadership",
+    "u": "https://gerald-lembke.de/keynote/digitale-fuehrung-leadership/"
+   },
+   "q": "Gibt es Führung überhaupt?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/117-fordermittel-fur-digitale-start-ups-finden-und-gewinnen": {
-  "Start-up oder Gründung? Wo stehe ich?": "Viele nennen jede Gründung ein Start-up. Aus Sicht der Förderung gilt das nicht: Das Härteste ist ein Deep-Tech-Start-up mit hohem Marktrisiko und hohem Innovationsrisiko."
+  "Start-up oder Gründung? Wo stehe ich?": {
+   "a": "Viele nennen jede Gründung ein Start-up. Aus Sicht der Förderung gilt das nicht: Das Härteste ist ein Deep-Tech-Start-up mit hohem Marktrisiko und hohem Innovationsrisiko.",
+   "q": "Was ist der Unterschied zwischen einem Start-up und einer normalen Gründung bei der Förderung?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/121-die-macht-des-faktischen-werden-wir-bald-zu-digitale-sklaven": {
-  "Google Analytics: Ist der Einsatz kriminell?": "Der Rechtsanwalt im Gespräch antwortet mit einem klaren Nein: Von „kriminell“ zu sprechen hält er für falsch, auch wenn es markig klingt. Er verweist darauf, dass über 90 Prozent der Unternehmen in Deutschland Google Analytics nutzen und große Unsicherheit herrscht."
+  "Google Analytics: Ist der Einsatz kriminell?": {
+   "a": "Aus rechtlicher Sicht lautet die Antwort Nein: Von „kriminell“ zu sprechen ist falsch, auch wenn es markig klingt. Über 90 Prozent der Unternehmen in Deutschland nutzen Google Analytics, und die Unsicherheit ist groß.",
+   "q": "Ist der Einsatz von Google Analytics in Deutschland kriminell?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/124-digitale-fitness-fur-erfolgreiche-business-intelligence-mit-kunstlicher-inte": {
-  "Brauchen auch kleine Firmen KI?": "Nach Einschätzung eines Sprechers setzen die meisten Unternehmen bereits Anwendungen mit schwacher KI ein, ohne es zu wissen. KI sei auch ein Modewort, das viel Verschiedenes meint.",
-  "Kann wirklich jeder KI?": "Der Sprecher glaubt es nicht. Eine KI ist nur so intelligent wie die Daten, mit denen man sie füttert. Fehlt dem Anwender Datenverständnis, werden die Ergebnisse schlecht, und die Interpretation der Ergebnisse ist eine eigene Aufgabe."
+  "Brauchen auch kleine Firmen KI?": {
+   "a": "Die meisten Unternehmen setzen bereits Anwendungen mit schwacher KI ein, ohne es zu wissen. KI ist auch ein Modewort, das viel Verschiedenes meint.",
+   "cta": {
+    "k": "v",
+    "t": "95 Prozent der KI-Pilotprojekte bringen keinen Ertrag",
+    "u": "https://gerald-lembke.de/keynote/ki-strategie-mittelstand/"
+   },
+   "q": "Brauchen auch kleine Unternehmen KI?"
+  },
+  "Kann wirklich jeder KI?": {
+   "a": "Nein, nicht jeder kann KI. Eine KI ist nur so intelligent wie die Daten, mit denen man sie füttert. Fehlt dem Anwender Datenverständnis, werden die Ergebnisse schlecht, und die Interpretation der Ergebnisse ist eine eigene Aufgabe.",
+   "cta": {
+    "k": "w",
+    "t": "KI-Schulung für Führungskräfte",
+    "u": "https://gerald-lembke.de/keynote/ki-schulung-fuehrungskraefte/"
+   },
+   "q": "Kann wirklich jeder KI nutzen?"
+  },
+  "Wie überzeuge ich Kollegen und Chef?": {
+   "q": "Wie überzeuge ich Kollegen und Chef von KI-Weiterbildung?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/125-unwissenheit-fuhrt-zu-unsicherheit-so-gelingt-die-digitale-transformation": {
-  "Muss man intelligent sein, um reich zu werden?": "Die Sprecher sehen es anders: Wohlstand lässt sich beeinflussen, man muss etwas dafür tun und an sich arbeiten. Hinderlich sind Glaubenssätze wie „Ich muss aus einer reichen Familie kommen“, weil man dann gar nicht erst daran glaubt, etwas verändern zu können."
+  "Gibt es Kennzahlen für Erfolg?": {
+   "q": "Gibt es messbare Kennzahlen für persönlichen Erfolg?"
+  },
+  "Muss man intelligent sein, um reich zu werden?": {
+   "a": "Wohlstand lässt sich beeinflussen, man muss etwas dafür tun und an sich arbeiten. Hinderlich sind Glaubenssätze wie „Ich muss aus einer reichen Familie kommen“, weil man dann gar nicht erst daran glaubt, etwas verändern zu können.",
+   "q": "Muss man intelligent sein, um reich zu werden?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/13-horen-digitale-medien-im-kinderzimmer": {
-  "Worauf bereiten wir Kinder eigentlich vor?": "Kinder müssen lernen, das Lernen zu lernen und Gelerntes zu verlernen. Dazu kommt, in Gruppen zusammenzuarbeiten und Ergebnisse zu erreichen, die der ganzen Gruppe nutzen."
+  "Fünf Milliarden Euro für Schulen: Lobby oder Fortschritt?": {
+   "hide": true
+  },
+  "Studienlage: Wem kann man glauben?": {
+   "q": "Welchen Studien zu Kindern und Internet kann man glauben?"
+  },
+  "Worauf bereiten wir Kinder eigentlich vor?": {
+   "a": "Kinder müssen lernen, das Lernen zu lernen und Gelerntes zu verlernen. Dazu kommt, in Gruppen zusammenzuarbeiten und Ergebnisse zu erreichen, die der ganzen Gruppe nutzen.",
+   "q": "Worauf bereiten wir Kinder in Schule und Erziehung eigentlich vor?"
+  },
+  "Wozu nutzen Erwachsene das Smartphone?": {
+   "q": "Wozu nutzen Erwachsene ihr Smartphone?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/131-metaverse-chancen-risiken-keynote-vortrag-workshop": {
-  "Strategisches Thema oder Technik-Nische?": "Es ist ein strategisches Thema, im Moment aber eher noch ein technologisches, das viel aus dem Gaming-Bereich kommt. Viele wissen noch nicht, welchen persönlichen Nutzen es im Beruf bringt."
+  "Strategisches Thema oder Technik-Nische?": {
+   "a": "Es ist ein strategisches Thema, im Moment aber eher noch ein technologisches, das viel aus dem Gaming-Bereich kommt. Viele wissen noch nicht, welchen persönlichen Nutzen es im Beruf bringt.",
+   "q": "Ist das Metaverse ein strategisches Thema für Unternehmen oder eine Technik-Nische?"
+  },
+  "Was ist das Metaverse?": {
+   "q": "Was ist das Metaverse und wie hängt es mit Web 1.0 und Web 2.0 zusammen?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/134-neue-episode": {
-  "Papier oder Bildschirm: Was merkt man sich besser?": "Nach dem Wissen der Sprecher gibt es keine klare Aussage, dass ein Medium besser funktioniert als das andere. Die verbreitete Behauptung, digital lerne man immer schlechter, ist so nicht belegt."
+  "Papier oder Bildschirm: Was merkt man sich besser?": {
+   "a": "Es gibt keine klare Aussage, dass ein Medium besser funktioniert als das andere. Die verbreitete Behauptung, digital lerne man immer schlechter, ist so nicht belegt.",
+   "q": "Lernt man besser von Papier oder vom Bildschirm?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/137-digitale-kommunikation-mit-hybriden-veranstaltungen": {
-  "Metaverse: Chance oder Hype?": "Beide Sprecher sind unschlüssig. Für das Metaverse spricht, dass VR-Welten beeindrucken. Eine genannte Studie erwartet bis 2030 sogar 80 Prozent der Events dort, was sie nicht einschätzen können."
+  "Metaverse: Chance oder Hype?": {
+   "a": "Das bleibt offen. Für das Metaverse spricht, dass VR-Welten beeindrucken. Eine Studie erwartet bis 2030 sogar 80 Prozent der Events dort, was sich schwer einschätzen lässt.",
+   "q": "Ist das Metaverse eine Chance oder ein Hype?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/139-leben-im-digitalen-hamsterrad-am-arbeitsplatz": {
+  "Wer nimmt Gesundheitsangebote an?": {
+   "q": "Wer nimmt betriebliche Gesundheitsangebote wirklich an?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/14-horen-kinder-und-digitale-medien": {
-  "Ab welchem Alter sind digitale Medien sinnvoll?": "Der Sprecher plädiert dafür, dass die digitale Welt bis zu einem Alter von zehn bis zwölf Jahren keine dominierende Rolle spielt. Im Kindergartenalter bis sechs Jahre haben digitale Medien nichts zu suchen.",
-  "Wie viel Bildschirmzeit ist richtig?": "Läuft das Gleichgewicht zwischen real und virtuell aus dem Lot, läuft etwas schief. Erste Studien zeigen laut Sprecher bei Kindern bis 14 Jahren eine weiter abnehmende Aufmerksamkeitsspanne."
+  "Ab welchem Alter sind digitale Medien sinnvoll?": {
+   "a": "Bis zu einem Alter von zehn bis zwölf Jahren sollte die digitale Welt keine dominierende Rolle spielen. Im Kindergartenalter bis sechs Jahre haben digitale Medien nichts zu suchen.",
+   "q": "Ab welchem Alter sind digitale Medien für Kinder sinnvoll?"
+  },
+  "Verlernen Kinder mehr, als sie lernen?": {
+   "hide": true
+  },
+  "Wie viel Bildschirmzeit ist richtig?": {
+   "a": "Läuft das Gleichgewicht zwischen real und virtuell aus dem Lot, läuft etwas schief. Erste Studien zeigen bei Kindern bis 14 Jahren eine weiter abnehmende Aufmerksamkeitsspanne.",
+   "q": "Wie viel Bildschirmzeit ist für Kinder richtig?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/142-digitalisierungszug-deutschland-2023": {
+  "Ist der digitale Zug in Deutschland abgefahren?": {
+   "q": "Ist der digitale Zug in Deutschland abgefahren?"
+  },
+  "Überfordert das Tempo uns Menschen?": {
+   "q": "Überfordert das Tempo der Digitalisierung uns Menschen?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/150-regulierung-von-kunstlicher-intelligenz": {
-  "Wer haftet für Fehler der KI?": "Der Rechtsexperte im Gespräch erklärt: Wer Inhalte veröffentlicht, haftet selbst dafür, auch wenn ein KI-Tool wie ChatGPT sie erstellt hat. Das gilt für die eigene Website, das LinkedIn-Profil und die Social-Media-Kanäle, etwa wenn die Zusammenfassung eine falsche Zahl enthält."
+  "Einstieg: Was darf KI im Unternehmen?": {
+   "hide": true
+  },
+  "Wer haftet für Fehler der KI?": {
+   "a": "Wer Inhalte veröffentlicht, haftet selbst dafür, auch wenn ein KI-Tool wie ChatGPT sie erstellt hat. Das gilt für die eigene Website, das LinkedIn-Profil und die Social-Media-Kanäle, etwa wenn die Zusammenfassung eine falsche Zahl enthält.",
+   "cta": {
+    "k": "v",
+    "t": "KI-Risiken & Gefahren für Unternehmen",
+    "u": "https://gerald-lembke.de/keynote/ki-risiken-gefahren-unternehmen/"
+   },
+   "q": "Wer haftet für Fehler, die eine KI in veröffentlichten Inhalten macht?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/151-new-episode": {
-  "ChatGPT: Wie reagieren Deutsche auf KI?": "Der Sprecher sieht in Deutschland und Europa eine positive Begeisterung, und in der öffentlichen Diskussion würden die Chancen gesehen. Die Sorge, was man als Architekt oder Texter noch ist, hält er für einen Trugschluss, weil KI Geschmack, Priorisierung und strategische Entscheidungen nicht übernehmen kann."
+  "ChatGPT: Wie reagieren Deutsche auf KI?": {
+   "a": "In Deutschland und Europa ist die Begeisterung positiv, und in der öffentlichen Diskussion werden die Chancen gesehen. Die Sorge, was man als Architekt oder Texter noch ist, ist ein Trugschluss, weil KI Geschmack, Priorisierung und strategische Entscheidungen nicht übernehmen kann.",
+   "q": "Wie reagieren Deutsche auf ChatGPT und KI?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/153-digitalitat-folge-2-die-digitale-mediennutzung-risiken-und-chancen-state-of-": {
-  "Ist Deutschland technikfeindlich?": "Der Sprecher glaubt das nicht. Es gibt viele Startups und technikfreundliche Unternehmen, gerade im industriellen Sektor, die in ihren Nischen weltweit führend sind. Die intensivsten Nutzer digitaler Medien sind Erwachsene, nicht Kinder und Jugendliche."
+  "Ist Deutschland technikfeindlich?": {
+   "a": "Das stimmt so nicht. Es gibt viele Startups und technikfreundliche Unternehmen, gerade im industriellen Sektor, die in ihren Nischen weltweit führend sind. Die intensivsten Nutzer digitaler Medien sind Erwachsene, nicht Kinder und Jugendliche.",
+   "q": "Ist Deutschland technikfeindlich?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/156-influencer-marketing-leicht-gemacht-fur-marketer-und-kunftige-influencer": {
-  "Muss man extrovertiert sein und Reichweite wollen?": "Man muss nicht unbedingt der extrovertierte Typ sein, es gibt auch Influencer, die Dinge zeigen, die sie erschaffen, etwa Kunst. Generell muss man aber wachsen und Reichweite haben wollen, denn dafür wird bezahlt."
+  "Muss man extrovertiert sein und Reichweite wollen?": {
+   "a": "Extrovertiert muss man nicht unbedingt sein, es gibt auch Influencer, die Dinge zeigen, die sie erschaffen, etwa Kunst. Generell muss man aber wachsen und Reichweite haben wollen, denn dafür wird bezahlt.",
+   "q": "Muss man extrovertiert sein, um als Influencer Reichweite aufzubauen?"
+  },
+  "Wie verdient man als Influencer Geld?": {
+   "q": "Wie verdienen Influencer Geld?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/16-horen-digitale-kommunikation": {
+  "Ausblick: Killer oder Bereicherung?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/160-zuruck-in-die-zukunft-news-zur-digitalitat-maerz-2024": {
+  "Wem gehört das Wissen im KI-Zeitalter?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/167-customer-value-integration-von-kunstlicher-intelligenz": {
-  "Was heißt das für den B2B-Mittelstand?": "Nach Ansicht des Sprechers hat man keine Wahl: KI und Machine Learning erlauben größere Sprünge beim Kundennutzen als die kleinen Schritte der Massenindustrialisierung. Wer den Kundennutzen nicht massiv erhöht, dem nimmt es ein anderer ab."
+  "Was heißt das für den B2B-Mittelstand?": {
+   "a": "Man hat keine Wahl: KI und Machine Learning erlauben größere Sprünge beim Kundennutzen als die kleinen Schritte der Massenindustrialisierung. Wer den Kundennutzen nicht massiv erhöht, dem nimmt es ein anderer ab.",
+   "q": "Was bedeutet Customer Value für den B2B-Mittelstand?"
+  },
+  "Was ist Customer Value?": {
+   "q": "Was ist Customer Value?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/17-horen-selbstbestimmung-statt-burn-out-vortrag": {
+  "Politik fragt: Wie viel Arbeit ist verträglich?": {
+   "q": "Wie viel Arbeit ist in der digitalen Arbeitswelt verträglich?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/179-digitale-geldanlage-krypto-bitcoin-co-2025": {
-  "Was ist eine Blockchain?": "Als Beispiel schreiben viele Zeugen eine Zahlung auf. Digital verschlüsseln Knotenrechner jede Transaktion und hängen sie an die vorherige. Weil blockweise gespeichert wird, wie in einer Kette, heißt es Blockchain."
+  "Lohnt der Einstieg noch?": {
+   "hide": true
+  },
+  "Was ist eine Blockchain?": {
+   "a": "Als Beispiel schreiben viele Zeugen eine Zahlung auf. Digital verschlüsseln Knotenrechner jede Transaktion und hängen sie an die vorherige. Weil blockweise gespeichert wird, wie in einer Kette, heißt es Blockchain.",
+   "q": "Was ist eine Blockchain und wie funktioniert sie?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/18-horen-smartphone-im-handybett-podcast-teil-1": {
+  "Ausblick: Ab wann wird Handynutzung zur Sucht?": {
+   "hide": true
+  },
+  "Hörer-Diskussion: Handy für Kinder?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/180-influencer-marketing-hautnah": {
-  "Kein Werbebudget: Reicht ein Influencer?": "Die Sprecher halten das für zu kurz gedacht. Viele geben im Influencer-Bereich viel Geld aus, ohne dass sich Erfolg einstellt. Es kann funktionieren, wenn man es gut macht, Glück hat und ein Momentum trifft."
+  "Kein Werbebudget: Reicht ein Influencer?": {
+   "a": "Das ist zu kurz gedacht. Viele geben im Influencer-Bereich viel Geld aus, ohne dass sich Erfolg einstellt. Es kann funktionieren, wenn man es gut macht, Glück hat und ein Momentum trifft.",
+   "q": "Reicht ein Influencer als Marketing, wenn man kein Werbebudget hat?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/181-mindset-fur-digitale-medienprojekte-und-ki-projekte": {
+  "Denkpause: Wo stehen Sie selbst?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/182-ki-jungbrunnen-fur-altere-menschen": {
-  "Wie groß ist die Begeisterung wirklich?": "Nach der Wahrnehmung des Sprechers gab es im November 2022 ein großes Hallo, danach aber wie bei früheren Technologien eine abwartende Haltung. Seit dem Sommer 2023 habe sich in der breiten Öffentlichkeit wenig getan, und er befürchtet, dass das so weitergeht."
+  "Wie groß ist die Begeisterung wirklich?": {
+   "a": "Im November 2022 gab es ein großes Hallo, danach wie bei früheren Technologien eine abwartende Haltung. Seit dem Sommer 2023 hat sich in der breiten Öffentlichkeit wenig getan, und es ist zu befürchten, dass das so weitergeht.",
+   "q": "Wie groß ist die Begeisterung für ChatGPT und KI in der breiten Öffentlichkeit wirklich?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/184-die-ki-komeptenzkrise": {
+  "Frage an dich: Wo hakt es bei dir?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/186-mentale-staerke-durch-heavy-metal-musik": {
-  "Ego oder inneres Feuer?": "Solange niemand zu Schaden kommt und man das innere Feuer spürt, ist es etwas Gutes. Ob das Ego mitspielt, lässt sich mit Achtsamkeit feststellen. Entscheidend ist die Intention: Warum tue ich, was ich tue?"
+  "Ego oder inneres Feuer?": {
+   "a": "Solange niemand zu Schaden kommt und man das innere Feuer spürt, ist es etwas Gutes. Ob das Ego mitspielt, lässt sich mit Achtsamkeit feststellen. Entscheidend ist die Intention: Warum tue ich, was ich tue?",
+   "q": "Wie unterscheide ich Ego von innerem Feuer bei kreativem Schaffen?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/187-karriere-2-0-die-neuen-jobs-die-ki-schafft": {
+  "Karriere 2.0: Welche neuen Jobs entstehen?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/189-warum-die-generation-x-heute-wichtiger-ist-denn-je": {
-  "Zwischen allen Stühlen: Wer ist Generation X?": "Gemeint sind die zwischen etwa 1965 und 1980 Geborenen. Ihre Kindheit verlief noch ohne Internet und Smartphone, und sie fühlen sich oft eingeklemmt zwischen den Babyboomern und den Millennials. Besprochen werden typische Merkmale und ihr kulturelles Erbe aus den 90ern."
+  "Zwischen allen Stühlen: Wer ist Generation X?": {
+   "a": "Gemeint sind die zwischen etwa 1965 und 1980 Geborenen. Ihre Kindheit verlief noch ohne Internet und Smartphone, und sie fühlen sich oft eingeklemmt zwischen den Babyboomern und den Millennials. Typische Merkmale und ihr kulturelles Erbe aus den 90ern prägen sie bis heute.",
+   "q": "Wer gehört zur Generation X und was zeichnet sie aus?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/19-horen-digitale-kommunikation-ubers-chatten": {
-  "Mehr Effizienz durch Chatten?": "Der Sprecher sieht nicht, dass Messenger-Dienste die Kommunikation effizienter machen. Effizient hieße, mit geringstem Aufwand ein maximales Ziel zu erreichen."
+  "Ausblick: Kommunikationskiller oder Bereicherung?": {
+   "hide": true
+  },
+  "Mehr Effizienz durch Chatten?": {
+   "a": "Messenger-Dienste machen die Kommunikation nicht effizienter. Effizient hieße, mit geringstem Aufwand ein maximales Ziel zu erreichen.",
+   "q": "Macht Chatten die Kommunikation effizienter?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/190-jenseits-der-klischees-wie-es-wirklich-ist-in-japan-zu-arbeiten": {
-  "Wie digital ist Japan wirklich?": "Die Antwort lautet ja und nein: Es gibt beides, flächendeckend ist Japan aber nicht das Zukunftsland, das man erwartet. In Tokio ist vieles noch analog, mit einer Vorliebe für Bargeld und Faxgeräte.",
-  "Wie schwer ist Japanisch zu lernen?": "Insgesamt gilt Japanisch als eher schwierig. Grammatik und Aussprache sind relativ einfach, schwer sind die Höflichkeitsformen und die vielen Zeichen (Kanji), die viel Fleißarbeit erfordern. Mit genug Einsatz ist es machbar.",
-  "Würde Senpai Japan empfehlen?": "Ja, mit einem kleinen Vorbehalt. Der Gesprächspartner würde es vor allem Menschen mit Interesse an Japan empfehlen und schätzt die persönliche Entwicklung durch die andere Kultur. Japan sei aber nicht für jeden."
+  "Wie digital ist Japan wirklich?": {
+   "a": "Die Antwort lautet ja und nein: Es gibt beides, flächendeckend ist Japan aber nicht das Zukunftsland, das man erwartet. In Tokio ist vieles noch analog, mit einer Vorliebe für Bargeld und Faxgeräte.",
+   "q": "Wie digital ist Japan wirklich?"
+  },
+  "Wie schwer ist Japanisch zu lernen?": {
+   "a": "Insgesamt gilt Japanisch als eher schwierig. Grammatik und Aussprache sind relativ einfach, schwer sind die Höflichkeitsformen und die vielen Zeichen (Kanji), die viel Fleißarbeit erfordern. Mit genug Einsatz ist es machbar.",
+   "q": "Wie schwer ist es, Japanisch zu lernen?"
+  },
+  "Würde Senpai Japan empfehlen?": {
+   "a": "Ja, mit einem kleinen Vorbehalt. Japan lohnt sich vor allem für Menschen mit Interesse an Japan und bringt persönliche Entwicklung durch die andere Kultur. Für jeden ist es allerdings nichts.",
+   "q": "Ist Japan als Reiseziel oder Lebensort empfehlenswert?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/199-hilfe-die-digitale-gesellschaft-verlernt-das-denken": {
-  "Was haben dreizehn Bücher wirklich bewirkt?": "Das Buch „Die Lüge der digitalen Bildung“ brachte Gerald Lembke eine Stimme in der Debatte, mit Einladungen in Redaktionen, Talkrunden, Radio, Fernsehen und auf große Bühnen. Das Bildungssystem hat es seiner Darstellung nach aber nicht verändert: Die Digitalisierung zog trotzdem in Schulen und Hochschulen ein."
+  "Was haben dreizehn Bücher wirklich bewirkt?": {
+   "a": "Das Buch „Die Lüge der digitalen Bildung“ brachte Gerald Lembke eine Stimme in der Debatte, mit Einladungen in Redaktionen, Talkrunden, Radio, Fernsehen und auf große Bühnen. Das Bildungssystem hat es seiner Darstellung nach aber nicht verändert: Die Digitalisierung zog trotzdem in Schulen und Hochschulen ein.",
+   "q": "Was haben die Bücher von Gerald Lembke zur digitalen Bildung bewirkt?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/2-horen-digitale-bildungsrevolution": {
-  "Digitale Lehrbücher: Wunsch oder Realität?": "Der Sprecher vermutet, dass es keine positiven Effekte geben wird. Solche Produkte wären zudem in der Herstellung sehr teuer und damit im Massenmarkt kaum einsetzbar.",
-  "Fehlt der wissenschaftliche Beleg?": "Der Sprecher sagt, es gibt keine validen wissenschaftlichen Ergebnisse, dass iPads oder Lernsoftware das Lernen positiv beeinflussen, und verweist auf den aktuellen OECD-Bericht. Kinder in Kindergarten und Grundschule können den Lernprozess noch nicht selbst steuern, die Ablenkung ist zu groß.",
-  "Kinder ins Hintertreffen geraten lassen?": "Der Sprecher, selbst Vater einer sechsjährigen Tochter, sagt: Kinder müssen nicht kategorisch ferngehalten werden. Eltern tragen die Verantwortung und Vorbildfunktion für einen sachgemäßen, zielorientierten Umgang mit den Geräten."
+  "Digitale Lehrbücher: Wunsch oder Realität?": {
+   "a": "Hier und da gibt es Pilotprojekte, positive Effekte sind aber nicht belegt und auch nicht zu erwarten. Solche Produkte wären zudem in der Herstellung sehr teuer und damit im Massenmarkt kaum einsetzbar.",
+   "q": "Sind digitale Lehrbücher Wunsch oder Realität?"
+  },
+  "Fehlt der wissenschaftliche Beleg?": {
+   "a": "Es gibt keine validen wissenschaftlichen Ergebnisse, dass iPads oder Lernsoftware das Lernen positiv beeinflussen, auch der aktuelle OECD-Bericht bestätigt das. Kinder in Kindergarten und Grundschule können den Lernprozess noch nicht selbst steuern, die Ablenkung ist zu groß.",
+   "cta": {
+    "k": "v",
+    "t": "Wie KI unser Lernen verändert",
+    "u": "https://gerald-lembke.de/keynote/wie-ki-unser-lernen-veraendert/"
+   },
+   "q": "Gibt es wissenschaftliche Belege, dass digitale Medien das Lernen verbessern?"
+  },
+  "Kinder ins Hintertreffen geraten lassen?": {
+   "a": "Nein, Kinder müssen nicht kategorisch ferngehalten werden. Eltern tragen die Verantwortung und Vorbildfunktion für einen sachgemäßen, zielorientierten Umgang mit den Geräten.",
+   "q": "Geraten Kinder ins Hintertreffen, wenn sie wenig digitale Medien nutzen?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/20-horen-smartphones-in-handybetten-podcast-teil-2": {
-  "Wie schädlich sind Handy und Tablets für Kinder?": "Der Sprecher nennt sie sehr schädlich. Kinder verlernen, sich länger zu konzentrieren, die kommunikativen Fähigkeiten und die Augen werden schwächer, besonders bei Kindern unter 10 Jahren."
+  "Wie schädlich sind Handy und Tablets für Kinder?": {
+   "a": "Sehr schädlich. Kinder verlernen, sich länger zu konzentrieren, die kommunikativen Fähigkeiten und die Augen werden schwächer, besonders bei Kindern unter 10 Jahren.",
+   "q": "Wie schädlich sind Handy und Tablet für Kinder?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/200-die-72-prozent-falle-warum-deutsche-unternehmen-an-ki-scheitern": {
-  "Warum scheitern KI-Projekte im Mittelstand?": "Gerald Lembke antwortet in seinem Vortrag: Es liegt selten an der Technik. Gründe sind falsche Erwartungen, ein fehlendes Ziel und dass die Menschen im Unternehmen nicht mitgenommen werden."
+  "Warum scheitern KI-Projekte im Mittelstand?": {
+   "a": "Gerald Lembke antwortet in seinem Vortrag: Es liegt selten an der Technik. Gründe sind falsche Erwartungen, ein fehlendes Ziel und dass die Menschen im Unternehmen nicht mitgenommen werden.",
+   "cta": {
+    "k": "v",
+    "t": "95 Prozent der KI-Pilotprojekte bringen keinen Ertrag",
+    "u": "https://gerald-lembke.de/keynote/ki-strategie-mittelstand/"
+   },
+   "q": "Warum scheitern KI-Projekte im deutschen Mittelstand?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/22-horen-digitalisierte-kindheit-wer-profitiert": {
-  "Fünf Milliarden für Schulen: Lobbyarbeit?": "Der Sprecher sagt ja: Große IT-Software- und Hardwareanbieter gehen seit Jahren bei der Regierung ein und aus. Fünf Milliarden Euro für 42.000 Schulen sind seiner Ansicht nach ein Klacks."
+  "Fünf Milliarden für Schulen: Lobbyarbeit?": {
+   "a": "Ja, es ist Lobbyarbeit: Große IT-Software- und Hardwareanbieter gehen seit Jahren bei der Regierung ein und aus. Fünf Milliarden Euro für 42.000 Schulen sind ein Klacks.",
+   "q": "Sind die fünf Milliarden Euro für digitale Schulen Lobbyarbeit der IT-Branche?"
+  },
+  "Ist Deutschland bei digitaler Bildung abgehängt?": {
+   "q": "Ist Deutschland bei digitaler Bildung abgehängt?"
+  },
+  "Wie eindeutig ist die Studienlage?": {
+   "q": "Wie eindeutig ist die Studienlage zu Kindern und digitalen Medien?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/24-horen-was-ist-bloss-an-den-unis-los": {
-  "Wie prüft man Anwesenheit?": "Über den Chip im Studentenausweis ließe sich die Anwesenheit anonymisiert erfassen, sobald jemand den Hörsaal betritt. Personendaten werden dabei nicht abgefragt, denn das wäre datenschutzrechtlich nicht möglich."
+  "Anwesenheitspflicht für Professoren?": {
+   "q": "Sollte es an Hochschulen eine Anwesenheitspflicht für Studierende und Lehrende geben?"
+  },
+  "Wie prüft man Anwesenheit?": {
+   "a": "Über den Chip im Studentenausweis ließe sich die Anwesenheit anonymisiert erfassen, sobald jemand den Hörsaal betritt. Personendaten werden dabei nicht abgefragt, denn das wäre datenschutzrechtlich nicht möglich.",
+   "q": "Wie lässt sich die Anwesenheit im Hörsaal datenschutzkonform prüfen?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/25-horen-revolution-auf-youtube": {
+  "Gewerkschaft gegen den Kapitalismus?": {
+   "hide": true
+  },
+  "Wie viel Druck kann die Union machen?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/27-horen-live-von-den-digital-heros-2019": {
+  "Jana Kulhavi: Wie zufrieden ist das Team?": {
+   "hide": true
+  },
+  "Wie unterscheidet sich das Publikum?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/28-horen-verzockte-zukunft-live-autorenlesung": {
-  "Warum sind junge Menschen so gehemmt?": "Die These des Sprechers lautet, dass viele junge Erwachsene Angst haben. Den Vorwurf, sie seien bequem oder wehleidig, hält er für zu einfach."
+  "Warum sind junge Menschen so gehemmt?": {
+   "a": "Viele junge Erwachsene haben Angst. Der Vorwurf, sie seien bequem oder wehleidig, ist zu einfach.",
+   "q": "Warum sind viele junge Menschen so gehemmt?"
+  },
+  "Was ist los mit den jungen Leuten?": {
+   "q": "Was ist los mit den jungen Leuten von heute?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/3-horen-interview-mit-ossi-urchs-rip": {
-  "Lässt sich Kultur aktiv verändern?": "Beides stimmt. Die Welt verändert sich von selbst, ein Vergleich mit vor 20 Jahren zeigt das. Es gibt aber auch Treiber des Wandels, die Change Agents, die Veränderung als Chance sehen, etwa um ein Unternehmen neu zu erfinden."
+  "Lässt sich Kultur aktiv verändern?": {
+   "a": "Beides stimmt. Die Welt verändert sich von selbst, ein Vergleich mit vor 20 Jahren zeigt das. Es gibt aber auch Treiber des Wandels, die Change Agents, die Veränderung als Chance sehen, etwa um ein Unternehmen neu zu erfinden.",
+   "q": "Lässt sich Unternehmenskultur aktiv verändern oder verändert sie sich von selbst?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/31-horen-jugendliche-wie-wir-das-potential-der-jungen-generation-verspielen": {
+  "Der Einwand: Ist das nicht die alte Kritik?": {
+   "hide": true
+  },
+  "Hochschullehrer als Coach?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/32-horen-internet-verschworungstheorien-und-was-wir-dagegen-tun-konnen": {
+  "Warum ein Buch über Verschwörungstheorien?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/35-horen-im-wdr-5-uber-uberforderte-berufsanfanger": {
-  "Konzern oder Mittelstand: Wer wird gebraucht?": "Kleinere Unternehmen brauchen eher agile Mitarbeiter. Für die Wahl zwischen Konzern und Mittelstand fehlt jungen Leuten laut Sprecher Aufklärung, denn sie kennen ihre Fähigkeiten und Wünsche oft nicht."
+  "Konzern oder Mittelstand: Wer wird gebraucht?": {
+   "a": "Kleinere Unternehmen brauchen eher agile Mitarbeiter. Für die Wahl zwischen Konzern und Mittelstand fehlt jungen Leuten Aufklärung, denn sie kennen ihre Fähigkeiten und Wünsche oft nicht.",
+   "q": "Sollten junge Berufsstarter in einen Konzern oder in den Mittelstand gehen?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/38-horen-vortrag-digitale-disruption": {
+  "Mittelstandsstudie: Disruption oder Evolution?": {
+   "q": "Disruption oder Evolution: Was zeigt die Mittelstandsstudie zur Digitalisierung?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/4-auszug-vortrag-digitales-marketing": {
+  "Muss ich auf Instagram oder Twitter sein?": {
+   "q": "Muss mein Unternehmen auf Instagram oder Twitter sein?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/42-digitalpakt-digitales-lernen-lembke": {
-  "Digital erst nach dem Abitur?": "Der Sprecher plädiert in seinem Buch „Die Lüge der digitalen Bildung“ für einen alters- und persönlichkeitsabhängigen Einsatz digitaler Medien und gegen eine Pauschalregel."
+  "Digital erst nach dem Abitur?": {
+   "a": "In seinem Buch „Die Lüge der digitalen Bildung“ plädiert Gerald Lembke für einen alters- und persönlichkeitsabhängigen Einsatz digitaler Medien und gegen eine Pauschalregel.",
+   "q": "Sollten Kinder digitale Medien erst nach dem Abitur nutzen?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/43-new-work-alter-wein-in-neuen-schlauchen": {
+  "Ausblick: Wie sieht gute Führung aus?": {
+   "hide": true
+  },
+  "Feedback: Zu wissenschaftlich?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/45-kompetenzen-fur-die-zukunft-was-wirklich-wichtig-ist": {
+  "Welche Kompetenzen brauchen wir in Zukunft?": {
+   "q": "Welche Kompetenzen brauchen wir in Zukunft?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/46-new-work-3-warum-wir-alteren-uns-jetzt-andern-mussen": {
+  "Lesung: Was ist nur mit den jungen Leuten los?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/47-influencer-werden-und-finden-business-und-marketing": {
+  "Ist Influencer-Marketing etwas für den Mittelstand?": {
+   "q": "Ist Influencer-Marketing für den Mittelstand geeignet?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/49-haben-sie-einen-onbording-plan-fur-neue-mitarbeiter": {
+  "Onboarding im Mittelstand: wie starten?": {
+   "q": "Wie starte ich Onboarding im Mittelstand?"
+  },
+  "Was ist Onboarding und für wen ist es wichtig?": {
+   "q": "Was ist Onboarding und für wen ist es wichtig?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/54-54-wege-zum-personlichen-gluck-in-einer-digitalen-gegenwart-und-zukunft": {
-  "Was bedeutet Karriere für Joachim Mai?": "Karriere und Erfolg lassen sich unterschiedlich verstehen. Entscheidend ist, sie für sich selbst zu definieren: Karriere kann beruflicher oder privater Erfolg sein, je nach Prioritäten."
+  "Floaten und Treiben lassen: Macht das glücklich?": {
+   "q": "Macht es glücklich, sich treiben zu lassen, statt Ziele zu verfolgen?"
+  },
+  "Was bedeutet Karriere für Joachim Mai?": {
+   "a": "Karriere und Erfolg lassen sich unterschiedlich verstehen. Entscheidend ist, sie für sich selbst zu definieren: Karriere kann beruflicher oder privater Erfolg sein, je nach Prioritäten.",
+   "q": "Was bedeutet Karriere?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/56-wie-fordere-ich-unternehmerisches-denken-in-der-bildung": {
-  "Wie wird so ein Projekt bewertet?": "Das Projekt ergibt eine Punktzahl für den ganzen Kurs, die alle Teilnehmenden erhalten. Sie setzt sich aus drei Teilbewertungen zusammen, bewertet werden der Fortgang des Projekts und seine Ergebnisse."
+  "Bleibt das Thema im Studiengang?": {
+   "hide": true
+  },
+  "Was kommt am Ende heraus?": {
+   "hide": true
+  },
+  "Wie sieht Lernen in Zukunft aus?": {
+   "q": "Wie sieht Lernen in Zukunft aus?"
+  },
+  "Wie wird so ein Projekt bewertet?": {
+   "a": "Das Projekt ergibt eine Punktzahl für den ganzen Kurs, die alle Teilnehmenden erhalten. Sie setzt sich aus drei Teilbewertungen zusammen, bewertet werden der Fortgang des Projekts und seine Ergebnisse.",
+   "q": "Wie werden Projekte im Studium bewertet?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/57-new-work-gestalten-statt-verwalten-tipps-fur-mehr-motivation-in-deiner-arbeit": {
+  "Verwalter bleiben oder Innovator werden?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/60-digitales-arbeiten-heute-und-fur-die-zukunft": {
+  "Verwalter bleiben oder Innovator werden?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/61-psychologie-der-unternehmens-kommunikation": {
+  "Personal Brand: Wer bin ich, was biete ich?": {
+   "q": "Wie entwickle ich meine Personal Brand: Wer bin ich und was biete ich?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/7-horen-gibt-es-eine-sucht-nach-digitalen-medien": {
-  "Autonomie: Wer steuert hier wen?": "Nach Beobachtung des Sprechers bestimmen die Geräte und Inhalte uns, nicht umgekehrt. Es droht, Autonomie und Selbststeuerung zu verlieren, deshalb muss man zuerst Autonomie lernen.",
-  "Der Grenznutzen: Wann kippt der Nutzen?": "Der Sprecher vergleicht es mit dem Düngen: Zuerst steigert mehr Dünger den Ertrag, ab einem Punkt bringt mehr nichts mehr und der Boden ist überdüngt. Ebenso macht eine Stunde Smartphone-Nutzung glücklich, darüber hinaus kippt der Nutzen."
+  "Autonomie: Wer steuert hier wen?": {
+   "a": "Heute bestimmen die Geräte und Inhalte uns. Es droht, Autonomie und Selbststeuerung zu verlieren, deshalb muss man zuerst Autonomie lernen.",
+   "q": "Wer steuert wen: Wir die Geräte oder die Geräte uns?"
+  },
+  "Der Grenznutzen: Wann kippt der Nutzen?": {
+   "a": "Es ist wie beim Düngen: Zuerst steigert mehr Dünger den Ertrag, ab einem Punkt bringt mehr nichts mehr und der Boden ist überdüngt. Ebenso macht eine Stunde Smartphone-Nutzung glücklich, darüber hinaus kippt der Nutzen.",
+   "q": "Was bedeutet Grenznutzen bei der Smartphone-Nutzung?"
+  },
+  "Welche Fähigkeiten brauchen wir für die Zukunft?": {
+   "q": "Welche Fähigkeiten brauchen Menschen, um die digitale Zukunft zu meistern?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/74-personal-brand-oder-die-personliche-markegeheimnis-endlich-geluftet-du-als-ma": {
-  "Wer führt Regie im eigenen Leben?": "Auf dem Regiestuhl sitzen oft Glaubenssätze, Handbremsen, Ängste und die Erwartungen anderer. Wer ihnen folgt, ist nicht mehr authentisch."
+  "Wer führt Regie im eigenen Leben?": {
+   "a": "Auf dem Regiestuhl sitzen oft Glaubenssätze, Handbremsen, Ängste und die Erwartungen anderer. Wer ihnen folgt, ist nicht mehr authentisch.",
+   "q": "Wer führt Regie im eigenen Leben?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/77-kauft-microsoft-tiktok": {
+  "Ausblick: Kommt der Kauf wirklich?": {
+   "hide": true
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/78-neue-episode": {
+  "Was passiert mit Kassiererinnen und Routinejobs?": {
+   "q": "Was passiert mit Kassiererinnen und anderen Routinejobs durch Automatisierung?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/8-horen-medienkompetenz-bei-kindern": {
-  "Ab welchem Alter an die Geräte?": "Der Sprecher rät, Kinder so weit wie möglich von digitalen Medien fernzuhalten, damit sie zuerst Lesen, Schreiben und Rechnen richtig einüben.",
-  "Keine Computer bis 10 bis 12 Jahre?": "Bis zehn oder zwölf Jahre am besten keine Computer, Tablets und Smartphones im Lernprozess. Verbieten will der Sprecher sie im privaten Bereich nicht, sie seien aber nicht das förderlichste Mittel für Persönlichkeit und Lernen.",
-  "Müssen wir uns Sorgen machen?": "Der Sprecher sagt nein. Laut einer Studie sind Nutzungsdauer und Nutzungsqualität digitaler Medien auf mobilen Geräten in Deutschland im Vergleich zu den skandinavischen Ländern nicht so stark ausgeprägt.",
-  "Wie misst man Nutzungsqualität?": "Die Studie fragt, wofür die Schüler die Geräte nutzen. Häufig geht es um den Austausch von Hausaufgaben über Messenger-Dienste."
+  "Ab welchem Alter an die Geräte?": {
+   "a": "Kinder sollten so weit wie möglich von digitalen Medien ferngehalten werden, damit sie zuerst Lesen, Schreiben und Rechnen richtig einüben.",
+   "q": "Ab welchem Alter sollten Kinder digitale Geräte nutzen?"
+  },
+  "Keine Computer bis 10 bis 12 Jahre?": {
+   "a": "Bis zehn oder zwölf Jahre am besten keine Computer, Tablets und Smartphones im Lernprozess. Im privaten Bereich verbieten sollte man sie nicht, im Lern- und Entwicklungsprozess sind sie aber nicht das förderlichste Mittel für Persönlichkeit und Lernen.",
+   "q": "Sollten Kinder bis 10 oder 12 Jahre keine Computer, Tablets und Smartphones nutzen?"
+  },
+  "Müssen wir uns Sorgen machen?": {
+   "a": "Nein, Sorgen sind nicht nötig. Eine Studie zeigt, dass Nutzungsdauer und Nutzungsqualität digitaler Medien auf mobilen Geräten in Deutschland im Vergleich zu den skandinavischen Ländern nicht so stark ausgeprägt sind.",
+   "q": "Müssen wir uns Sorgen machen, dass deutsche Schüler digital nicht konkurrenzfähig sind?"
+  },
+  "Wie misst man Nutzungsqualität?": {
+   "a": "Die Studie fragt, wofür die Schüler die Geräte nutzen. Häufig geht es um den Austausch von Hausaufgaben über Messenger-Dienste.",
+   "q": "Wie misst man die Nutzungsqualität digitaler Medien bei Schülern?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/83-neue-episode": {
+  "Verändert die junge Generation die Unternehmen?": {
+   "q": "Verändert die junge Generation die Unternehmenskultur?"
+  }
+ },
+ "profcast-die-digitalitaets-werkstatt/88-digitale-souveranitat-wo-kein-wille-ist-beugt-sich-die-menschheit-ihrem-schic": {
+  "Wie erreicht man die Menschen?": {
+   "hide": true
+  }
  },
  "profcast-die-digitalitaets-werkstatt/90-digitale-hoffnungen-und-enttaeuschungen-in-deutschland-und-oesterreich": {
-  "Wie viel Digitales braucht das Wachstum?": "Die Studienlage ist uneinheitlich. Manche sehen im Digitalen den künftigen Wirtschaftstreiber, andere halten das Wachstumspotenzial für überschätzt. Auch in den USA fallen die neuen Technologien im Bruttoinlandsprodukt laut Sprecher kaum ins Gewicht."
+  "Wie viel Digitales braucht das Wachstum?": {
+   "a": "Die Studienlage ist uneinheitlich. Manche sehen im Digitalen den künftigen Wirtschaftstreiber, andere halten das Wachstumspotenzial für überschätzt. Auch in den USA fallen die neuen Technologien im Bruttoinlandsprodukt kaum ins Gewicht.",
+   "q": "Wie viel Wachstum bringt die Digitalisierung der Wirtschaft?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/92-digital-leadership-ist-nicht-nur-etwas-fur-grosskonzerne": {
-  "Blick in die Glaskugel: Zurück ins Büro?": "Der Sprecher erwartet, dass viele Unternehmen nach der Pandemie zu früheren Abläufen zurückkehren: Die Beharrungskräfte seien stark, und Absichtserklärungen folgten selten klare, dauerhaft wirksame Strukturen."
+  "Blick in die Glaskugel: Zurück ins Büro?": {
+   "a": "Viele Unternehmen kehren nach der Pandemie zu früheren Abläufen zurück: Die Beharrungskräfte sind stark, und Absichtserklärungen folgen selten klare, dauerhaft wirksame Strukturen.",
+   "cta": {
+    "k": "v",
+    "t": "New Work & KI in der Arbeitswelt",
+    "u": "https://gerald-lembke.de/keynote/new-work-ki-arbeitswelt/"
+   },
+   "q": "Kehren Unternehmen nach der Pandemie ins Büro zurück?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/96-neues-zum-medien-und-it-recht-fur-fuhrungskrafte-und-entscheider": {
-  "Wer haftet, wenn Daten in der Cloud verschwinden?": "Die Haftung trifft das Unternehmen: Es muss eine IT-Infrastruktur sicherstellen, die möglichst gut absichert. Die Haftung des Mitarbeiters ist seit jeher stark eingeschränkt, damit er bei Fehlern nicht in Furcht vor hohem Schadensersatz leben muss."
+  "Wer haftet, wenn Daten in der Cloud verschwinden?": {
+   "a": "Die Haftung trifft das Unternehmen: Es muss eine IT-Infrastruktur sicherstellen, die möglichst gut absichert. Die Haftung des Mitarbeiters ist seit jeher stark eingeschränkt, damit er bei Fehlern nicht in Furcht vor hohem Schadensersatz leben muss.",
+   "q": "Wer haftet, wenn Daten in der Cloud verschwinden?"
+  }
  },
  "profcast-die-digitalitaets-werkstatt/97-wir-fuhlen-uns-digital-fit-und-digital-mental-healthsind-unzufriedener": {
-  "Was bedeutet Achtsamkeit?": "Achtsamkeit ist ein Geisteszustand, in dem man im gegenwärtigen Augenblick wahrnimmt, was geschieht, ohne direkt einzusteigen oder zu bewerten, etwa wenn der Körper anspannt oder ein Gedanke aufsteigt."
+  "Warum Digital Mental Health?": {
+   "q": "Warum ist Digital Mental Health wichtig?"
+  },
+  "Was bedeutet Achtsamkeit?": {
+   "a": "Achtsamkeit ist ein Geisteszustand, in dem man im gegenwärtigen Augenblick wahrnimmt, was geschieht, ohne direkt einzusteigen oder zu bewerten, etwa wenn der Körper anspannt oder ein Gedanke aufsteigt.",
+   "q": "Was bedeutet Achtsamkeit?"
+  },
+  "Wie groß ist das Netzwerk?": {
+   "hide": true
+  }
+ },
+ "tuerspalt/1-das-perfekte-weihnachten-gibt-es-nur-im-ruckblick": {
+  "Was bleibt am Ende für mich übrig?": {
+   "hide": true
+  }
+ },
+ "x-change-gerald-s-world/1-es-geht-los-generation-x-und-die-zukunft": {
+  "Geht dir das auch so?": {
+   "hide": true
+  }
+ },
+ "x-change-gerald-s-world/4-was-ist-eigentlich-eine-seelenverwandtschaft": {
+  "Lässt sich Seelenverwandtschaft auflösen?": {
+   "q": "Lässt sich eine Seelenverwandtschaft nach einer Trennung auflösen?"
+  },
+  "Trennung oder Tod: Was schmerzt mehr?": {
+   "q": "Was schmerzt mehr: die Trennung von einer Seelenverwandtschaft oder ein Todesfall?"
+  },
+  "Was ist eigentlich Seelenverwandtschaft?": {
+   "q": "Was ist Seelenverwandtschaft?"
+  },
+  "Was tust du dir heute Gutes?": {
+   "hide": true
+  }
  }
 }

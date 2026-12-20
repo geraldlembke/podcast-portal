@@ -709,10 +709,14 @@ def test_17_sammelseiten(c):
     with SessionLocal() as db:
         e0 = [e for e in db.query(Episode).all() if e.publish_at and e.audio_final][0]
         key = f"{e0.podcast.slug}/{e0.permalink}"
-    hubs._answers = lambda: {key: {"Was ist eine gute Frage im Podcast?": "Eine gute Frage ist offen und führt zum Kern."}}
+    hubs._answers = lambda: {key: {"Was ist eine gute Frage im Podcast?": {"q": "Woran erkenne ich eine gute Podcast-Frage?", "a": "Eine gute Frage ist offen und führt zum Kern.", "cta": {"t": "Testvortrag", "u": "https://example.org/v", "k": "v"}}}}
     try:
         f2 = c.get("/fragen").text
-        assert "Eine gute Frage ist offen und führt zum Kern." in f2 and "FAQPage" in f2 and "acceptedAnswer" in f2
+        assert "Eine gute Frage ist offen und führt zum Kern." in f2 and "Woran erkenne ich eine gute Podcast-Frage?" in f2
+        assert "FAQPage" in f2 and "acceptedAnswer" in f2 and "Anhören ab " in f2 and "Dazu halte ich auch Vorträge" in f2
+        assert "Weitere Fragen ohne Kurzantwort" in f2  # andere Folgen haben die Frage ohne Antwort
+        hubs._answers = lambda: {key: {"Was ist eine gute Frage im Podcast?": {"hide": True}}}
+        assert "Was ist eine gute Frage im Podcast?" not in c.get("/fragen").text or c.get("/fragen").status_code == 404
     finally:
         hubs._answers = _answers
         _answers.cache_clear()

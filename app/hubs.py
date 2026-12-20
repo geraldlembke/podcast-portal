@@ -82,9 +82,16 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s or "").strip()
 
 
+def _clock(sec: int) -> str:
+    h, r = divmod(int(sec), 3600)
+    m, s = divmod(r, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
 def questions(pods) -> list[dict]:
     """Kapitelüberschriften, die eine Frage sind. Jede führt an die Stelle in der Folge.
-    Hat die Frage eine Antwort aus dem Transkript, steht sie in "answer"; "topic" ist das erste passende Thema der Folge."""
+    app/antworten.json kann je Frage eine neu formulierte Frage ("q"), eine Kurzantwort aus dem Transkript ("a"),
+    einen Hinweis auf einen passenden Vortrag ("cta") oder "hide" enthalten. "topic" ist das erste passende Thema."""
     answers = _answers()
     live = [t for t, _ in live_topics(pods)]
     out = []
@@ -95,7 +102,15 @@ def questions(pods) -> list[dict]:
             topic = next((t for t in live if tags & set(t["tags"])), None)
             for c in e.final_chapters or []:
                 title = _norm(c.get("title"))
-                if title.endswith("?") and len(title) > 12:
-                    out.append({"podcast": p, "episode": e, "q": title, "t": int(float(c.get("start", 0))),
-                                "answer": mine.get(title), "topic": topic})
+                if not (title.endswith("?") and len(title) > 12):
+                    continue
+                entry = mine.get(title)
+                if isinstance(entry, str):   # alte Form: nur die Antwort
+                    entry = {"a": entry}
+                entry = entry or {}
+                if entry.get("hide"):
+                    continue
+                t = int(float(c.get("start", 0)))
+                out.append({"podcast": p, "episode": e, "q": entry.get("q") or title, "t": t, "time": _clock(t),
+                            "answer": entry.get("a"), "cta": entry.get("cta"), "topic": topic})
     return out
