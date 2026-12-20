@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from . import legal, config, audio, feed, security, tracking, seo, chat as chatmod
+from . import legal, config, audio, feed, security, tracking, seo, hubs, chat as chatmod
 from .db import SessionLocal, init_db
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, now)
 
@@ -1280,7 +1280,75 @@ def public_page(request: Request, slug: str, db: Session = Depends(get_db)):
             "description": seo.short(p.description or p.subtitle or p.title), "canonical": feed.page_url(p),
             "image": feed.cover_url(p), "jsonld": seo.graph(seo.podcast_ld(p, eps), seo.person_ld(), seo.org_ld(site_info(db)["name"]), crumbs),
             "markdown": feed.page_url(p) + "/podcast.md", "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
-    return public_render(request, "public_podcast.html", db, data, lang=p.language, podcast=p, episodes=eps)
+    long = len(eps) > hubs.ARCHIVE_ABOVE
+    return public_render(request, "public_podcast.html", db, data, lang=p.language, podcast=p,
+                         episodes=eps[:hubs.RECENT] if long else eps, total=len(eps), years=hubs.years(eps) if long else [])
+
+
+@app.get("/p/{slug}/archiv/{year}", response_class=HTMLResponse)
+def public_archive(request: Request, slug: str, year: int, db: Session = Depends(get_db)):
+    p = public_podcast(db, slug)
+    eps = [e for e in feed.published_episodes(p) if e.publish_at.year == year]
+    if not eps:
+        raise HTTPException(404)
+    page = f"{feed.page_url(p)}/archiv/{year}"
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p)), (f"Folgen {year}", page)])
+    coll = seo.collection_ld(f"{p.title}: Folgen aus {year}", page, [(e.title, feed.page_url(p, e)) for e in eps])
+    data = {"title": f"{p.title}: {len(eps)} Folgen aus {year}",
+            "description": seo.short(f"Alle {len(eps)} Folgen von {p.title} aus dem Jahr {year} mit Beschreibung, Kapiteln und Transkript. " + (p.subtitle or "")),
+            "canonical": page, "jsonld": seo.graph(coll, crumbs)}
+    return public_render(request, "public_archive.html", db, data, lang=p.language, podcast=p, episodes=eps, year=year,
+                         years=hubs.years(feed.published_episodes(p)))
+
+
+@app.get("/themen", response_class=HTMLResponse)
+def public_topics(request: Request, db: Session = Depends(get_db)):
+    live = hubs.live_topics(live_podcasts(db))
+    if not live:
+        raise HTTPException(404)
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Themen", seo.url("/themen"))])
+    coll = seo.collection_ld("Themen der Podcasts", seo.url("/themen"), [(t["title"], seo.url("/themen/" + t["slug"])) for t, _ in live])
+    data = {"title": "Themen der Podcasts von Prof. Dr. Gerald Lembke: KI, Digitale Transformation, Führung",
+            "description": "Alle Themen im Überblick: " + ", ".join(t["title"] for t, _ in live) + ". Jedes Thema führt zu den passenden Podcast-Folgen.",
+            "canonical": seo.url("/themen"), "jsonld": seo.graph(coll, crumbs)}
+    return public_render(request, "public_topics.html", db, data, topics=live)
+
+
+@app.get("/themen/{slug}", response_class=HTMLResponse)
+def public_topic(request: Request, slug: str, db: Session = Depends(get_db)):
+    pods = live_podcasts(db)
+    hit = next(((t, items) for t, items in hubs.live_topics(pods) if t["slug"] == slug), None)
+    if not hit:
+        raise HTTPException(404)
+    t, items = hit
+    page = seo.url("/themen/" + slug)
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Themen", seo.url("/themen")), (t["title"], page)])
+    coll = seo.collection_ld(f"{t['title']}: Podcast-Folgen", page, [(e.title, feed.page_url(p, e)) for p, e in items])
+    data = {"title": f"{t['title']}: {len(items)} Podcast-Folgen von Prof. Dr. Gerald Lembke",
+            "description": seo.short(t["intro"] + f" {len(items)} Folgen mit Transkript."), "canonical": page,
+            "jsonld": seo.graph(coll, crumbs)}
+    others = [x for x, _ in hubs.live_topics(pods) if x["slug"] != slug]
+    return public_render(request, "public_topic.html", db, data, topic=t, items=items, others=others)
+
+
+@app.get("/fragen", response_class=HTMLResponse)
+def public_questions(request: Request, db: Session = Depends(get_db)):
+    pods = live_podcasts(db)
+    qs = hubs.questions(pods)
+    if not qs:
+        raise HTTPException(404)
+    page = seo.url("/fragen")
+    groups = []
+    for p, eps in pods:
+        mine = sorted((q for q in qs if q["podcast"].id == p.id), key=lambda q: q["episode"].publish_at, reverse=True)
+        if mine:
+            groups.append((p, mine))
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Fragen", page)])
+    coll = seo.collection_ld("Fragen aus den Podcasts", page, [(q["q"], f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}") for q in qs])
+    data = {"title": "Fragen aus den Podcasts von Prof. Dr. Gerald Lembke: KI, Digitalisierung, Lernen",
+            "description": f"{len(qs)} Fragen, die in den Podcast-Folgen beantwortet werden. Jede Frage führt an die Stelle im Gespräch.",
+            "canonical": page, "jsonld": seo.graph(coll, crumbs)}
+    return public_render(request, "public_questions.html", db, data, groups=groups, total=len(qs))
 
 
 @app.get("/p/{slug}/podcast.md")
@@ -1304,7 +1372,8 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
     more = [x for x in feed.published_episodes(p) if x.id != e.id][:5]
     return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e,
-                         chapters=chapters, paras=seo.paragraphs(e.final_segments), more=more)
+                         chapters=chapters, paras=seo.paragraphs(e.final_segments), more=more,
+                         topics=hubs.topics_of(e, live_podcasts(db)))
 
 
 @app.get("/p/{slug}/{perma}/teilen/{net}")

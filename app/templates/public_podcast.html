@@ -8,10 +8,11 @@
 {% for name, url in (("Apple Podcasts", podcast.apple_url), ("Spotify", podcast.spotify_url), ("Deezer", podcast.deezer_url), ("Amazon Music", podcast.amazon_url)) if url %}<a class="btn small" href="{{ url }}" rel="noopener" aria-label="{{ podcast.title }} bei {{ name }} abonnieren">{{ name }}</a>{% endfor %}
 <span class="small mut" id="feedmsg" role="status"></span></p>
 <script>document.querySelectorAll("[data-copyfeed]").forEach(function(a){a.addEventListener("click",function(ev){var u=location.origin+a.getAttribute("href");if(!navigator.clipboard){return}ev.preventDefault();navigator.clipboard.writeText(u).then(function(){document.getElementById("feedmsg").textContent="Adresse kopiert. Füge sie in deiner Podcast-App unter „Show per URL hinzufügen“ ein."},function(){location.href=u})})})</script>
-<h2>Alle Folgen</h2>
+{% if years %}<h2>Neueste Folgen</h2>{% else %}<h2>Alle Folgen</h2>{% endif %}
 {% for e in episodes %}<article class="ep"><div class="label"><time datetime="{{ e.publish_at.strftime('%Y-%m-%d') }}">{{ e.publish_at|berlin('%d.%m.%Y') }}</time> · {{ e.duration|mmss }} Min.</div>
 <h3 style="margin:4px 0"><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></h3><div>{{ (e.description or e.subtitle)|truncate(240) }}</div>
 <audio controls preload="none" src="/media/{{ podcast.slug }}/{{ e.guid }}.mp3"></audio>
 {% if e.segments %}<a class="small" href="/p/{{ podcast.slug }}/{{ e.permalink }}#transkript">Transkript lesen</a>{% endif %}</article>
 {% else %}<p class="mut">Noch keine Folgen veröffentlicht.</p>{% endfor %}
+{% if years %}<h2>Alle {{ total }} Folgen nach Jahr</h2><ul class="eplist">{% for y, n in years %}<li><a href="/p/{{ podcast.slug }}/archiv/{{ y }}">Folgen aus {{ y }}</a> <span class="mut">· {{ n }} Folgen</span></li>{% endfor %}</ul>{% endif %}
 {% endblock %}

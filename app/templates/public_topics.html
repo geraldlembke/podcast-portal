@@ -1,0 +1,8 @@
+{% extends "public_base.html" %}{% block content %}
+<nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Themen</nav>
+<h1>Themen der Podcasts</h1>
+<p class="lead">Jedes Thema sammelt die passenden Folgen aus allen Podcasts.</p>
+{% for t, items in topics %}<section class="pod"><h2 style="margin:0"><a href="/themen/{{ t.slug }}">{{ t.title }}</a> <span class="mut small">{{ items|length }} Folgen</span></h2><p>{{ t.intro }}</p>
+<ul class="eplist">{% for p, e in items[:3] %}<li><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a> <span class="mut">· {{ e.publish_at|berlin('%d.%m.%Y') }}</span></li>{% endfor %}</ul></section>{% endfor %}
+<p><a href="/fragen">Fragen aus den Podcasts</a></p>
+{% endblock %}

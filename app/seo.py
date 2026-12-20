@@ -6,7 +6,7 @@ import re
 from datetime import timezone
 from xml.sax.saxutils import escape
 
-from . import config, feed
+from . import config, feed, hubs
 from .models import Podcast, Episode
 
 PERSON_NAME = "Prof. Dr. Gerald Lembke"
@@ -169,6 +169,13 @@ def podcast_ld(p: Podcast, eps: list[Episode]) -> dict:
     return d
 
 
+def collection_ld(name: str, page: str, items: list[tuple[str, str]]) -> dict:
+    return {"@type": "CollectionPage", "@id": page + "#collection", "url": page, "name": name, "inLanguage": "de",
+            "isPartOf": {"@id": url("/#website")},
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": n, "url": u} for i, (n, u) in enumerate(items[:200], 1)]}}
+
+
 def breadcrumb_ld(items: list[tuple[str, str]]) -> dict:
     return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}
@@ -244,10 +251,23 @@ def sitemap_xml(pods: list[tuple[Podcast, list[Episode]]]) -> str:
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
            f"<url><loc>{escape(url('/'))}</loc>{lm}<changefreq>daily</changefreq><priority>1.0</priority></url>",
            f"<url><loc>{escape(url('/ueber'))}</loc>{lm}<changefreq>monthly</changefreq><priority>0.5</priority></url>"]
+    live = hubs.live_topics(pods)
+    if live:
+        out.append(f"<url><loc>{escape(url('/themen'))}</loc>{lm}<changefreq>weekly</changefreq><priority>0.7</priority></url>")
+        for t, items in live:
+            out.append(f"<url><loc>{escape(url('/themen/' + t['slug']))}</loc><lastmod>{iso(items[0][1].publish_at)}</lastmod>"
+                       "<changefreq>weekly</changefreq><priority>0.7</priority></url>")
+    if hubs.questions(pods):
+        out.append(f"<url><loc>{escape(url('/fragen'))}</loc>{lm}<changefreq>weekly</changefreq><priority>0.7</priority></url>")
     for p, eps in pods:
         last = iso(eps[0].publish_at) if eps else ""
         out.append(f"<url><loc>{escape(feed.page_url(p))}</loc>" + (f"<lastmod>{last}</lastmod>" if last else "")
                    + "<changefreq>weekly</changefreq><priority>0.9</priority></url>")
+        if len(eps) > hubs.ARCHIVE_ABOVE:
+            for y, _ in hubs.years(eps):
+                ye = [e for e in eps if e.publish_at.year == y]
+                out.append(f"<url><loc>{escape(feed.page_url(p) + '/archiv/' + str(y))}</loc><lastmod>{iso(ye[0].publish_at)}</lastmod>"
+                           "<changefreq>monthly</changefreq><priority>0.6</priority></url>")
         for e in eps:
             out.append(f"<url><loc>{escape(feed.page_url(p, e))}</loc><lastmod>{iso(e.publish_at)}</lastmod>"
                        "<changefreq>monthly</changefreq><priority>0.8</priority></url>")
@@ -278,6 +298,13 @@ def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], a
         lines += ["## Über das Podcast-Studio", ""]
         for q, a in about:
             lines += [f"### {q}", "", a, ""]
+    live = hubs.live_topics(pods)
+    if live:
+        lines += ["## Themen und Fragen", ""]
+        lines += [f"- [{t['title']}]({url('/themen/' + t['slug'])}): {len(items)} Folgen" for t, items in live]
+        if hubs.questions(pods):
+            lines.append(f"- [Fragen aus den Podcasts]({url('/fragen')}): Fragen, die in den Folgen beantwortet werden, mit Sprung zur Stelle")
+        lines.append("")
     lines += ["## Podcasts", ""]
     for p, eps in pods:
         lines.append(f"- [{p.title}]({feed.page_url(p)}/podcast.md): {short(p.description or p.subtitle, 200)} ({len(eps)} Folgen)")
