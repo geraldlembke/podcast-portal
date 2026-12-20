@@ -1304,6 +1304,22 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
                          chapters=chapters, paras=seo.paragraphs(e.final_segments), more=more)
 
 
+@app.get("/p/{slug}/{perma}/teilen/{net}")
+def public_episode_share(slug: str, perma: str, net: str, db: Session = Depends(get_db)):
+    from urllib.parse import quote
+    p = public_podcast(db, slug)
+    e = public_episode(db, p, perma)
+    page = quote(feed.page_url(p, e), safe="")
+    txt = quote(f"{e.title} – {p.title}", safe="")
+    targets = {
+        "whatsapp": f"https://wa.me/?text={txt}%20{page}",
+        "linkedin": f"https://www.linkedin.com/sharing/share-offsite/?url={page}",
+    }
+    if net not in targets:
+        raise HTTPException(404)
+    return RedirectResponse(targets[net], status_code=302, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/p/{slug}/{perma}/episode.md")
 def public_episode_md(slug: str, perma: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
