@@ -28,12 +28,12 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 </section>
 {% if years_strip %}<div class="strip" role="img" aria-label="Folgen pro Jahr: {% for y in years_strip %}{{ y.year }} {{ y.n }}{% if not loop.last %}, {% endif %}{% endfor %}"><div class="bars">{% for y in years_strip %}<div class="bar" style="height:{{ y.h }}%" title="{{ y.year }}: {{ y.n }} Folgen"></div>{% endfor %}</div><div class="lab">{% for y in years_strip %}<span>’{{ '%02d' % (y.year % 100) }}</span>{% endfor %}</div><p class="cap">{{ years_strip|length }} Jahre Podcasts, {{ years_total }} Folgen</p></div>{% endif %}
 <h1 class="tagline">{{ site.intro }}</h1>
-{% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest='{{ chat.suggestions|tojson|forceescape }}'>
+{% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">
 <h2>Frag die Podcasts</h2>
 <p class="mut">Stelle eine Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
 <div class="chat-log" id="chat-log" aria-live="polite"></div>
 <div class="chat-sug" id="chat-sug"></div>
-<form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Zum Beispiel: Was sagt Sonja über Glück?" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
+<form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
 <p class="chat-note">Deine Frage wird zur Beantwortung an die KI von Anthropic übermittelt. Bitte gib keine persönlichen Daten ein. Antworten können Fehler enthalten, die Folge ist die verlässliche Quelle.</p>
 </section>{% endif %}
 {% macro card(p, eps) %}<section class="pod"><div class="head">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="120" height="120" loading="lazy">{% endif %}
