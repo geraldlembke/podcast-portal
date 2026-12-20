@@ -8,9 +8,6 @@ main.public{max-width:1180px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:#151d44;color:#fff!important;text-decoration:none!important;font-weight:600;font-size:15px;border:1px solid #151d44}
 .btn.alt{background:#fff;color:#151d44!important}
-.fq-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px;max-width:760px}
-.fq-tools input,.fq-tools select{min-height:44px;font:inherit;padding:0 12px;border:1px solid #c9cfe0;border-radius:10px;background:#fff}
-.fq-tools input{flex:1 1 240px}
 .fq-layout{display:block}
 .fq-side{position:sticky;top:0;z-index:20;background:#fff;padding:8px 0;border-bottom:1px solid #e6e9f2;margin-bottom:10px}
 .tchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tchips::-webkit-scrollbar{display:none}
@@ -57,10 +54,6 @@ main.public{max-width:1180px}
 <form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
 <p class="chat-note">Deine Frage wird zur Beantwortung an die KI von Anthropic übermittelt. Bitte gib keine persönlichen Daten ein. Antworten können Fehler enthalten, die Folge ist die verlässliche Quelle.</p>
 </section>{% endif %}
-<div class="fq-tools">
-<input id="q" type="search" placeholder="Fragen durchsuchen" aria-label="Fragen durchsuchen">
-<select id="pod" aria-label="Podcast wählen"><option value="">Alle Podcasts</option>{% for p in pod_list %}<option value="{{ p.slug }}">{{ p.title }}</option>{% endfor %}</select>
-</div>
 <div class="fq-layout">
 <aside class="fq-side" aria-label="Themen"><div class="tchips">
 <a class="tchip" href="#top" data-topic="" aria-pressed="true">Alle Themen</a>
@@ -88,13 +81,11 @@ main.public{max-width:1180px}
 <script>
 (function(){
 var items=[].slice.call(document.querySelectorAll('.faq,.oq')),chips=[].slice.call(document.querySelectorAll('.tchip'));
-var st={q:'',topic:'',pod:''},q=document.getElementById('q'),pod=document.getElementById('pod'),cnt=document.getElementById('count');
-function apply(){var n=0;items.forEach(function(el){var ok=(!st.topic||el.dataset.topic===st.topic)&&(!st.pod||el.dataset.pod===st.pod)&&(!st.q||el.dataset.text.indexOf(st.q)>-1);el.hidden=!ok;if(ok&&el.classList.contains('faq'))n++;});
+var st={topic:''},cnt=document.getElementById('count');
+function apply(){var n=0;items.forEach(function(el){var ok=(!st.topic||el.dataset.topic===st.topic);el.hidden=!ok;if(ok&&el.classList.contains('faq'))n++;});
 [].forEach.call(document.querySelectorAll('.grp'),function(g){g.hidden=!g.querySelector('.faq:not([hidden])');});
 var no=document.querySelector('.noans');if(no)no.hidden=!no.querySelector('.oq:not([hidden])');
-cnt.textContent=(st.q||st.topic||st.pod)?n+' Treffer':'';}
-q.addEventListener('input',function(){st.q=q.value.trim().toLowerCase();apply();});
-pod.addEventListener('change',function(){st.pod=pod.value;apply();});
+cnt.textContent=st.topic?n+' Fragen':'';}
 chips.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();st.topic=c.dataset.topic;chips.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false');});apply();var t=st.topic&&document.getElementById(st.topic);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
 if(window.matchMedia('(max-width:700px)').matches){[].forEach.call(document.querySelectorAll('details.faq'),function(d){d.open=false;});}
 var up=document.getElementById('totop');window.addEventListener('scroll',function(){up.style.display=window.scrollY>700?'block':'none';},{passive:true});
