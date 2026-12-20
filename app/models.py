@@ -70,6 +70,10 @@ class Podcast(Base):
     podcast_type: Mapped[str] = mapped_column(String(20), default="episodic")  # episodic | serial
     explicit: Mapped[bool] = mapped_column(Boolean, default=False)
     website: Mapped[str] = mapped_column(String(300), default="")
+    apple_url: Mapped[str] = mapped_column(String(500), default="")
+    spotify_url: Mapped[str] = mapped_column(String(500), default="")
+    deezer_url: Mapped[str] = mapped_column(String(500), default="")
+    amazon_url: Mapped[str] = mapped_column(String(500), default="")
     copyright: Mapped[str] = mapped_column(String(300), default="")
     cover_path: Mapped[str] = mapped_column(String(300), default="")
     keywords: Mapped[str] = mapped_column(Text, default="")

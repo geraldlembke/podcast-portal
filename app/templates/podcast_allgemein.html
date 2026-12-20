@@ -10,6 +10,10 @@
 <div class="row"><label>Kategorie</label><input type="text" name="category" value="{{ podcast.category }}"></div>
 <div class="row"><label>Typ</label><select name="podcast_type"><option value="episodic" {{ 'selected' if podcast.podcast_type=='episodic' }}>Episodisch (neueste zuerst)</option><option value="serial" {{ 'selected' if podcast.podcast_type=='serial' }}>Serie (von vorn nach hinten)</option></select></div>
 <div class="row"><label>Website</label><input type="text" name="website" value="{{ podcast.website }}"></div>
+<div class="row"><label>Apple Podcasts</label><input type="text" name="apple_url" value="{{ podcast.apple_url }}" placeholder="https://podcasts.apple.com/…"></div>
+<div class="row"><label>Spotify</label><input type="text" name="spotify_url" value="{{ podcast.spotify_url }}" placeholder="https://open.spotify.com/show/…"></div>
+<div class="row"><label>Deezer</label><input type="text" name="deezer_url" value="{{ podcast.deezer_url }}" placeholder="https://www.deezer.com/show/…"></div>
+<div class="row"><label>Amazon Music</label><input type="text" name="amazon_url" value="{{ podcast.amazon_url }}" placeholder="https://music.amazon.de/podcasts/…"></div>
 <div class="row"><label>Copyright</label><input type="text" name="copyright" value="{{ podcast.copyright }}"></div>
 <div class="row"><label>Schlagworte</label><input type="text" name="keywords" value="{{ podcast.keywords }}"></div>
 <div class="row"><label>Freizügige Sprache</label><label><input type="checkbox" name="explicit" {{ 'checked' if podcast.explicit }}> Dieser Podcast enthält explizite Inhalte</label></div>

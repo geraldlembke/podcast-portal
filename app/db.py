@@ -29,7 +29,8 @@ def _add_missing_columns():
     """create_all legt nur neue Tabellen an. Spalten, die später dazukamen, werden hier nachgetragen."""
     insp = inspect(engine)
     wanted = {"downloads": {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"},
-              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''"}}
+              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''"},
+              "podcasts": {c: "VARCHAR(500) DEFAULT ''" for c in ("apple_url", "spotify_url", "deezer_url", "amazon_url")}}
     for table, add in wanted.items():
         if not insp.has_table(table):
             continue

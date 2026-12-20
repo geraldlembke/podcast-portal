@@ -426,6 +426,7 @@ def podcast_save(pid: int, title: str = Form(...), subtitle: str = Form(""), des
                  author: str = Form(""), owner_email: str = Form(""), language: str = Form("de"),
                  category: str = Form(""), podcast_type: str = Form("episodic"), explicit: str = Form(""),
                  website: str = Form(""), copyright: str = Form(""), keywords: str = Form(""),
+                 apple_url: str = Form(""), spotify_url: str = Form(""), deezer_url: str = Form(""), amazon_url: str = Form(""),
                  ai_style: str = Form(""), org_id: int | None = Form(None),
                  cover: UploadFile | None = File(None), user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")
@@ -439,6 +440,9 @@ def podcast_save(pid: int, title: str = Form(...), subtitle: str = Form(""), des
     p.author, p.owner_email, p.language = author.strip(), owner_email.strip(), language.strip() or "de"
     p.category, p.podcast_type, p.explicit = category.strip(), podcast_type, bool(explicit)
     p.website, p.copyright, p.keywords = website.strip(), copyright.strip(), keywords.strip()
+    for attr, val in (("apple_url", apple_url), ("spotify_url", spotify_url), ("deezer_url", deezer_url), ("amazon_url", amazon_url)):
+        val = val.strip()
+        setattr(p, attr, val if val.startswith("https://") else "")
     if cover and cover.filename:
         dest = config.DATA_DIR / "covers" / f"{p.guid}.jpg"
         try:
@@ -1305,6 +1309,12 @@ def public_episode_md(slug: str, perma: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
     return Response(seo.episode_markdown(p, public_episode(db, p, perma)), media_type="text/markdown; charset=utf-8",
                     headers={"Cache-Control": "public, max-age=300"})
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(Path(__file__).parent / "static" / "favicon.ico", media_type="image/x-icon",
+                        headers={"Cache-Control": "public, max-age=604800"})
 
 
 @app.get("/robots.txt")
