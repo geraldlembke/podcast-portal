@@ -88,11 +88,16 @@ def chapters_json(ep: Episode) -> dict:
     return {"version": "1.2.0", "chapters": chs}
 
 
+def _people(names: str) -> list[str]:
+    """Zerlegt "Sonja & Gerald" oder "Gerald und Sonja" in einzelne Namen."""
+    return [n.strip() for n in re.split(r"\s*(?:&|,|\bund\b|\band\b)\s*", names or "") if n.strip()]
+
+
 def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> bytes:
     rss = ET.Element("rss", {"version": "2.0"})
     ch = ET.SubElement(rss, "channel")
     ET.SubElement(ch, "title").text = podcast.title
-    ET.SubElement(ch, "link").text = podcast.website or page_url(podcast)
+    ET.SubElement(ch, "link").text = page_url(podcast)
     ET.SubElement(ch, "description").text = podcast.description or podcast.title
     ET.SubElement(ch, "language").text = podcast.language
     if podcast.copyright:
@@ -105,6 +110,15 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
     if eps:
         ET.SubElement(ch, "lastBuildDate").text = format_datetime(eps[0].publish_at.replace(tzinfo=timezone.utc))
     _t(ch, "itunes:author", podcast.author or podcast.title)
+    if podcast.owner_email:
+        _t(ch, "podcast:locked", "yes", owner=podcast.owner_email)
+    if podcast.copyright:
+        _t(ch, "podcast:license", podcast.copyright)
+    for name in _people(podcast.author):
+        attrs = {"role": "host"}
+        if name.lower().startswith("gerald"):
+            attrs["href"] = "https://gerald-lembke.de/"
+        _t(ch, "podcast:person", name if name.lower() != "gerald" else "Prof. Dr. Gerald Lembke", **attrs)
     _t(ch, "itunes:summary", podcast.description or podcast.title)
     if podcast.subtitle:
         _t(ch, "itunes:subtitle", podcast.subtitle)
@@ -122,7 +136,7 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
         img = ET.SubElement(ch, "image")
         ET.SubElement(img, "url").text = cover_url(podcast)
         ET.SubElement(img, "title").text = podcast.title
-        ET.SubElement(img, "link").text = podcast.website or page_url(podcast)
+        ET.SubElement(img, "link").text = page_url(podcast)
     _t(ch, "podcast:guid", podcast.guid)
 
     for e in eps:
@@ -146,6 +160,7 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
             _t(it, "itunes:episode", e.number)
         if e.season:
             _t(it, "itunes:season", e.season)
+            _t(it, "podcast:season", e.season)
         _t(it, "itunes:explicit", "true" if (e.explicit or podcast.explicit) else "false")
         if e.authors:
             _t(it, "itunes:author", e.authors)
