@@ -45,7 +45,6 @@ main.public{max-width:1180px}
 <div class="who"><strong>Prof. Dr. Gerald Lembke</strong><span>Podcast-Host für vier Podcasts und Keynote-Speaker</span></div>
 <div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/">Beratungsgespräch buchen</a></div>
 </div>
-<p class="lead fq-head">{{ answered }} Fragen zu KI, Digitalisierung und Lernen, kurz beantwortet. Ein Klick auf „Anhören“ führt an die Stelle im Podcast.</p>
 {% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]" style="max-width:760px">
 <h2>Frag die Podcasts</h2>
 <p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
@@ -54,6 +53,7 @@ main.public{max-width:1180px}
 <form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
 <p class="chat-note">Deine Frage wird zur Beantwortung an die KI von Anthropic übermittelt. Bitte gib keine persönlichen Daten ein. Antworten können Fehler enthalten, die Folge ist die verlässliche Quelle.</p>
 </section>{% endif %}
+<h2 class="fq-head" style="margin-top:28px">{{ answered }} Fragen zu KI, Digitalisierung und Lernen, kurz beantwortet. Ein Klick auf „Anhören“ führt an die Stelle im Podcast.</h2>
 <div class="fq-layout">
 <aside class="fq-side" aria-label="Themen"><div class="tchips">
 <a class="tchip" href="#top" data-topic="" aria-pressed="true">Alle Themen</a>
