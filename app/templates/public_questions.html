@@ -5,6 +5,7 @@ main.public{max-width:1180px}
 .fq-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,#dfe3ee);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:#f7f8fc;max-width:760px}
 .fq-card img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
 .fq-card .who{flex:1 1 220px}.fq-card .who strong{display:block;font-size:18px;color:#151d44}.fq-card .who span{color:#4a5270}
+.fq-card .pe{display:inline-block;margin-top:4px;font-size:14px;color:#151d44;text-decoration:underline}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:#151d44;color:#fff!important;text-decoration:none!important;font-weight:600;font-size:15px;border:1px solid #151d44}
 .btn.alt{background:#fff;color:#151d44!important}
@@ -39,7 +40,7 @@ main.public{max-width:1180px}
 <h1 class="fq-h1"><span class="ph-hide">Prof. Dr. </span>Gerald Lembke &amp; Team beantworten die Fragen der ZuhörerInnen</h1>
 <div class="fq-card">
 <img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="84" height="84">
-<div class="who"><strong>Prof. Dr. Gerald Lembke</strong><span>Podcast-Host für vier Podcasts und Keynote-Speaker</span></div>
+<div class="who"><strong>Prof. Dr. Gerald Lembke</strong><span>Podcast-Host für vier Podcasts und Keynote-Speaker</span>{# Zahlen von https://www.provenexpert.com/gerald-lembke/ , Stand 20.12.2026: bei Bedarf aktualisieren #}<a class="pe" href="https://www.provenexpert.com/gerald-lembke/" rel="noopener" target="_blank">★ 4,44 von 5 bei ProvenExpert · 101 Bewertungen aus mehreren Quellen</a></div>
 <div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/">Beratungsgespräch buchen</a></div>
 </div>
 {% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]" style="max-width:760px">
