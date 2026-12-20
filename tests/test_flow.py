@@ -452,12 +452,20 @@ def test_15_organisations(c):
     assert "DHBW" in page and "Neue Organisation" in page
 
 
+from app import feed as feed_mod
+
+
 def test_16_seo_geo(c):
     """Öffentliche Seiten tragen Metadaten, strukturierte Daten, Sitemap, robots.txt und llms.txt."""
     import json as _json
     c.post("/logout")
     robots = c.get("/robots.txt").text
     assert "Sitemap:" in robots and "Disallow: /einstellungen" in robots
+    assert "Disallow: /media/" not in robots, "Audiodateien sollen für Crawler offen sein"
+    assert "User-agent: GPTBot" in robots and "User-agent: ClaudeBot" in robots and "Content-Signal:" in robots
+    for grp in robots.split("\n\n"):  # jede Gruppe sperrt den Verwaltungsbereich selbst
+        if grp.startswith("User-agent:"):
+            assert "Disallow: /login" in grp and "Disallow: /api/" in grp, grp
     sm = c.get("/sitemap.xml")
     assert sm.status_code == 200 and "<urlset" in sm.text
     urls = re.findall(r"<loc>([^<]+)</loc>", sm.text)
@@ -470,6 +478,10 @@ def test_16_seo_geo(c):
     graph = _json.loads(blob)["@graph"]
     assert any(n["@type"] == "PodcastEpisode" and n["associatedMedia"]["@type"] == "AudioObject" for n in graph)
     assert any(n["@type"] == "BreadcrumbList" for n in graph)
+    assert feed_mod.full_name("Sonja & Gerald") == "Sonja & Gerald" and feed_mod.full_name("Gerald") == "Gerald Lembke" and feed_mod.full_name("Gerald Lembke") == "Gerald Lembke"
+    person = [n for n in graph if n["@type"] == "Person"]
+    assert person and person[0]["@id"] == "https://gerald-lembke.de/#person" and "https://de.linkedin.com/in/lembke" in person[0]["sameAs"]
+    assert " | " in re.search(r"<title>(.*?)</title>", page).group(1)
     md = c.get(path + "/episode.md")
     assert md.status_code == 200 and md.text.startswith("# ")
     llms = c.get("/llms.txt").text
@@ -481,6 +493,9 @@ def test_16_seo_geo(c):
     assert pm.status_code == 200 and "## Über den Podcast" in pm.text and "## Folgen" in pm.text
     home = c.get("/").text
     assert "<h1>" in home and "application/ld+json" in home
+    assert "<title>Podcasts von Prof. Dr. Gerald Lembke" in home and '"@type":"Organization"' in home
+    assert "<lastmod>" in sm.text.split("<loc>")[1] + sm.text.split("<loc>")[2]
+    assert len(llms.splitlines()) < 120 and "Gesamttext" in llms
     assert c.get("/impressum").status_code == 200 and c.get("/datenschutz").status_code == 200
     assert c.get("/podcasts/1/episoden", follow_redirects=False).status_code == 303
 

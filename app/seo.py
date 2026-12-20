@@ -9,6 +9,18 @@ from xml.sax.saxutils import escape
 from . import config, feed
 from .models import Podcast, Episode
 
+PERSON_NAME = "Prof. Dr. Gerald Lembke"
+PERSON_ID = "https://gerald-lembke.de/#person"
+PERSON_URL = "https://gerald-lembke.de/"
+PERSON_SAMEAS = [
+    "https://de.linkedin.com/in/lembke",
+    "https://www.youtube.com/@GeraldLembke",
+    "https://www.facebook.com/ProfDrGeraldLembke",
+    "https://www.xing.com/profile/Gerald_Lembke/portfolio",
+    "https://gerald-lembke.de/",
+]
+KR_URL = "https://kompetenz-radar.de"
+
 ADMIN_PREFIXES = ("/podcasts", "/episodes", "/einstellungen", "/login", "/logout", "/setup", "/preview", "/assets")
 
 
@@ -20,6 +32,10 @@ def short(text: str, n: int = 160) -> str:
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
     if len(t) <= n:
         return t
+    # lieber am Satzende kuerzen, damit Beschreibungen nicht mitten im Satz abbrechen
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", t[:n])]
+    if ends and ends[-1] >= n * 0.5:
+        return t[:ends[-1]].strip()
     cut = t[:n].rsplit(" ", 1)[0].rstrip(",;:.-–")
     return cut + "…"
 
@@ -70,6 +86,25 @@ def indexnow_key() -> str:
 
 # ---------- Strukturierte Daten ----------
 
+def person_ld() -> dict:
+    """Immer dieselbe Person mit festem @id, damit Suchmaschinen und KI-Assistenten "Gerald" eindeutig zuordnen."""
+    return {"@type": "Person", "@id": PERSON_ID, "name": PERSON_NAME, "url": PERSON_URL,
+            "jobTitle": "Professor für Digitale Medien, Keynote Speaker", "sameAs": PERSON_SAMEAS}
+
+
+def org_ld(name: str = "Podcast Studio") -> dict:
+    return {"@type": "Organization", "@id": url("/#organization"), "name": name, "url": url("/"),
+            "founder": {"@id": PERSON_ID}, "parentOrganization": {"@type": "Organization", "name": "Kompetenz-Radar", "url": KR_URL}}
+
+
+def author_ld(names: str):
+    """Gerald verweist auf den festen Personen-Knoten, weitere Namen bleiben einfache Personen."""
+    if not names:
+        return None
+    people = [{"@id": PERSON_ID} if n.lower().startswith("gerald") else {"@type": "Person", "name": n} for n in feed._people(names)]
+    return people[0] if len(people) == 1 else people
+
+
 def episode_ld(p: Podcast, e: Episode, full: bool = True) -> dict:
     page = feed.page_url(p, e)
     d = {
@@ -95,8 +130,9 @@ def episode_ld(p: Podcast, e: Episode, full: bool = True) -> dict:
     if e.tags:
         d["keywords"] = e.tags
     if full:
-        if e.authors or p.author:
-            d["author"] = {"@type": "Person", "name": e.authors or p.author}
+        a = author_ld(e.authors or p.author)
+        if a:
+            d["author"] = a
         chs = e.final_chapters
         if chs:
             d["hasPart"] = [{"@type": "Clip", "name": c.get("title", ""), "startOffset": int(float(c.get("start", 0))),
@@ -118,8 +154,10 @@ def podcast_ld(p: Podcast, eps: list[Episode]) -> dict:
         "webFeed": f"{config.BASE_URL}/feed/{p.slug}.xml",
         "genre": p.category,
     }
-    if p.author:
-        d["author"] = {"@type": "Person", "name": p.author}
+    a = author_ld(p.author)
+    if a:
+        d["author"] = a
+    d["publisher"] = {"@id": url("/#organization")}
     if feed.cover_url(p):
         d["image"] = feed.cover_url(p)
     if p.keywords:
@@ -148,7 +186,7 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
              f"Veröffentlicht: {e.publish_at.strftime('%d.%m.%Y') if e.publish_at else ''} · Dauer: {clock(e.duration)}",
              f"Webseite: {feed.page_url(p, e)}", f"Audio: {feed.media_url(p, e)}"]
     if e.authors or p.author:
-        lines.append(f"Mit: {e.authors or p.author}")
+        lines.append(f"Mit: {feed.full_name(e.authors or p.author)}")
     if e.tags:
         lines.append(f"Themen: {e.tags}")
     lines += ["", "## Worum geht es und was lerne ich", "", (e.description or e.summary or "").strip()]
@@ -170,7 +208,7 @@ def podcast_markdown(p: Podcast, eps: list[Episode]) -> str:
         lines += [p.subtitle.strip(), ""]
     meta = [f"Webseite: {feed.page_url(p)}", f"RSS-Feed: {url('/feed/' + p.slug + '.xml')}", f"Sprache: {p.language}"]
     if p.author:
-        meta.append(f"Mit: {p.author}")
+        meta.append(f"Mit: {feed.full_name(p.author)}")
     if p.category:
         meta.append(f"Kategorie: {p.category}")
     if p.keywords:
@@ -184,17 +222,28 @@ def podcast_markdown(p: Podcast, eps: list[Episode]) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+AI_BOTS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "ClaudeBot", "Claude-SearchBot",
+           "Claude-User", "Google-Extended", "Applebot-Extended")
+
+
 def robots_txt() -> str:
-    disallow = "\n".join(f"Disallow: {p}" for p in ADMIN_PREFIXES)
-    return (f"User-agent: *\nAllow: /\n{disallow}\nDisallow: /media/\nDisallow: /api/\n\n"
-            f"# Suchmaschinen und KI-Assistenten dürfen die öffentlichen Seiten lesen und zitieren.\n"
+    """Alle Crawler (auch KI-Assistenten) dürfen die öffentlichen Seiten und die Audiodateien lesen.
+    Jede eigene Gruppe wiederholt die Sperren für den Verwaltungsbereich, denn ein Crawler liest nur seine eigene Gruppe."""
+    rules = "\n".join([f"Disallow: {p}" for p in ADMIN_PREFIXES] + ["Disallow: /api/"])
+    groups = ["User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n" + rules]
+    for bot in AI_BOTS:
+        groups.append(f"User-agent: {bot}\nAllow: /\n{rules}")
+    return ("\n\n".join(groups) + "\n\n"
+            "# Suchmaschinen und KI-Assistenten dürfen die öffentlichen Seiten, Transkripte und Audiodateien lesen und zitieren.\n"
             f"Sitemap: {url('/sitemap.xml')}\n")
 
 
 def sitemap_xml(pods: list[tuple[Podcast, list[Episode]]]) -> str:
+    newest = max((eps[0].publish_at for _, eps in pods if eps), default=None)
+    lm = f"<lastmod>{iso(newest)}</lastmod>" if newest else ""
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-           f"<url><loc>{escape(url('/'))}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
-           f"<url><loc>{escape(url('/ueber'))}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>"]
+           f"<url><loc>{escape(url('/'))}</loc>{lm}<changefreq>daily</changefreq><priority>1.0</priority></url>",
+           f"<url><loc>{escape(url('/ueber'))}</loc>{lm}<changefreq>monthly</changefreq><priority>0.5</priority></url>"]
     for p, eps in pods:
         last = iso(eps[0].publish_at) if eps else ""
         out.append(f"<url><loc>{escape(feed.page_url(p))}</loc>" + (f"<lastmod>{last}</lastmod>" if last else "")
@@ -216,19 +265,30 @@ def about_blocks(text: str) -> list[tuple[str, str]]:
     return out
 
 
+LLMS_EPISODES = 8
+
+
 def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], about: list[tuple[str, str]] | None = None) -> str:
+    """Kurzer Wegweiser für KI-Assistenten: Einleitung, die Podcasts und je Podcast die neuesten Folgen.
+    Alle Folgen stehen auf den Podcast-Seiten (podcast.md) und im Gesamttext."""
     lines = [f"# {site}", "", f"> {short(intro, 300) or site}", "",
-             "Alle Folgen haben eine Beschreibung, Kapitel und ein vollständiges Transkript. "
-             "Jede Folge gibt es auch als reinen Text (Markdown).", ""]
+             f"Die Podcasts stammen von {PERSON_NAME} ({PERSON_URL}). Alle Folgen haben eine Beschreibung, Kapitel und ein "
+             "vollständiges Transkript. Jede Folge gibt es auch als reinen Text (Markdown).", ""]
     if about:
-        lines += [f"## Über das Podcast-Studio", ""]
+        lines += ["## Über das Podcast-Studio", ""]
         for q, a in about:
             lines += [f"### {q}", "", a, ""]
+    lines += ["## Podcasts", ""]
     for p, eps in pods:
-        lines += [f"## {p.title}", "", f"{short(p.description or p.subtitle, 300)}", "",
-                  f"- [Podcast-Seite]({feed.page_url(p)})", f"- [Podcast als Text]({feed.page_url(p)}/podcast.md)", f"- [RSS-Feed]({url('/feed/' + p.slug + '.xml')})", ""]
-        for e in eps:
-            lines.append(f"- [{e.title}]({feed.page_url(p, e)}/episode.md): {short(e.description or e.summary, 200)}")
+        lines.append(f"- [{p.title}]({feed.page_url(p)}/podcast.md): {short(p.description or p.subtitle, 200)} ({len(eps)} Folgen)")
+    lines.append("")
+    for p, eps in pods:
+        lines += [f"## {p.title}", "", f"- [Podcast-Seite]({feed.page_url(p)})", f"- [Podcast als Text]({feed.page_url(p)}/podcast.md)",
+                  f"- [RSS-Feed]({url('/feed/' + p.slug + '.xml')})", ""]
+        for e in eps[:LLMS_EPISODES]:
+            lines.append(f"- [{e.title}]({feed.page_url(p, e)}/episode.md): {short(e.description or e.summary, 160)}")
+        if len(eps) > LLMS_EPISODES:
+            lines.append(f"- Alle {len(eps)} Folgen: [{p.title} als Text]({feed.page_url(p)}/podcast.md)")
         lines.append("")
     return "\n".join(lines).strip() + "\n\n## Optional\n\n- [Gesamttext aller Folgen](" + url("/llms-full.txt") + ")\n"
 

@@ -2,7 +2,7 @@
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › {{ podcast.title }}</nav>
 <div class="head">{% if podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="Cover des Podcasts {{ podcast.title }}" width="160" height="160">{% endif %}
 <div class="grow"><h1 style="margin:0">{{ podcast.title }}</h1>{% if podcast.subtitle %}<div class="mut">{{ podcast.subtitle }}</div>{% endif %}
-{% if podcast.author %}<div class="mut">Von {{ podcast.author }}</div>{% endif %}</div></div>
+{% if podcast.author %}<div class="mut">Von {{ podcast.author|fullname }}</div>{% endif %}</div></div>
 <div class="desc">{{ podcast.description|md|safe }}</div>
 <p class="subs"><a class="btn" href="/feed/{{ podcast.slug }}.xml" data-copyfeed>RSS-Feed abonnieren</a>
 {% for name, url in (("Apple Podcasts", podcast.apple_url), ("Spotify", podcast.spotify_url), ("Deezer", podcast.deezer_url), ("Amazon Music", podcast.amazon_url)) if url %}<a class="btn small" href="{{ url }}" rel="noopener" aria-label="{{ podcast.title }} bei {{ name }} abonnieren">{{ name }}</a>{% endfor %}

@@ -32,6 +32,7 @@ async def lifespan(_app):
 app = FastAPI(title="Podcast-Portal", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
+templates.env.filters["fullname"] = feed.full_name
 ROLES = {"viewer": 1, "editor": 2, "owner": 3}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".mp4"}
 
@@ -1154,6 +1155,7 @@ def org_public(db: Session, o: Organization) -> dict:
             "text": get_setting(db, f"org_{o.id}_text")}
 
 
+DEFAULT_TITLE = "Podcasts von Prof. Dr. Gerald Lembke: KI, Digitale Transformation, Glück"
 DEFAULT_INTRO = "Lerne aus mehr als 12 Jahren Podcasts zu: Digitale Transformation, KI, Lernen und Glücks- und Beziehungsforschung für Jung und Alt"
 
 
@@ -1215,11 +1217,12 @@ def public_index(request: Request, db: Session):
         pods = [(p, eps) for p, eps in pods if p.org_id in vis]
     desc = get_setting(db, "site_meta") or site["intro"] or ("Podcasts: " + ", ".join(p.title for p, _ in pods) if pods else site["name"])
     nodes = [{"@type": "WebSite", "@id": seo.url("/#website"), "name": site["name"], "url": seo.url("/"),
-              "description": seo.short(desc, 300), "inLanguage": "de"}]
+              "description": seo.short(desc, 300), "inLanguage": "de", "publisher": {"@id": seo.url("/#organization")}},
+             seo.org_ld(site["name"]), seo.person_ld()]
     if pods:
         nodes.append({"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i, "url": feed.page_url(p), "name": p.title} for i, (p, _) in enumerate(pods, 1)]})
-    data = {"title": site["name"], "description": seo.short(desc), "canonical": seo.url("/"),
+    data = {"title": get_setting(db, "site_title") or DEFAULT_TITLE, "description": seo.short(desc), "canonical": seo.url("/"),
             "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
     cc = chat_config(db)
@@ -1275,7 +1278,7 @@ def public_page(request: Request, slug: str, db: Session = Depends(get_db)):
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p))])
     data = {"title": f"{p.title} – Podcast" + (f": {p.subtitle}" if p.subtitle else ""),
             "description": seo.short(p.description or p.subtitle or p.title), "canonical": feed.page_url(p),
-            "image": feed.cover_url(p), "jsonld": seo.graph(seo.podcast_ld(p, eps), crumbs),
+            "image": feed.cover_url(p), "jsonld": seo.graph(seo.podcast_ld(p, eps), seo.person_ld(), seo.org_ld(site_info(db)["name"]), crumbs),
             "markdown": feed.page_url(p) + "/podcast.md", "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
     return public_render(request, "public_podcast.html", db, data, lang=p.language, podcast=p, episodes=eps)
 
@@ -1294,10 +1297,10 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
     page = feed.page_url(p, e)
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p)), (e.title, page)])
     chapters = e.final_chapters
-    data = {"title": (e.seo_title or e.title) + f" – {p.title}", "canonical": page, "og_type": "article",
+    data = {"title": (e.seo_title or e.title) + f" | {p.title}", "canonical": page, "og_type": "article",
             "description": seo.short(e.seo_description or e.description or e.summary or e.title),
             "image": feed.cover_url(p, e) or feed.cover_url(p), "published": seo.iso(e.publish_at),
-            "jsonld": seo.graph(seo.episode_ld(p, e), crumbs), "markdown": page + "/episode.md",
+            "jsonld": seo.graph(seo.episode_ld(p, e), seo.person_ld(), crumbs), "markdown": page + "/episode.md",
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
     more = [x for x in feed.published_episodes(p) if x.id != e.id][:5]
     return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e,
