@@ -103,7 +103,7 @@ def author_ld(names: str):
         return None
     if "gerald" in names.lower():
         return {"@id": PERSON_ID}
-    return {"@type": "Person", "name": names}
+    return {"@type": "Person", "name": feed.full_name(names)}
 
 
 def episode_ld(p: Podcast, e: Episode, full: bool = True) -> dict:
@@ -187,7 +187,7 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
              f"Veröffentlicht: {e.publish_at.strftime('%d.%m.%Y') if e.publish_at else ''} · Dauer: {clock(e.duration)}",
              f"Webseite: {feed.page_url(p, e)}", f"Audio: {feed.media_url(p, e)}"]
     if e.authors or p.author:
-        lines.append(f"Mit: {e.authors or p.author}")
+        lines.append(f"Mit: {feed.full_name(e.authors or p.author)}")
     if e.tags:
         lines.append(f"Themen: {e.tags}")
     lines += ["", "## Worum geht es und was lerne ich", "", (e.description or e.summary or "").strip()]
@@ -209,7 +209,7 @@ def podcast_markdown(p: Podcast, eps: list[Episode]) -> str:
         lines += [p.subtitle.strip(), ""]
     meta = [f"Webseite: {feed.page_url(p)}", f"RSS-Feed: {url('/feed/' + p.slug + '.xml')}", f"Sprache: {p.language}"]
     if p.author:
-        meta.append(f"Mit: {p.author}")
+        meta.append(f"Mit: {feed.full_name(p.author)}")
     if p.category:
         meta.append(f"Kategorie: {p.category}")
     if p.keywords:

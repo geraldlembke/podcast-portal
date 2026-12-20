@@ -452,6 +452,9 @@ def test_15_organisations(c):
     assert "DHBW" in page and "Neue Organisation" in page
 
 
+from app import feed as feed_mod
+
+
 def test_16_seo_geo(c):
     """Öffentliche Seiten tragen Metadaten, strukturierte Daten, Sitemap, robots.txt und llms.txt."""
     import json as _json
@@ -475,6 +478,7 @@ def test_16_seo_geo(c):
     graph = _json.loads(blob)["@graph"]
     assert any(n["@type"] == "PodcastEpisode" and n["associatedMedia"]["@type"] == "AudioObject" for n in graph)
     assert any(n["@type"] == "BreadcrumbList" for n in graph)
+    assert feed_mod.full_name("Sonja & Gerald") == "Sonja & Gerald Lembke" and feed_mod.full_name("Gerald Lembke") == "Gerald Lembke"
     person = [n for n in graph if n["@type"] == "Person"]
     assert person and person[0]["@id"] == "https://gerald-lembke.de/#person" and "https://de.linkedin.com/in/lembke" in person[0]["sameAs"]
     assert " | " in re.search(r"<title>(.*?)</title>", page).group(1)

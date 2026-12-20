@@ -88,6 +88,11 @@ def chapters_json(ep: Episode) -> dict:
     return {"version": "1.2.0", "chapters": chs}
 
 
+def full_name(names: str) -> str:
+    """Ergänzt ein alleinstehendes "Gerald" zu "Gerald Lembke" (nur für die Anzeige, die Datenbank bleibt unverändert)."""
+    return re.sub(r"\bGerald\b(?!\s+Lembke)", "Gerald Lembke", names or "")
+
+
 def _people(names: str) -> list[str]:
     """Zerlegt "Sonja & Gerald" oder "Gerald und Sonja" in einzelne Namen."""
     return [n.strip() for n in re.split(r"\s*(?:&|,|\bund\b|\band\b)\s*", names or "") if n.strip()]
@@ -109,21 +114,21 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
     eps = published_episodes(podcast)
     if eps:
         ET.SubElement(ch, "lastBuildDate").text = format_datetime(eps[0].publish_at.replace(tzinfo=timezone.utc))
-    _t(ch, "itunes:author", podcast.author or podcast.title)
+    _t(ch, "itunes:author", full_name(podcast.author) or podcast.title)
     if podcast.copyright:
         _t(ch, "podcast:license", podcast.copyright)
-    for name in _people(podcast.author):
+    for name in _people(full_name(podcast.author)):
         attrs = {"role": "host"}
         if name.lower().startswith("gerald"):
             attrs["href"] = "https://gerald-lembke.de/"
-        _t(ch, "podcast:person", name if name.lower() != "gerald" else "Prof. Dr. Gerald Lembke", **attrs)
+        _t(ch, "podcast:person", name, **attrs)
     _t(ch, "itunes:summary", podcast.description or podcast.title)
     if podcast.subtitle:
         _t(ch, "itunes:subtitle", podcast.subtitle)
     _t(ch, "itunes:explicit", "true" if podcast.explicit else "false")
     _t(ch, "itunes:type", podcast.podcast_type)
     own = _t(ch, "itunes:owner")
-    _t(own, "itunes:name", podcast.author or podcast.title)
+    _t(own, "itunes:name", full_name(podcast.author) or podcast.title)
     if podcast.owner_email:
         _t(own, "itunes:email", podcast.owner_email)
     if podcast.keywords:
@@ -161,7 +166,7 @@ def build_feed(podcast: Podcast, moved: bool = False, op3: bool = False) -> byte
             _t(it, "podcast:season", e.season)
         _t(it, "itunes:explicit", "true" if (e.explicit or podcast.explicit) else "false")
         if e.authors:
-            _t(it, "itunes:author", e.authors)
+            _t(it, "itunes:author", full_name(e.authors))
         if e.tags:
             _t(it, "itunes:keywords", e.tags)
         if cover_url(podcast, e):

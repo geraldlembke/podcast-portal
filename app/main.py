@@ -32,6 +32,7 @@ async def lifespan(_app):
 app = FastAPI(title="Podcast-Portal", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
+templates.env.filters["fullname"] = feed.full_name
 ROLES = {"viewer": 1, "editor": 2, "owner": 3}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".mp4"}
 
