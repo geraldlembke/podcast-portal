@@ -1,3 +1,5 @@
+import mimetypes
+mimetypes.add_type("image/webp", ".webp")  # schlanke Container kennen den Dateityp nicht
 import json
 import re
 import shutil
