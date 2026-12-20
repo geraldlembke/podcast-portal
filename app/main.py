@@ -1377,7 +1377,7 @@ def public_topics(request: Request, db: Session = Depends(get_db)):
     data = {"title": "Themen der Podcasts von Prof. Dr. Gerald Lembke: KI, Digitale Transformation, Führung",
             "description": "Alle Themen im Überblick: " + ", ".join(t["title"] for t, _ in live) + ". Jedes Thema führt zu den passenden Podcast-Folgen.",
             "canonical": seo.url("/themen"), "jsonld": seo.graph(coll, crumbs)}
-    hidden = {"marketing", "lernen-und-bildung"}
+    hidden = {"marketing", "lernen-und-bildung", "digitale-fitness"}
     cards = [{"href": "/themen/" + t["slug"], "title": t["title"], "intro": t["intro"], "count": len(items), "p": items[0][0], "e": items[0][1]}
              for t, items in live if t["slug"] not in hidden]
     for p, eps in live_podcasts(db):
