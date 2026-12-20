@@ -702,6 +702,20 @@ def test_17_sammelseiten(c):
         hubs.MIN_TOPIC = old
     f = c.get("/fragen")
     assert f.status_code == 200 and "Was ist eine gute Frage im Podcast?" in f.text and "Kein Fragezeichen" not in f.text and "#t=5" in f.text
+    # Antworten aus dem Transkript: nur mit Eintrag, Auszeichnung nur für beantwortete Fragen
+    assert "FAQPage" not in f.text  # ohne Antworten keine Frage-Antwort-Auszeichnung
+    from app.hubs import _answers
+    _answers.cache_clear()
+    with SessionLocal() as db:
+        e0 = [e for e in db.query(Episode).all() if e.publish_at and e.audio_final][0]
+        key = f"{e0.podcast.slug}/{e0.permalink}"
+    hubs._answers = lambda: {key: {"Was ist eine gute Frage im Podcast?": "Eine gute Frage ist offen und führt zum Kern."}}
+    try:
+        f2 = c.get("/fragen").text
+        assert "Eine gute Frage ist offen und führt zum Kern." in f2 and "FAQPage" in f2 and "acceptedAnswer" in f2
+    finally:
+        hubs._answers = _answers
+        _answers.cache_clear()
     a = c.get(f"/p/{slug}/archiv/{year}")
     assert a.status_code == 200 and f"Folgen aus {year}" in a.text
     assert c.get(f"/p/{slug}/archiv/1999").status_code == 404

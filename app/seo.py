@@ -176,6 +176,13 @@ def collection_ld(name: str, page: str, items: list[tuple[str, str]]) -> dict:
                 {"@type": "ListItem", "position": i, "name": n, "url": u} for i, (n, u) in enumerate(items[:200], 1)]}}
 
 
+def faq_ld(page: str, items: list[tuple[str, str, str]]) -> dict:
+    """FAQPage aus (Frage, Antwort, Link zur Stelle in der Folge). Nur Fragen mit echter Antwort."""
+    return {"@type": "FAQPage", "@id": page + "#faq", "url": page, "inLanguage": "de",
+            "mainEntity": [{"@type": "Question", "name": q, "url": u,
+                            "acceptedAnswer": {"@type": "Answer", "text": a, "url": u}} for q, a, u in items]}
+
+
 def breadcrumb_ld(items: list[tuple[str, str]]) -> dict:
     return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}

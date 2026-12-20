@@ -1,6 +1,9 @@
 """Sammelseiten: Themen (aus den Schlagwörtern der Folgen), Jahresarchive und Fragen aus den Kapiteln.
 Alles entsteht aus den vorhandenen Folgendaten, es werden keine Texte erfunden."""
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
 
 from .models import Podcast, Episode
 
@@ -65,13 +68,34 @@ def years(eps: list[Episode]) -> list[tuple[int, int]]:
     return sorted(c.items(), reverse=True)
 
 
+@lru_cache(maxsize=1)
+def _answers() -> dict:
+    """Kurze Antworten zu Kapitelfragen, aus den Transkripten der Folgen verfasst (app/antworten.json).
+    Schlüssel: "podcast-slug/folgen-permalink", dann die Kapitelfrage. Fehlt ein Eintrag, gibt es keine Antwort."""
+    try:
+        return json.loads((Path(__file__).parent / "antworten.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
 def questions(pods) -> list[dict]:
-    """Kapitelüberschriften, die eine Frage sind. Jede führt an die Stelle in der Folge."""
+    """Kapitelüberschriften, die eine Frage sind. Jede führt an die Stelle in der Folge.
+    Hat die Frage eine Antwort aus dem Transkript, steht sie in "answer"; "topic" ist das erste passende Thema der Folge."""
+    answers = _answers()
+    live = [t for t, _ in live_topics(pods)]
     out = []
     for p, eps in pods:
         for e in eps:
+            mine = answers.get(f"{p.slug}/{e.permalink}", {})
+            tags = tagset(e)
+            topic = next((t for t in live if tags & set(t["tags"])), None)
             for c in e.final_chapters or []:
-                title = (c.get("title") or "").strip()
+                title = _norm(c.get("title"))
                 if title.endswith("?") and len(title) > 12:
-                    out.append({"podcast": p, "episode": e, "q": title, "t": int(float(c.get("start", 0)))})
+                    out.append({"podcast": p, "episode": e, "q": title, "t": int(float(c.get("start", 0))),
+                                "answer": mine.get(title), "topic": topic})
     return out

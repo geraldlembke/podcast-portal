@@ -1,9 +1,14 @@
 {% extends "public_base.html" %}{% block content %}
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Fragen</nav>
 <h1>Fragen aus den Podcasts</h1>
-<p class="lead">{{ total }} Fragen, die in den Folgen beantwortet werden. Ein Klick führt an die Stelle im Gespräch.</p>
+<p class="lead">{{ total }} Fragen aus den Gesprächen, nach Themen geordnet. {{ answered }} davon haben eine kurze Antwort aus dem Transkript der Folge. Ein Klick führt an die Stelle im Gespräch.</p>
 {% if has_chat %}<p><a href="/#chat">Eigene Frage stellen: Frag die Podcasts</a></p>{% endif %}
-{% for p, qs in groups %}<section><h2><a href="/p/{{ p.slug }}">{{ p.title }}</a></h2><ul class="eplist">
-{% for q in qs %}<li><a href="/p/{{ p.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">{{ q.q }}</a> <span class="mut">· {{ q.episode.title|truncate(70) }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</span></li>{% endfor %}</ul></section>{% endfor %}
+<p class="mut">{% for g in groups %}<a href="#{{ g.topic.slug if g.topic else 'weitere' }}">{{ g.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% for g in groups %}<section id="{{ g.topic.slug if g.topic else 'weitere' }}"><h2>{% if g.topic %}<a href="/themen/{{ g.topic.slug }}">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</h2>
+{% for q in g.qs %}<article class="faq">
+<h3><a href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">{{ q.q }}</a></h3>
+{% if q.answer %}<p>{{ q.answer }}</p>{% endif %}
+<p class="mut">{{ q.podcast.title }} · {{ q.episode.title|truncate(70) }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</p>
+</article>{% endfor %}</section>{% endfor %}
 <p><a href="/themen">Themen der Podcasts</a></p>
 {% endblock %}
