@@ -3,11 +3,11 @@
 <h1>Themen der Podcasts</h1>
 <p class="lead">Jedes Thema sammelt die passenden Folgen aus allen Podcasts. Unter dem Bild siehst du die neueste Folge als Beispiel.</p>
 <div class="topicgrid">
-{% for t, items in topics %}{% set p, e = items[0] %}<article class="tcard">
-<a class="tcover" href="/themen/{{ t.slug }}" aria-label="Thema {{ t.title }}">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% else %}<span class="tnocover"></span>{% endif %}</a>
-<h2 class="ttitle"><a href="/themen/{{ t.slug }}">{{ t.title }}</a></h2>
-<div class="mut">{{ items|length }} {{ 'Folge' if items|length == 1 else 'Folgen' }}</div>
-<p class="tintro">{{ t.intro|truncate(150) }}</p>
+{% for c in cards %}{% set p = c.p %}{% set e = c.e %}<article class="tcard">
+<a class="tcover" href="{{ c.href }}" aria-label="{{ c.title }}">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% else %}<span class="tnocover"></span>{% endif %}</a>
+<h2 class="ttitle"><a href="{{ c.href }}">{{ c.title }}</a></h2>
+<div class="mut">{{ c.count }} {{ 'Folge' if c.count == 1 else 'Folgen' }}</div>
+<p class="tintro">{{ c.intro|truncate(150) }}</p>
 <div class="tnewest"><span class="mut small">Neueste Folge · {{ e.publish_at|berlin('%d.%m.%Y') }}</span><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></div>
 </article>{% endfor %}
 </div>

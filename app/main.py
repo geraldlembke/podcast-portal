@@ -1377,7 +1377,15 @@ def public_topics(request: Request, db: Session = Depends(get_db)):
     data = {"title": "Themen der Podcasts von Prof. Dr. Gerald Lembke: KI, Digitale Transformation, Führung",
             "description": "Alle Themen im Überblick: " + ", ".join(t["title"] for t, _ in live) + ". Jedes Thema führt zu den passenden Podcast-Folgen.",
             "canonical": seo.url("/themen"), "jsonld": seo.graph(coll, crumbs)}
-    return public_render(request, "public_topics.html", db, data, topics=live)
+    hidden = {"marketing", "lernen-und-bildung"}
+    cards = [{"href": "/themen/" + t["slug"], "title": t["title"], "intro": t["intro"], "count": len(items), "p": items[0][0], "e": items[0][1]}
+             for t, items in live if t["slug"] not in hidden]
+    for p, eps in live_podcasts(db):
+        if p.slug == "tuerspalt":
+            newest = max(eps, key=lambda e: e.publish_at)
+            cards.insert(min(3, len(cards)), {"href": "/p/" + p.slug, "title": p.title, "intro": "Der Podcast von Gerald Lembke und der Psychologin Sonja über Glück und Beziehungen.",
+                                              "count": len(eps), "p": p, "e": newest})
+    return public_render(request, "public_topics.html", db, data, cards=cards)
 
 
 @app.get("/themen/{slug}", response_class=HTMLResponse)
