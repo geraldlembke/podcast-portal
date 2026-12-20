@@ -6,6 +6,7 @@
 .hero-kicker{margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#cfd8e6}
 .hero-line{margin:0;font-size:30px;line-height:1.15;font-weight:600}
 .hero-q{display:block;margin-top:6px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;min-height:104px;transition:opacity .35s}
+.hero-q[hidden]{display:none}
 .hero-q:hover{background:rgba(255,255,255,.16)}
 .hero-q .lbl{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#cfd8e6;margin-bottom:4px}
 .hero-q .txt{display:block;font-size:20px;line-height:1.3;font-weight:500}
@@ -26,7 +27,7 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 <section class="hero" aria-label="Willkommen">
 <div class="hero-img"><img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="600" height="400" fetchpriority="high"></div>
 <div class="hero-txt"><p class="hero-kicker">Prof. Dr. Gerald Lembke</p><p class="hero-line">Hören. Verstehen. Mitgestalten.</p>
-{% if hero_qs %}<div class="hero-qs" id="hero-qs">{% for h in hero_qs %}<a class="hero-q" href="/fragen#f-{{ h.id }}"{% if not loop.first %} hidden{% endif %}><span class="lbl">Aktuelle Frage</span><span class="txt">{{ h.q }}</span><span class="go">Antwort ansehen →</span></a>{% endfor %}
+{% if hero_qs %}<div class="hero-qs" id="hero-qs">{% for h in hero_qs %}<a class="hero-q" href="/fragen#f-{{ h.id }}"{% if not loop.first %} hidden{% endif %}><span class="lbl">Aktuelle Frage</span><span class="txt">{{ h.q }}</span><span class="go">Antwort hören →</span></a>{% endfor %}
 <div class="hero-nav" id="hero-nav" hidden><button type="button" id="hq-prev" aria-label="Vorherige Frage">‹</button><span id="hq-pos" aria-live="polite">1 / {{ hero_qs|length }}</span><button type="button" id="hq-next" aria-label="Nächste Frage">›</button></div></div>{% endif %}</div>
 </section>
 {% if years_strip %}{% set cnt = years_strip|length %}<div class="strip" role="img" aria-label="Wachsende Zahl der Folgen von {{ years_strip[0].year }} bis {{ years_strip[-1].year }}: insgesamt {{ years_total }} Folgen">
