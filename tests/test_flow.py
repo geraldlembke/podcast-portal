@@ -608,7 +608,7 @@ def test_21_chat(c, monkeypatch):
     c.post("/einstellungen/chat", data={"chat_enabled": "1", "chat_model": "", "chat_limit_visitor": "2", "chat_limit_total": "50", "chat_suggestions": "Erste Frage?\nZweite Frage?"})
     c.post("/logout")
     h = c.get("/").text
-    assert 'id="chat"' in h and "Erste Frage?" in h
+    assert 'id="chat"' in h and "Erste Frage?" not in h  # keine festen Beispielfragen mehr
     seen = {}
 
     class R:

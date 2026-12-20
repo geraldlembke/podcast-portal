@@ -5,6 +5,7 @@ main.public{max-width:1180px}
 .fq-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,#dfe3ee);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:#f7f8fc;max-width:760px}
 .fq-card img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
 .fq-card .who{flex:1 1 220px}.fq-card .who strong{display:block;font-size:18px;color:#151d44}.fq-card .who span{color:#4a5270}
+.ph-only{display:none}
 .fq-card .pe{display:inline-block;margin-top:4px;font-size:14px;color:#151d44;text-decoration:underline}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:#151d44;color:#fff!important;text-decoration:none!important;font-weight:600;font-size:15px;border:1px solid #151d44}
@@ -32,7 +33,7 @@ main.public{max-width:1180px}
 @media(min-width:1100px){.fq-layout{display:grid;grid-template-columns:230px minmax(0,760px);gap:36px;align-items:start}
 .fq-side{top:16px;border:0;margin:0;padding:0}.tchips{flex-direction:column;overflow:visible}.tchip{justify-content:flex-start;border-radius:12px}}
 @media(max-width:700px){
-.fq-h1{font-size:22px;line-height:1.3;margin:6px 0 14px}.fq-h2{font-size:17px;line-height:1.35;font-weight:500}.ph-hide{display:none}
+.fq-h1{font-size:22px;line-height:1.3;margin:6px 0 14px}.fq-h2{font-size:17px;line-height:1.35;font-weight:500}.ph-hide{display:none}.ph-only{display:inline}
 .fq-card img{width:64px;height:64px}.btn{flex:1 1 140px}.faq h3{font-size:18px}
 #totop{bottom:calc(76px + env(safe-area-inset-bottom))}body.pub{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
 </style>
@@ -41,7 +42,7 @@ main.public{max-width:1180px}
 <div class="fq-card">
 <img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="84" height="84">
 <div class="who"><strong>Prof. Dr. Gerald Lembke</strong><span>Podcast-Host für vier Podcasts und Keynote-Speaker</span>{# Zahlen von https://www.provenexpert.com/gerald-lembke/ , Stand 20.12.2026: bei Bedarf aktualisieren #}<a class="pe" href="https://www.provenexpert.com/gerald-lembke/" rel="noopener" target="_blank">★ 4,44 von 5 bei ProvenExpert · 101 Bewertungen aus mehreren Quellen</a></div>
-<div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/">Beratungsgespräch buchen</a></div>
+<div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/"><span class="ph-hide">Beratungsgespräch buchen</span><span class="ph-only">Beratung buchen</span></a></div>
 </div>
 {% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]" style="max-width:760px">
 <h2>Frag die Podcasts</h2>
