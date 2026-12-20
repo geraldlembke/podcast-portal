@@ -3,7 +3,7 @@
 <article>
 <h1>{{ episode.title }}</h1>
 <div class="mut"><time datetime="{{ episode.publish_at.strftime('%Y-%m-%d') }}">{{ episode.publish_at|berlin('%d.%m.%Y') }}</time> · {{ episode.duration|mmss }} Min.{% if episode.episode_type == 'full' %} · Folge {{ episode.number }}{% endif %} · <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a></div>
-<audio id="player" controls preload="metadata" src="/media/{{ podcast.slug }}/{{ episode.guid }}.mp3" style="margin:14px 0"></audio>
+<audio id="player" controls preload="metadata" src="/media/{{ podcast.slug }}/{{ episode.guid }}.mp3" style="margin:14px 0"{% if next_ep %} data-next="/p/{{ podcast.slug }}/{{ next_ep.permalink }}" data-next-title="{{ next_ep.title }}"{% endif %}></audio>
 {% set plats = (("Apple Podcasts", podcast.apple_url), ("Spotify", podcast.spotify_url), ("Deezer", podcast.deezer_url), ("Amazon Music", podcast.amazon_url)) %}{% if plats|selectattr(1)|list %}<p class="subs mut">Weiterhören in deiner App: {% for name, url in plats if url %}<a class="btn small" href="{{ url }}" rel="noopener" aria-label="{{ podcast.title }} bei {{ name }} abonnieren">{{ name }}</a> {% endfor %}</p>{% endif %}
 {% set surl = (request.url.scheme ~ "://" ~ request.url.netloc ~ request.url.path)|urlencode %}{% set stxt = (episode.title ~ " – " ~ podcast.title)|urlencode %}
 <p class="subs mut share" data-share>Folge teilen: <a class="btn small" rel="noopener" href="mailto:?subject={{ ("Hör Dir das an: " ~ episode.title ~ " – " ~ podcast.title)|urlencode }}&amp;body={{ stxt }}%0A%0A{{ surl }}">E-Mail</a> <a class="btn small" rel="noopener" target="_blank" href="/p/{{ podcast.slug }}/{{ request.url.path.split('/')[-1] }}/teilen/whatsapp">WhatsApp</a> <a class="btn small" rel="noopener" target="_blank" href="/p/{{ podcast.slug }}/{{ request.url.path.split('/')[-1] }}/teilen/linkedin">LinkedIn</a> <a class="btn small" href="#" data-copy>Instagram</a> <span id="sharemsg" class="mut" role="status"></span></p>
@@ -27,6 +27,49 @@
   document.addEventListener("click",function(e){ var l=e.target.closest("a.seek"); if(!l) return; e.preventDefault();
     history.replaceState(null,"","#t="+Math.floor(l.dataset.t)); go(l.dataset.t); a.scrollIntoView({behavior:"smooth",block:"center"}); });
   var m=location.hash.match(/^#t=(\d+)/); if(m) go(m[1]);
+
+  /* Automatisch weiter: nach dem Ende der Folge startet die nächste, nach höchstens drei Folgen ist Schluss.
+     Der Player bleibt dabei im Dokument, damit der Browser das Weiterspielen erlaubt (auch auf dem iPhone). */
+  var MAX=3, n=1, KEY="autoweiter", note=null;
+  function on(){ try{ return localStorage.getItem(KEY)!=="0"; }catch(e){ return true; } }
+  function mount(){
+    var lab=document.createElement("label"); lab.className="mut small"; lab.style.cssText="display:block;margin:0 0 6px";
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=on();
+    cb.addEventListener("change",function(){ try{ localStorage.setItem(KEY,cb.checked?"1":"0"); }catch(e){} });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(" Danach automatisch die nächste Folge abspielen (höchstens "+MAX+" Folgen)"));
+    note=document.createElement("p"); note.className="mut small"; note.style.margin="0 0 10px"; note.setAttribute("aria-live","polite");
+    a.insertAdjacentElement("afterend",lab); lab.insertAdjacentElement("afterend",note);
+  }
+  function say(t){ if(note) note.textContent=t; }
+  function swap(url){
+    return fetch(url,{credentials:"same-origin"}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(html){
+      var d=new DOMParser().parseFromString(html,"text/html"), np=d.getElementById("player"), nart=np&&np.parentNode, nmain=d.querySelector("main");
+      if(!np||!nmain) throw 0;
+      var art=a.parentNode, main=art.parentNode, imp=function(x){ return document.importNode(x,true); };
+      while(art.firstChild!==a) art.removeChild(art.firstChild);
+      while(a.nextSibling) art.removeChild(a.nextSibling);
+      var before=[], after=[], seen=false;
+      [].forEach.call(nart.childNodes,function(x){ if(x===np){ seen=true; } else (seen?after:before).push(x); });
+      before.forEach(function(x){ art.insertBefore(imp(x),a); });
+      after.forEach(function(x){ art.appendChild(imp(x)); });
+      var crumbs=main.querySelector("nav.crumbs"), ncrumbs=nmain.querySelector("nav.crumbs");
+      if(crumbs&&ncrumbs) crumbs.replaceWith(imp(ncrumbs));
+      while(art.nextSibling) main.removeChild(art.nextSibling);
+      var s=false; [].forEach.call(nmain.childNodes,function(x){ if(s) main.appendChild(imp(x)); if(x===nart) s=true; });
+      a.setAttribute("src",np.getAttribute("src")); if(np.dataset.next){ a.dataset.next=np.dataset.next; a.dataset.nextTitle=np.dataset.nextTitle||""; } else { delete a.dataset.next; delete a.dataset.nextTitle; }
+      document.title=d.title; history.pushState(null,"",url);
+    });
+  }
+  a.addEventListener("ended",function(){
+    var url=a.dataset.next;
+    if(!on()||!url) return;
+    if(n>=MAX){ say("Das automatische Weiterspielen endet nach "+MAX+" Folgen."); return; }
+    var title=a.dataset.nextTitle||"";
+    say("Gleich geht es weiter: "+title);
+    swap(url).then(function(){ n++; mount(); say("Läuft jetzt automatisch: Folge "+n+" von "+MAX+" ("+document.querySelector("h1").textContent+")"); a.load(); var p=a.play(); if(p&&p.catch) p.catch(function(){ say("Bitte auf Abspielen tippen, um die nächste Folge zu hören."); }); })
+      .catch(function(){ location.href=url; });
+  });
+  mount();
 })();
 </script>
 {% endblock %}
