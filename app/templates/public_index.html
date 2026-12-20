@@ -29,7 +29,7 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 <svg viewBox="0 0 600 76" preserveAspectRatio="none" class="curve" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26346e" stop-opacity=".35"/><stop offset="1" stop-color="#26346e" stop-opacity="0"/></linearGradient></defs>
 <polygon fill="url(#cg)" points="{% for y in years_strip %}{{ ((loop.index0 + 0.5) / cnt * 600)|round(1) }},{{ y.y }} {% endfor %}{{ ((cnt - 0.5) / cnt * 600)|round(1) }},76 {{ (0.5 / cnt * 600)|round(1) }},76"/>
 <polyline fill="none" stroke="#26346e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="{% for y in years_strip %}{{ ((loop.index0 + 0.5) / cnt * 600)|round(1) }},{{ y.y }} {% endfor %}"/></svg>
-<div class="lab">{% for y in years_strip %}<span>’{{ '%02d' % (y.year % 100) }}</span>{% endfor %}</div><p class="cap">{{ years_strip|length }} Jahre Podcasts, {{ years_total }} Folgen und es werden mehr</p></div>{% endif %}
+<div class="lab">{% for y in years_strip %}<span>’{{ '%02d' % (y.year % 100) }}</span>{% endfor %}</div><p class="cap">{{ years_strip|length }} Jahre Podcasts, {{ years_total }} Folgen und eine treue und wachsende Hörerschaft ❤️</p></div>{% endif %}
 <h1 class="tagline">{{ site.intro }}</h1>
 {% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">
 <h2>Frag die Podcasts</h2>
