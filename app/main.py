@@ -5,7 +5,7 @@ import re
 import shutil
 import threading
 import unicodedata
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -1228,16 +1228,29 @@ def public_index(request: Request, db: Session):
             "image": feed.cover_url(pods[0][0]) if pods else "", "jsonld": seo.graph(*nodes),
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title) for p, _ in pods]}
     cc = chat_config(db)
+    # Frage neben dem Porträt: wechselt alle 21 Tage, immer eine beantwortete Frage aus den neuesten Folgen
     answered = [q for q in hubs.questions(pods) if q["answer"]]
-    step = max(1, len(answered) // 12)
-    hero_qs = [{"q": q["q"], "id": q["id"]} for q in answered[::step][:12]]
+    answered.sort(key=lambda q: q["episode"].publish_at, reverse=True)   # stabil: Kapitelreihenfolge bleibt
+    newest, pool = [], []
+    for q in answered:
+        if q["episode"].id not in newest:
+            if len(newest) >= 10:
+                continue
+            newest.append(q["episode"].id)
+        pool.append(q)
+    today = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    phase = max(0, (today - date(2026, 12, 20)).days) // 21
+    hero_q = {"q": pool[phase % len(pool)]["q"], "id": pool[phase % len(pool)]["id"]} if pool else None
     per_year: dict[int, int] = {}
     for _, eps in pods:
         for e in eps:
             per_year[e.publish_at.year] = per_year.get(e.publish_at.year, 0) + 1
-    top = max(per_year.values()) if per_year else 1
-    years_strip = [{"year": y, "n": n, "h": max(8, round(100 * n / top))} for y, n in sorted(per_year.items())]
-    return public_render(request, "public_index.html", db, data, pods=pods, hero_qs=hero_qs, years_strip=years_strip,
+    years_strip, run = [], 0
+    total = sum(per_year.values()) or 1
+    for y, n in sorted(per_year.items()):
+        run += n   # laufende Summe aller Folgen: die Kurve steigt von selbst jedes Jahr
+        years_strip.append({"year": y, "n": n, "cum": run, "y": round(6 + 58 * (1 - run / total), 1)})
+    return public_render(request, "public_index.html", db, data, pods=pods, hero_q=hero_q, years_strip=years_strip,
                          years_total=sum(per_year.values()), chat=cc if (cc["enabled"] and pods) else None)
 
 
