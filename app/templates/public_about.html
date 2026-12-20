@@ -1,4 +1,17 @@
 {% extends "public_base.html" %}{% block content %}
+<style>
+.fq-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,#dfe3ee);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:#f7f8fc;max-width:760px}
+.fq-card img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
+.fq-card .who{flex:1 1 220px}.fq-card .who strong{display:block;font-size:18px;color:#151d44}.fq-card .who span{color:#4a5270}
+.fq-card .pe{display:inline-block;margin-top:4px;font-size:14px;color:#151d44;text-decoration:underline}
+.ph-only{display:none}
+@media(max-width:700px){.ph-hide{display:none}.ph-only{display:inline}.fq-card img{width:64px;height:64px}.fq-card .btn{flex:1 1 140px}}
+</style>
+<div class="fq-card">
+<img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="84" height="84">
+<div class="who"><strong>Prof. Dr. Gerald Lembke</strong><span>Podcast-Host für vier Podcasts und Keynote-Speaker</span>{# Zahlen von https://www.provenexpert.com/gerald-lembke/ , Stand 20.12.2026: bei Bedarf aktualisieren #}<a class="pe" href="https://www.provenexpert.com/gerald-lembke/" rel="noopener" target="_blank">★ 4,44 von 5 bei ProvenExpert · 101 Bewertungen aus mehreren Quellen</a></div>
+<div class="btns"><a class="btn" href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a><a class="btn alt" href="https://gerald-lembke.de/keynote/die-zukunft-ist-nicht-kuenstlich-fuehrung-verantwortung-und-ki/"><span class="ph-hide">Beratungsgespräch buchen</span><span class="ph-only">Beratung buchen</span></a></div>
+</div>
 <section class="about" aria-labelledby="ueber"><h1 id="ueber">Über Podcast Studio</h1>
 <p class="lead">Podcast Studio ist ein Projekt vom Projekt-Entwicklungsservice <a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar (kompetenz-radar.de)</a> unter der Leitung von Prof. Dr. Gerald Lembke. Alle Inhalte in diesem Podcast-Studio sind von Prof. Dr. Lembke kuratiert.</p>
 {% for q, a in site.about %}<h3>{{ q }}</h3><p>{{ a }}</p>{% else %}<p class="mut">Hier steht bald mehr.</p>{% endfor %}</section>
