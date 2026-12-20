@@ -118,3 +118,5 @@ a.seek:hover{text-decoration:underline}
 
 /* Menü auf dem Smartphone: eine Zeile, seitlich wischbar */
 @media(max-width:700px){.pubtop{padding:10px 14px 8px;justify-content:center;gap:8px}.pubtop .brandbox{width:100%;justify-content:center;text-align:center;gap:2px 0}.pubtop .projekt{margin-left:10px;font-size:13px}.topmenu{width:100%;justify-content:center;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.topmenu::-webkit-scrollbar{display:none}.topmenu a{white-space:nowrap;flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;font-size:13px;padding:4px 11px}}
+/* Überschriften einheitlich: auf dem Smartphone höchstens zwei bis drei Zeilen */
+@media(max-width:700px){body.pub h1{font-size:22px;line-height:1.25;margin:6px 0 12px}body.pub h2{font-size:18px;line-height:1.3;margin:20px 0 8px}body.pub h3{font-size:17px;line-height:1.3}.public .lead{font-size:16px;line-height:1.45}.public .chat h2{font-size:18px}.public{padding:18px 16px}}
