@@ -1,0 +1,77 @@
+"""Sammelseiten: Themen (aus den Schlagwörtern der Folgen), Jahresarchive und Fragen aus den Kapiteln.
+Alles entsteht aus den vorhandenen Folgendaten, es werden keine Texte erfunden."""
+import re
+
+from .models import Podcast, Episode
+
+MIN_TOPIC = 5          # eine Themenseite entsteht erst ab so vielen Folgen (kein dünner Inhalt)
+ARCHIVE_ABOVE = 40     # ab so vielen Folgen zeigt die Podcast-Seite nur die neuesten und verweist auf die Jahresseiten
+RECENT = 20
+
+# Die Schlagwörter der Folgen sind frei getippt. Mehrere Schreibweisen gehören zu einem Thema.
+TOPICS = [
+    {"slug": "kuenstliche-intelligenz", "title": "Künstliche Intelligenz",
+     "intro": "Folgen zu Künstlicher Intelligenz: ChatGPT und andere KI-Werkzeuge, KI im Unternehmen, im Marketing und im Lernen.",
+     "tags": ["künstliche intelligenz", "kuenstliche intelligenz", "ki", "ai", "chatgpt", "ki-tools", "ki-toolparty", "toolparty",
+              "openai", "ki im unternehmen", "ki-marketing", "microsoft"]},
+    {"slug": "digitale-transformation", "title": "Digitale Transformation",
+     "intro": "Folgen zur Digitalisierung von Unternehmen: Veränderung im Mittelstand, Change Management und der Weg zu digitalen Arbeitsweisen.",
+     "tags": ["digitale transformation", "digitalisierung", "change management", "mittelstand"]},
+    {"slug": "marketing", "title": "Digitales Marketing",
+     "intro": "Folgen zu Marketing im Netz: Online-Marketing, digitale Kanäle und Werkzeuge für die Kundenansprache.",
+     "tags": ["marketing", "digitales marketing", "online-marketing"]},
+    {"slug": "fuehrung-und-arbeit", "title": "Führung und Zukunft der Arbeit",
+     "intro": "Folgen zu Führung im digitalen Zeitalter: Digital Leadership, New Work und die Zukunft der Arbeit.",
+     "tags": ["new work", "leadership", "digital leadership", "digitale führung", "zukunft der arbeit"]},
+    {"slug": "lernen-und-bildung", "title": "Digitales Lernen und Bildung",
+     "intro": "Folgen zu Bildung und Lernen mit digitalen Medien.",
+     "tags": ["digitale bildung", "digitales lernen"]},
+    {"slug": "digitale-fitness", "title": "Digitale Fitness",
+     "intro": "Folgen zur Frage, wie Menschen im digitalen Alltag fit und handlungsfähig bleiben.",
+     "tags": ["digitale fitness"]},
+]
+
+
+def tagset(e: Episode) -> set[str]:
+    return {t.strip().lower() for t in (e.tags or "").split(",") if t.strip()}
+
+
+def all_eps(pods: list[tuple[Podcast, list[Episode]]]) -> list[tuple[Podcast, Episode]]:
+    out = [(p, e) for p, eps in pods for e in eps]
+    return sorted(out, key=lambda x: x[1].publish_at, reverse=True)
+
+
+def topic_eps(topic: dict, pods) -> list[tuple[Podcast, Episode]]:
+    want = set(topic["tags"])
+    return [(p, e) for p, e in all_eps(pods) if tagset(e) & want]
+
+
+def live_topics(pods) -> list[tuple[dict, list[tuple[Podcast, Episode]]]]:
+    """Themen mit genug Folgen, das größte zuerst."""
+    out = [(t, items) for t in TOPICS if len(items := topic_eps(t, pods)) >= MIN_TOPIC]
+    return sorted(out, key=lambda x: -len(x[1]))
+
+
+def topics_of(e: Episode, pods) -> list[dict]:
+    tags = tagset(e)
+    return [t for t, _ in live_topics(pods) if tags & set(t["tags"])]
+
+
+def years(eps: list[Episode]) -> list[tuple[int, int]]:
+    """(Jahr, Anzahl), neuestes Jahr zuerst."""
+    c: dict[int, int] = {}
+    for e in eps:
+        c[e.publish_at.year] = c.get(e.publish_at.year, 0) + 1
+    return sorted(c.items(), reverse=True)
+
+
+def questions(pods) -> list[dict]:
+    """Kapitelüberschriften, die eine Frage sind. Jede führt an die Stelle in der Folge."""
+    out = []
+    for p, eps in pods:
+        for e in eps:
+            for c in e.final_chapters or []:
+                title = (c.get("title") or "").strip()
+                if title.endswith("?") and len(title) > 12:
+                    out.append({"podcast": p, "episode": e, "q": title, "t": int(float(c.get("start", 0)))})
+    return out

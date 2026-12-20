@@ -1,0 +1,10 @@
+{% extends "public_base.html" %}{% block content %}
+<nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a> › Folgen aus {{ year }}</nav>
+<h1>{{ podcast.title }}: Folgen aus {{ year }}</h1>
+<p class="mut">{{ episodes|length }} Folgen mit Beschreibung, Kapiteln und Transkript.</p>
+{% for e in episodes %}<article class="ep"><div class="label"><time datetime="{{ e.publish_at.strftime('%Y-%m-%d') }}">{{ e.publish_at|berlin('%d.%m.%Y') }}</time> · {{ e.duration|mmss }} Min.</div>
+<h2 style="margin:4px 0;font-size:1.1em"><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></h2><div>{{ (e.description or e.subtitle)|truncate(300) }}</div>
+{% if e.segments %}<a class="small" href="/p/{{ podcast.slug }}/{{ e.permalink }}#transkript">Transkript lesen</a>{% endif %}</article>{% endfor %}
+<h2>Weitere Jahre</h2><ul class="eplist">{% for y, n in years if y != year %}<li><a href="/p/{{ podcast.slug }}/archiv/{{ y }}">Folgen aus {{ y }}</a> <span class="mut">· {{ n }} Folgen</span></li>{% endfor %}</ul>
+<p><a href="/p/{{ podcast.slug }}">Zurück zu {{ podcast.title }}</a></p>
+{% endblock %}

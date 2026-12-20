@@ -89,8 +89,11 @@ def chapters_json(ep: Episode) -> dict:
 
 
 def full_name(names: str) -> str:
-    """Steht als Autor nur "Gerald", wird daraus "Gerald Lembke". Mehrere Namen ("Sonja & Gerald") bleiben unverändert."""
-    return "Gerald Lembke" if (names or "").strip() == "Gerald" else (names or "")
+    """Anzeige von Autorennamen: "Gerald" allein wird "Gerald Lembke", ein "und" zwischen Namen wird "&"."""
+    n = (names or "").strip()
+    if n == "Gerald":
+        return "Gerald Lembke"
+    return re.sub(r"\s+und\s+", " & ", n)
 
 
 def _people(names: str) -> list[str]:

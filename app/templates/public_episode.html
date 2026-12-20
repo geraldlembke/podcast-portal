@@ -16,6 +16,7 @@
 {% if paras %}<section id="transkript"><h2>Transkript</h2>{% for s in paras %}<p><a href="#t={{ s.start|int }}" class="seek mut" data-t="{{ s.start }}">{{ s.start|mmss }}</a> {{ s.text }}</p>{% endfor %}
 <p class="mut small">Download: <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.vtt">VTT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.srt">SRT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/episode.md">Text (Markdown)</a></p></section>{% endif %}
 </article>
+{% if topics %}<section><h2>Themen dieser Folge</h2><ul class="eplist">{% for t in topics %}<li><a href="/themen/{{ t.slug }}">{{ t.title }}</a></li>{% endfor %}</ul></section>{% endif %}
 {% if more %}<section><h2>Weitere Folgen</h2><ul class="eplist">{% for e in more %}<li><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></li>{% endfor %}</ul></section>{% endif %}
 <script>
 (function(){

@@ -478,7 +478,7 @@ def test_16_seo_geo(c):
     graph = _json.loads(blob)["@graph"]
     assert any(n["@type"] == "PodcastEpisode" and n["associatedMedia"]["@type"] == "AudioObject" for n in graph)
     assert any(n["@type"] == "BreadcrumbList" for n in graph)
-    assert feed_mod.full_name("Sonja & Gerald") == "Sonja & Gerald" and feed_mod.full_name("Gerald") == "Gerald Lembke" and feed_mod.full_name("Gerald Lembke") == "Gerald Lembke"
+    assert feed_mod.full_name("Sonja & Gerald") == "Sonja & Gerald" and feed_mod.full_name("Gerald") == "Gerald Lembke" and feed_mod.full_name("Gerald und Christopher") == "Gerald & Christopher" and feed_mod.full_name("Gerald Lembke") == "Gerald Lembke"
     person = [n for n in graph if n["@type"] == "Person"]
     assert person and person[0]["@id"] == "https://gerald-lembke.de/#person" and "https://de.linkedin.com/in/lembke" in person[0]["sameAs"]
     assert " | " in re.search(r"<title>(.*?)</title>", page).group(1)
@@ -668,3 +668,48 @@ def test_90_autopilot_chapters(c, monkeypatch):
         ch = db.get(Episode, eid).chapter_list
     assert [x["title"] for x in ch][:2] == ["Begrüßung", "Das Thema"] and ch[1]["start"] == 60
     assert autopilot.parse_chapter_lines("x\n0:00 A", main.parse_time) == [{"start": 0.0, "title": "A"}]
+
+
+def test_17_sammelseiten(c):
+    """Jahresarchiv, Themenseiten und Fragenseite entstehen aus den Folgendaten."""
+    import json as _json
+    from app.db import SessionLocal
+    from app.models import Episode
+    from app import hubs
+    c.post("/logout")
+    with SessionLocal() as db:
+        eps = [e for e in db.query(Episode).all() if e.publish_at and e.audio_final]
+        assert eps
+        year = eps[0].publish_at.year
+        slug = eps[0].podcast.slug
+        for e in eps:
+            e.tags = "KI, Künstliche Intelligenz"
+            e.chapters = _json.dumps([{"start": 5, "title": "Was ist eine gute Frage im Podcast?"}, {"start": 60, "title": "Kein Fragezeichen hier"}])
+        db.commit()
+    # ohne genug Folgen keine Themenseite, kein dünner Inhalt
+    assert hubs.live_topics([]) == [] and c.get("/themen/kuenstliche-intelligenz").status_code in (200, 404)
+    old = hubs.MIN_TOPIC
+    hubs.MIN_TOPIC = 1
+    try:
+        h = c.get("/themen/kuenstliche-intelligenz")
+        assert h.status_code == 200 and "Podcast-Folgen" in h.text and "CollectionPage" in h.text
+        assert c.get("/themen").status_code == 200
+        assert c.get("/themen/gibt-es-nicht").status_code == 404
+        sm = c.get("/sitemap.xml").text
+        assert "/themen/kuenstliche-intelligenz" in sm and "/fragen" in sm
+        assert "/themen/kuenstliche-intelligenz" in c.get("/llms.txt").text
+    finally:
+        hubs.MIN_TOPIC = old
+    f = c.get("/fragen")
+    assert f.status_code == 200 and "Was ist eine gute Frage im Podcast?" in f.text and "Kein Fragezeichen" not in f.text and "#t=5" in f.text
+    a = c.get(f"/p/{slug}/archiv/{year}")
+    assert a.status_code == 200 and f"Folgen aus {year}" in a.text
+    assert c.get(f"/p/{slug}/archiv/1999").status_code == 404
+    # lange Podcasts zeigen nur die neuesten Folgen und verweisen auf die Jahre
+    old_a, old_r = hubs.ARCHIVE_ABOVE, hubs.RECENT
+    hubs.ARCHIVE_ABOVE, hubs.RECENT = 0, 1
+    try:
+        p = c.get(f"/p/{slug}").text
+        assert "Neueste Folgen" in p and f"/p/{slug}/archiv/{year}" in p
+    finally:
+        hubs.ARCHIVE_ABOVE, hubs.RECENT = old_a, old_r
