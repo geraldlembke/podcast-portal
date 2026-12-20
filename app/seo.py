@@ -244,7 +244,7 @@ def robots_txt() -> str:
     """Alle Crawler (auch KI-Assistenten) dürfen die öffentlichen Seiten und die Audiodateien lesen.
     Jede eigene Gruppe wiederholt die Sperren für den Verwaltungsbereich, denn ein Crawler liest nur seine eigene Gruppe."""
     rules = "\n".join([f"Disallow: {p}" for p in ADMIN_PREFIXES] + ["Disallow: /api/"])
-    groups = ["User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n" + rules]
+    groups = ["User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n" + rules]
     for bot in AI_BOTS:
         groups.append(f"User-agent: {bot}\nAllow: /\n{rules}")
     return ("\n\n".join(groups) + "\n\n"
