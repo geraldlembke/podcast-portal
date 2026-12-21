@@ -92,7 +92,7 @@ def _clock(sec: int) -> str:
 def questions(pods) -> list[dict]:
     """Kapitelüberschriften, die eine Frage sind. Jede führt an die Stelle in der Folge.
     app/antworten.json kann je Frage eine neu formulierte Frage ("q"), eine Kurzantwort aus dem Transkript ("a"),
-    einen Hinweis auf einen passenden Vortrag ("cta") oder "hide" enthalten. "topic" ist das erste passende Thema."""
+    einen Hinweis auf einen passenden Vortrag ("cta") oder "hide" enthalten. "topic" legt das Thema nach dem Inhalt fest, sonst gilt das erste passende Schlagwort der Folge."""
     answers = _answers()
     live = [t for t, _ in live_topics(pods)]
     out = []
@@ -101,6 +101,7 @@ def questions(pods) -> list[dict]:
             mine = answers.get(f"{p.slug}/{e.permalink}", {})
             tags = tagset(e)
             topic = next((t for t in live if tags & set(t["tags"])), None)
+            bytopic = {t["slug"]: t for t in live}
             for c in e.final_chapters or []:
                 title = _norm(c.get("title"))
                 if not (title.endswith("?") and len(title) > 12):
@@ -114,7 +115,8 @@ def questions(pods) -> list[dict]:
                 t = int(float(c.get("start", 0)))
                 out.append({"id": hashlib.sha1(f"{p.slug}/{e.permalink}/{title}".encode()).hexdigest()[:8],
                             "podcast": p, "episode": e, "q": entry.get("q") or title, "t": t, "time": _clock(t),
-                            "answer": entry.get("a"), "cta": entry.get("cta"), "topic": topic})
+                            "answer": entry.get("a"), "cta": entry.get("cta"),
+                            "topic": bytopic.get(entry.get("topic")) or topic})
     return out
 
 
