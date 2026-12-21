@@ -69,6 +69,11 @@ def mit_musik(speech, out, intro):
     ff("-i", str(speech), "-ss", ss, "-i", str(MUSIK), "-filter_complex", fc, "-map", "[o]", "-ac", "1", "-ar", "44100", str(out))
 
 
+def stinger(out, off):
+    """Zwei Sekunden Musik als Übergang zwischen zwei Originalausschnitten."""
+    ff("-ss", str(off), "-t", "2", "-i", str(MUSIK), "-af", "afade=t=in:d=0.3,afade=t=out:st=1.2:d=0.8,volume=0.8", "-ac", "1", "-ar", "44100", str(out))
+
+
 def build(job, tmp: Path) -> bytes:
     parts, cache = [], {}
     intro = tmp / "intro.mp3"
@@ -89,7 +94,12 @@ def build(job, tmp: Path) -> bytes:
         w = tmp / f"p{i}.wav"
         ff("-ss", str(c["start"]), "-to", str(c["end"]), "-i", str(src), "-af", "afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.4" % max(0.1, c["end"] - c["start"] - 0.4),
            "-ac", "1", "-ar", "44100", str(w))
-        parts += [gap, w]
+        if i > 1 and MUSIK.exists():
+            st = tmp / f"st{i}.wav"
+            stinger(st, 40 + 9 * (i % 8))
+            parts += [st, w]
+        else:
+            parts += [gap, w]
     if job.get("outro_url"):  # Handlungsempfehlung und Werbeslot, gesprochen; ältere Aufträge haben keinen
         outro = tmp / "outro.mp3"
         download(job["outro_url"], outro)
