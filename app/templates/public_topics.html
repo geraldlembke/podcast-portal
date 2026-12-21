@@ -3,12 +3,12 @@
 <h1>Schwerpunktthemen der Podcasts</h1>
 <p class="lead">Unter dem Bild siehst du die neueste Folge als Beispiel.</p>
 <div class="topicgrid">
-{% for c in cards %}{% set p = c.p %}{% set e = c.e %}<article class="tcard">
+{% for c in cards %}{% set p = c.p %}{% set e = c.e %}<article class="tcard" style="--accent:{{ topic_color(c.href.rsplit('/',1)[-1]) }}">
 <a class="tcover" href="{{ c.href }}" aria-label="{{ c.title }}">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% else %}<span class="tnocover"></span>{% endif %}</a>
 <h2 class="ttitle"><a href="{{ c.href }}">{{ c.title }}</a></h2>
 <div class="mut">{{ c.count }} {{ 'Folge' if c.count == 1 else 'Folgen' }}</div>
 <p class="tintro">{{ c.intro|truncate(150) }}</p>
-<div class="tnewest"><span class="mut small">Neueste Folge · {{ e.publish_at|berlin('%d.%m.%Y') }}</span><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></div>
+<div class="tnewest"><span class="mut small">Neueste Folge · {{ e.publish_at|berlin('%d.%m.%Y') }}</span>{% if is_new(e.publish_at) %}<span class="badge-new">Neu</span>{% endif %}<a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></div>
 </article>{% endfor %}
 </div>
 <p><a href="/fragen">Was ZuhörerInnen wissen wollen: Fragen aus den Podcasts</a></p>

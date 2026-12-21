@@ -116,3 +116,12 @@ def questions(pods) -> list[dict]:
                             "podcast": p, "episode": e, "q": entry.get("q") or title, "t": t, "time": _clock(t),
                             "answer": entry.get("a"), "cta": entry.get("cta"), "topic": topic})
     return out
+
+
+# Akzentfarben je Thema (Seitenteile, Karten, Chips und Kurve nutzen dieselben)
+COLORS = {"kuenstliche-intelligenz": "#2563eb", "digitale-transformation": "#7c3aed", "fuehrung-und-arbeit": "#ea7a12",
+          "marketing": "#db2777", "lernen-und-bildung": "#16a34a", "digitale-fitness": "#0891b2", "tuerspalt": "#be185d"}
+
+
+def color(slug: str) -> str:
+    return COLORS.get(slug, "#64748b")
