@@ -1471,7 +1471,7 @@ def _audio_prepare(job_id: int):
             (AUDIO_DIR / f"{j.token}-intro.mp3").write_bytes(mp3)
             slot = (get_setting(db, "audio_slot_text") or audioshare.OUTRO_SLOT).strip()
             try:  # Abschluss: Handlungsempfehlung plus Werbeslot; fehlt er, bleibt der Zusammenschnitt ohne
-                (AUDIO_DIR / f"{j.token}-outro.mp3").write_bytes(audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], (plan.get("advice", "") + " " + slot).strip()))
+                (AUDIO_DIR / f"{j.token}-outro.mp3").write_bytes(audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], (((audioshare.ADVICE_TITLE + " " + plan["advice"] + " ") if plan.get("advice") else "") + slot).strip()))
             except Exception as ex:
                 print(f"[audio] Abschluss nicht erzeugt: {ex}", flush=True)
             j.summary, j.advice, j.clips, j.status = plan["summary"], plan.get("advice", ""), json.dumps(plan["clips"], ensure_ascii=False), "pending"

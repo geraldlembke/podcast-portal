@@ -71,7 +71,7 @@ def mit_musik(speech, out, intro):
 
 def stinger(out, off):
     """Drei Sekunden Musik als Übergang zwischen zwei Originalausschnitten."""
-    ff("-ss", str(off), "-t", "3", "-i", str(MUSIK), "-af", "afade=t=in:d=0.4,afade=t=out:st=2.1:d=0.9,volume=0.8", "-ac", "1", "-ar", "44100", str(out))
+    ff("-ss", str(off), "-t", "5", "-i", str(MUSIK), "-af", "afade=t=in:d=0.4,afade=t=out:st=3.8:d=1.2,volume=0.8", "-ac", "1", "-ar", "44100", str(out))
 
 
 def build(job, tmp: Path) -> bytes:
