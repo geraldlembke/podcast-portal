@@ -1449,20 +1449,13 @@ def audio_config(db: Session) -> dict:
 
 
 def audio_cleanup(db: Session):
-    """Aufträge nach 30 Tagen: Datei und Adresse löschen (Adresse bei Brevo nur ohne Newsletter-Zustimmung)."""
+    """Aufträge nach 30 Tagen: nur die Audio-Dateien löschen. Die Adresse bleibt in der Brevo-Liste, im Portal wird sie aus dem Auftrag entfernt."""
     limit = now() - timedelta(days=30)
-    cfg = audio_config(db)
     for j in db.scalars(select(AudioJob).where(AudioJob.created < limit, AudioJob.status != "expired")):
         for f in (AUDIO_DIR / f"{j.token}.mp3", AUDIO_DIR / f"{j.token}-intro.mp3"):
             f.unlink(missing_ok=True)
-        email, keep = j.email, j.newsletter or db.scalar(select(func.count()).select_from(AudioJob).where(AudioJob.email == j.email, AudioJob.newsletter == True)) > 0  # noqa: E712
         j.status, j.email, j.summary, j.clips = "expired", "", "", "[]"
         db.commit()
-        if email and not keep and cfg["enabled"]:
-            try:
-                audioshare.delete_contact(get_setting(db, "brevo_api_key").strip(), email)
-            except Exception as ex:
-                print("[audio] Brevo-Löschung fehlgeschlagen:", ex, flush=True)
 
 
 def _audio_prepare(job_id: int):

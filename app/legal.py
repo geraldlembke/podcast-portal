@@ -68,7 +68,7 @@ Zu einer Antwort der KI-Suche können Sie eine kurze Audio-Zusammenfassung mit d
 Die Adresse wird in unserem Newsletter- und Versandsystem Brevo in einer Liste mit dem Namen „Podcast“ gespeichert. Anbieter ist die Sendinblue GmbH (Marke Brevo), Köpenicker Straße 126, 10179 Berlin. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Die Server stehen in der EU.
 Der Zusammenfassungstext wird für die Sprachausgabe an ElevenLabs (ElevenLabs, Inc., USA, mit Standardvertragsklauseln) übermittelt. Das Zusammenschneiden der Audio-Dateien geschieht auf unseren eigenen Rechnern. Der Text der Zusammenfassung enthält keine Angaben zu Ihrer Person.
 Für Newsletter und andere Werbe-E-Mails nutzen wir Ihre Adresse nur, wenn Sie dem mit einem gesonderten Häkchen zugestimmt haben (Art. 6 Abs. 1 lit. a DSGVO, Bestätigung per Link in einer E-Mail, sogenanntes Double-Opt-in). Ohne dieses Häkchen verwenden wir die Adresse nicht für Werbung.
-Sie können Ihre Einwilligung jederzeit widerrufen, per E-Mail an die oben genannte Adresse oder über den Abmeldelink in jeder E-Mail. Wir löschen Ihre Adresse dann aus der Liste. Ohne Newsletter-Zustimmung löschen wir sie spätestens 30 Tage nach dem Versand der Audio-Datei.
+Sie können Ihre Einwilligung jederzeit widerrufen, per E-Mail an die oben genannte Adresse oder über den Abmeldelink in jeder E-Mail. Wir löschen Ihre Adresse dann aus der Liste. Die Audio-Datei löschen wir 30 Tage nach dem Versand. Die Adresse bleibt bis zu Ihrem Widerruf in der Liste gespeichert.
 
 7. Kontaktaufnahme
 Wenn Sie uns schreiben, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten (Art. 6 Abs. 1 lit. b oder f DSGVO). Wir löschen sie, sobald der Zweck entfällt und keine Aufbewahrungsfristen entgegenstehen.

@@ -65,7 +65,7 @@ def send_result(key: str, sender_email: str, sender_name: str, to: str, question
     if r.status_code in (400, 404):  # Vorlage fehlt oder ist ungültig: schlichter Text als Rückfall
         text = (f"Guten Tag,\n\nhier ist Ihre Audio-Zusammenfassung zur Frage:\n„{question}“\n\n"
                 f"Anhören oder herunterladen:\n{link}\n\n"
-                "Der Link gilt 30 Tage. Danach löschen wir die Datei und Ihre E-Mail-Adresse, sofern Sie nicht dem Newsletter zugestimmt haben.\n\n"
+                "Der Link gilt 30 Tage. Danach löschen wir die Datei.\n\n"
                 "Viel Vergnügen und Erfolg,\nProf. Dr. Gerald Lembke\n")
         html = "<p>" + text.replace("&", "&amp;").replace("<", "&lt;").replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
         html = html.replace(link, f'<a href="{link}">{link}</a>')
