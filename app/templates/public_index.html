@@ -38,7 +38,7 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 <polyline fill="none" stroke="url(#cs)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="{% for y in years_strip %}{{ ((loop.index0 + 0.5) / cnt * 600)|round(1) }},{{ y.y }} {% endfor %}"/></svg>
 <div class="lab">{% for y in years_strip %}<span>’{{ '%02d' % (y.year % 100) }}</span>{% endfor %}</div><p class="cap">{{ years_strip|length }} Jahre Podcasts, {{ years_total }} Folgen und eine treue und wachsende Hörerschaft ❤️</p></div>{% endif %}
 {% if pods %}<section class="ptiles" aria-label="Die Podcasts"><h2>Die Podcasts</h2><div class="pgrid">
-{% for p, eps in pods %}<a class="ptile" href="/p/{{ p.slug }}"><span class="pimg">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% endif %}</span><strong>{{ p.title }}</strong><small>{{ eps|length }} Folgen{% if is_new(eps|map(attribute='publish_at')|max) %}<span class="badge-new">Neu</span>{% endif %}</small></a>{% endfor %}
+{% for p, eps in pods %}<a class="ptile" href="/p/{{ p.slug }}"><span class="pimg">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% endif %}</span><strong>{{ p.title }}</strong><small>{{ eps|length }} {{ 'Folge' if eps|length == 1 else 'Folgen' }}{% if is_new(eps|map(attribute='publish_at')|max) %}<span class="badge-new">Neu</span>{% endif %}</small></a>{% endfor %}
 </div></section>{% endif %}
 <h1 class="tagline">{{ site.intro }}</h1>
 {% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">

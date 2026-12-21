@@ -183,7 +183,8 @@ body.pub #totop{background:#171b3a;color:#9db4ff;border-color:#9db4ff}
 body.pub .pubdock a{background:#9db4ff;color:#0f1226;border-color:#9db4ff}
 body.pub .pubdock a.alt{background:#0f1226;color:#9db4ff}
 body.pub .strip .lab span,body.pub .strip .cap{color:#a3abd0}
-body.pub h1.tagline{color:#b9c0e3}
+body.pub h1.tagline.tagline{color:#b9c0e3}
+body.pub .hero-q,body.pub .hero-q:visited{color:#fff}
 body.pub .tpill:hover{color:#fff}
 }
 @media(prefers-color-scheme:dark) and (max-width:700px){body.pub .pubdock{background:#0f1226;border-color:#2a3060}}

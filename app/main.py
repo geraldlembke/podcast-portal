@@ -1,4 +1,5 @@
 import mimetypes
+from urllib.parse import quote
 mimetypes.add_type("image/webp", ".webp")  # schlanke Container kennen den Dateityp nicht
 import json
 import re
@@ -1447,6 +1448,32 @@ def public_topic(request: Request, slug: str, db: Session = Depends(get_db)):
     return public_render(request, "public_topic.html", db, data, topic=t, items=items, others=others, covers=covers)
 
 
+def _frage_nach_id(db: Session, qid: str):
+    qs = hubs.questions(live_podcasts(db))
+    return next((q for q in qs if q["id"] == qid and q["answer"]), None)
+
+
+@app.get("/fragen/{qid}/karte.png")
+def frage_karte(qid: str, db: Session = Depends(get_db)):
+    q = _frage_nach_id(db, qid)
+    if not q:
+        raise HTTPException(404)
+    from . import sharecard
+    return Response(sharecard.card_png(q["q"], q["answer"]), media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/fragen/{qid}", response_class=HTMLResponse)
+def frage_einzeln(request: Request, qid: str, db: Session = Depends(get_db)):
+    """Teilbare Einzelseite einer Antwort: liefert LinkedIn & Co. Titel, Text und Bild. Nicht für Suchmaschinen gedacht."""
+    q = _frage_nach_id(db, qid)
+    if not q:
+        raise HTTPException(404)
+    page = seo.url(f"/fragen/{qid}")
+    data = {"title": q["q"] + " | Podcast Studio", "description": seo.short(q["answer"], 200), "canonical": page,
+            "image": seo.url(f"/fragen/{qid}/karte.png"), "robots": "noindex,follow", "jsonld": ""}
+    return public_render(request, "public_question.html", db, data, q=q, link=f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}")
+
+
 @app.get("/fragen", response_class=HTMLResponse)
 def public_questions(request: Request, db: Session = Depends(get_db)):
     pods = live_podcasts(db)
@@ -1457,6 +1484,8 @@ def public_questions(request: Request, db: Session = Depends(get_db)):
     qs.sort(key=lambda q: (q["episode"].publish_at, q["episode"].id), reverse=True)  # stabil: Kapitelreihenfolge bleibt
     answered = [q for q in qs if q["answer"]]
     open_qs = [q for q in qs if not q["answer"]]
+    for q in answered:
+        q["share"] = quote(seo.url(f"/fragen/{q['id']}"), safe="")
     groups, seen = [], {}
     for q in answered:
         key = q["topic"]["slug"] if q["topic"] else "weitere"
