@@ -38,9 +38,6 @@ def ff(*args):
 MUSIK = Path(__file__).resolve().parent / "musik" / "iron-tower.mp3"  # eigener Song „Iron Tower“, liegt nur auf diesem Mac
 
 
-WERBUNG = Path(__file__).resolve().parent / "werbung" / "profcast.mp3"  # Werbeclip, wird an den Abschluss gehängt
-
-
 def dauer(f):
     import re
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f)], capture_output=True, text=True)
@@ -89,6 +86,15 @@ def build(job, tmp: Path) -> bytes:
     parts.append(w)
     gap = tmp / "gap.wav"
     ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.9", str(gap))
+    if job.get("ad_url"):  # Werbeclip aus den Portal-Einstellungen, zwischen Management Summary und Originalen
+        try:
+            adsrc = tmp / "werbung.src"
+            download(job["ad_url"], adsrc)
+            adw = tmp / "werbung.wav"
+            ff("-i", str(adsrc), "-ac", "1", "-ar", "44100", str(adw))
+            parts += [gap, adw]
+        except Exception as ex:
+            print("    Werbeclip übersprungen:", ex, flush=True)
     for i, c in enumerate(job["clips"], 1):
         src = cache.get(c["eid"])
         if not src:
@@ -103,20 +109,9 @@ def build(job, tmp: Path) -> bytes:
             parts += [st, w]
         else:
             parts += [gap, w]
-    if job.get("outro_url"):  # Handlungsempfehlung und Werbeslot, gesprochen; ältere Aufträge haben keinen
+    if job.get("outro_url"):  # Handlungsempfehlung, gesprochen; ältere Aufträge haben keinen
         outro = tmp / "outro.mp3"
         download(job["outro_url"], outro)
-        if WERBUNG.exists():  # Rat, kurze Pause, dann der Werbeclip, alles in einer Spur
-            comb = tmp / "outro_ad.wav"
-            sil = tmp / "sil.wav"
-            ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.6", str(sil))
-            a1, a2 = tmp / "o1.wav", tmp / "o2.wav"
-            ff("-i", str(outro), "-ac", "1", "-ar", "44100", str(a1))
-            ff("-i", str(WERBUNG), "-ac", "1", "-ar", "44100", str(a2))
-            lst2 = tmp / "list2.txt"
-            lst2.write_text("".join(f"file '{p}'\n" for p in (a1, sil, a2)))
-            ff("-f", "concat", "-safe", "0", "-i", str(lst2), "-c:a", "pcm_s16le", str(comb))
-            outro = comb
         w = tmp / "pend.wav"
         if MUSIK.exists():
             mit_musik(outro, w, False)
