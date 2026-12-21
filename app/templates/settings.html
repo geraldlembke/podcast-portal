@@ -66,6 +66,8 @@
 <div class="row"><label>Double-Opt-in-Vorlage</label><div><input type="text" name="brevo_doi_template_id" value="{{ audiocfg.doi }}" style="max-width:120px"><div class="hint">Nummer der Bestätigungs-Vorlage in Brevo (muss den Platzhalter {{ '{{ doubleoptin }}' }} enthalten).</div></div></div>
 <div class="row"><label>Pro Besucher und Tag</label><input type="text" name="audio_limit_visitor" value="{{ audiocfg.per_visitor }}" style="max-width:120px"></div>
 <div class="row"><label>Insgesamt pro Tag</label><input type="text" name="audio_limit_total" value="{{ audiocfg.total }}" style="max-width:120px"></div>
-<div class="btns"><button class="btn primary">Speichern</button></div></form></div>{% endif %}
+<div class="btns"><button class="btn primary">Speichern</button></div></form>
+{% if audiojobs %}<h3>Letzte Audio-Aufträge</h3><table><tr><th>Nr.</th><th>Zeit</th><th>Status</th><th>Frage</th><th>Fehler</th></tr>
+{% for j in audiojobs %}<tr><td>{{ j.id }}</td><td>{{ j.created.strftime('%d.%m. %H:%M') }}</td><td>{{ j.status }}</td><td>{{ j.question[:60] }}</td><td>{{ (j.error or j.mail_error)[:200] }}</td></tr>{% endfor %}</table>{% endif %}</div>{% endif %}
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
 {% endblock %}
