@@ -83,15 +83,15 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 var f=document.getElementById("mp-form");if(!f)return;
 var q=document.getElementById("mp-q"),em=document.getElementById("mp-mail"),c=document.getElementById("mp-consent"),nl=document.getElementById("mp-nl"),trap=document.getElementById("mp-trap"),send=document.getElementById("mp-send"),msg=document.getElementById("mp-msg");
 [].forEach.call(document.querySelectorAll(".mp-sug button"),function(b){b.addEventListener("click",function(){q.value=b.getAttribute("data-q");q.focus();});});
-function say(t,err){msg.textContent=t;msg.className="mp-msg"+(err?" err":"");}
+function say(t,err,busy){msg.textContent=t;msg.className="mp-msg"+(err?" err":"")+(busy?" ps-busy":"");}
 f.addEventListener("submit",function(e){e.preventDefault();
 if(q.value.trim().length<3){say("Bitte stelle zuerst eine Frage.",true);q.focus();return;}
 if(!em.value||em.value.indexOf("@")<1){say("Bitte gib eine gültige E-Mail-Adresse ein.",true);em.focus();return;}
 if(!c.checked){say("Bitte bestätige den Datenschutzhinweis.",true);return;}
-send.disabled=true;say("Einen Moment …");
+send.disabled=true;say("Einen Moment …",false,true);
 fetch("/api/audio-auftrag",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value.trim(),email:em.value.trim(),consent:c.checked,newsletter:!!(nl&&nl.checked),website:trap.value})})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
-.then(function(x){if(x.ok){say(x.j.message||"Danke.");q.disabled=true;em.disabled=true;}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
+.then(function(x){if(x.ok){say(x.j.message||"Danke.",false,true);q.disabled=true;em.disabled=true;}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
 .catch(function(){say("Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal.",true);send.disabled=false;});
 });})();</script>{% endif %}
 {% endblock %}
