@@ -52,3 +52,13 @@ def _refresh_legal_copy():
         if s and norm(s.value) == norm(DATENSCHUTZ_ALT):
             db.delete(s)
             db.commit()
+        # Steinbeis ist nicht mehr Anbieter: Impressum und Verantwortlicher lauten auf die Privatperson.
+        imp = db.get(Setting, "impressum")
+        if imp and "Steinbeis" in imp.value:
+            db.delete(imp)
+        ds = db.get(Setting, "datenschutz")
+        if ds and "Steinbeis" in ds.value:
+            ds.value = ds.value.replace(
+                "Steinbeis Transferzentrum Digitale Medien und Kommunikation, Leitung Prof. Dr. Gerald Lembke, Johannisbeerweg 13, 69469 Weinheim, E-Mail: Gerald.Lembke@learnact.eu. Rechtsträger ist die Steinbeis GmbH & Co. KG für Technologietransfer, Adornostraße 8, 70599 Stuttgart.",
+                "Prof. Dr. Gerald Lembke, Johannisbeerweg 13, 69469 Weinheim, E-Mail: Gerald.Lembke@learnact.eu.")
+        db.commit()
