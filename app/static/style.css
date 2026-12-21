@@ -223,3 +223,5 @@ body.pub .faq .stamp{border-color:#171b3a}
 /* Kapitel nummeriert */
 .public ol.chapters{padding-left:34px}.public ol.chapters li{margin:4px 0;padding-left:4px}
 .public ol.chapters li::marker{color:var(--accent,#26346e);font-weight:700}
+
+@media(prefers-color-scheme:dark){body.pub .micbtn{background:#171b3a;border-color:#9db4ff;color:#fff}body.pub #fq-sug li a.hl{background:#2a3060}body.pub #fq-sug .sug-h{color:#a3abd0}}

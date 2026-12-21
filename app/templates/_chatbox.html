@@ -1,6 +1,7 @@
 {% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">
-<h2>Frag die Podcasts</h2>
-<p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
+{% if chat_mode == "fragen" %}<h2>Antwort finden oder neue Frage stellen</h2>
+<p class="mut">Beim Tippen erscheinen passende fertige Antworten dieser Seite. Mit „Fragen“ beantwortet die KI auch ganz neue Fragen aus den Gesprächen, mit Link zur Folge.</p>{% else %}<h2>Frag die Podcasts</h2>
+<p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>{% endif %}
 <div class="chat-log" id="chat-log" aria-live="polite"></div>
 <div class="chat-sug" id="chat-sug"></div>
 <form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
