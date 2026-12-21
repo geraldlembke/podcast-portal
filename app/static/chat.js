@@ -40,11 +40,11 @@
     var msg = el("p", "mut"); msg.setAttribute("role", "status"); f.appendChild(msg);
     btn.addEventListener("click", function () { f.hidden = !f.hidden; if (!f.hidden) em.focus(); });
     f.addEventListener("submit", function (e) {
-      e.preventDefault(); send.disabled = true; msg.textContent = "Einen Moment …";
+      e.preventDefault(); send.disabled = true; msg.textContent = "Einen Moment …"; msg.classList.add("ps-busy");
       fetch("/api/audio-auftrag", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, email: em.value, consent: consent.checked, newsletter: !!(nl && nl.checked), website: trap.value})})
         .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
-        .then(function (x) { if (x.ok) { msg.textContent = x.j.message || "Danke."; em.disabled = true; } else { msg.textContent = x.j.error || "Das hat leider nicht geklappt."; send.disabled = false; } })
-        .catch(function () { msg.textContent = "Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal."; send.disabled = false; });
+        .then(function (x) { if (x.ok) { msg.textContent = x.j.message || "Danke."; em.disabled = true; } else { msg.classList.remove("ps-busy"); msg.textContent = x.j.error || "Das hat leider nicht geklappt."; send.disabled = false; } })
+        .catch(function () { msg.classList.remove("ps-busy"); msg.textContent = "Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal."; send.disabled = false; });
     });
     wrap.appendChild(f); return wrap;
   }
