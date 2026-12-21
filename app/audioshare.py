@@ -58,6 +58,15 @@ def delete_contact(key: str, email: str):
 
 
 def newsletter_optin(key: str, email: str, list_id: int, template_id: int, redirect: str):
+    """Schickt die Bestätigungsmail nur, wenn die Adresse noch nicht im Newsletter steht."""
+    from urllib.parse import quote
+    c = _brevo(key, "GET", "/contacts/" + quote(email, safe=""))
+    if c.status_code == 200:
+        try:
+            if list_id in (c.json().get("listIds") or []):
+                return
+        except ValueError:
+            pass
     r = _brevo(key, "POST", "/contacts/doubleOptinConfirmation",
                {"email": email, "includeListIds": [list_id], "templateId": template_id, "redirectionUrl": redirect})
     if r.status_code >= 400:
