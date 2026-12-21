@@ -1,4 +1,5 @@
-{% extends "public_base.html" %}{% block content %}
+{% extends "public_base.html" %}{% set accent = pod_color(podcast.slug) %}{% block content %}
+<div class="acc podpage" style="--accent:{{ accent }}">
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a> › Folgen aus {{ year }}</nav>
 <h1>{{ podcast.title }}: Folgen aus {{ year }}</h1>
 <p class="mut">{{ episodes|length }} Folgen mit Beschreibung, Kapiteln und Transkript.</p>
@@ -7,4 +8,5 @@
 {% if e.segments %}<a class="small" href="/p/{{ podcast.slug }}/{{ e.permalink }}#transkript">Transkript lesen</a>{% endif %}</article>{% endfor %}
 <h2>Weitere Jahre</h2><ul class="eplist">{% for y, n in years if y != year %}<li><a href="/p/{{ podcast.slug }}/archiv/{{ y }}">Folgen aus {{ y }}</a> <span class="mut">· {{ n }} Folgen</span></li>{% endfor %}</ul>
 <p><a href="/p/{{ podcast.slug }}">Zurück zu {{ podcast.title }}</a></p>
+</div>
 {% endblock %}

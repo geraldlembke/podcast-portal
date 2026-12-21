@@ -125,3 +125,12 @@ COLORS = {"kuenstliche-intelligenz": "#2563eb", "digitale-transformation": "#7c3
 
 def color(slug: str) -> str:
     return COLORS.get(slug, "#64748b")
+
+
+# Farben der vier Podcasts: kräftig und gut unterscheidbar (Fortschrittslinie, Kacheln, Podcast- und Folgenseiten)
+POD_COLORS = {"profcast-die-digitalitaets-werkstatt": "#2563ff", "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher": "#ff8a00",
+              "tuerspalt": "#ff2d87", "x-change-gerald-s-world": "#00b8a9"}
+
+
+def pod_color(slug: str) -> str:
+    return POD_COLORS.get(slug, "#64748b")
