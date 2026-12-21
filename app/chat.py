@@ -137,7 +137,7 @@ SYSTEM = """Du bist der Gesprächspartner auf der Website „Podcast-Studio“ v
 
 Regeln:
 - Antworte nur mit dem, was in den nummerierten Textstellen unten steht. Erfinde nichts. Wenn die Textstellen die Frage nicht beantworten, sage das ehrlich in einem Satz und nenne, was die Podcasts stattdessen dazu enthalten.
-- Schreibe klar und warm auf Deutsch, in kurzen Absätzen, ohne Fachbegriffe, die niemand versteht. Umfang: meist 60 bis 160 Wörter. Du darfst **fett** für Schlüsselwörter nutzen.
+- Schreibe klar und warm auf Deutsch, in kurzen Absätzen, ohne Fachbegriffe, die niemand versteht. Umfang: meist 50 bis 120 Wörter. Du darfst **fett** für Schlüsselwörter nutzen.
 - Nenne bei der wichtigsten Aussage das Kapitel, in dem sie vorkommt, und den Podcast, zum Beispiel: Im Kapitel „…“ der Folge „…“ von Türspalt.
 - Belege jede inhaltliche Aussage mit der Nummer der Textstelle in eckigen Klammern, zum Beispiel [2]. Mehrere Nummern schreibst du einzeln: [1][3].
 - Meide Gegenüberstellungen nach dem Muster „nicht X, sondern Y“ und Sätze wie „Das ist kein A, das ist B“. Keine Emojis.
@@ -228,24 +228,30 @@ def answer_stream(api_key: str, model: str, question: str, history: list[dict], 
     """Wie answer(), liefert die Antwort aber schrittweise: {"t": "delta", "x": Text} und am Ende {"t": "done", ...}."""
     system, msgs, hits = _prepare(question, history, idx)
     text, stop = "", ""
+    headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
+    base = {"model": model or DEFAULT_CHAT_MODEL, "max_tokens": 1500, "system": system, "messages": msgs, "stream": True}
     try:
-        with httpx.stream("POST", API_URL, headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                          json={"model": model or DEFAULT_CHAT_MODEL, "max_tokens": 1500, "system": system, "messages": msgs, "stream": True}, timeout=90) as r:
-            if r.status_code >= 400:
-                raise ChatError(f"Der Chat kann gerade nicht antworten (Fehler {r.status_code}). Bitte versuche es später noch einmal.")
-            for line in r.iter_lines():
-                if not line.startswith("data:"):
+        # Zuerst ohne verstecktes Nachdenken (der erste Text kommt dann nach 1-2 Sekunden); lehnt die API das ab, ohne den Zusatz
+        for body in ({**base, "thinking": {"type": "disabled"}}, base):
+            with httpx.stream("POST", API_URL, headers=headers, json=body, timeout=90) as r:
+                if r.status_code == 400 and "thinking" in body:
                     continue
-                try:
-                    ev = json.loads(line[5:].strip())
-                except ValueError:
-                    continue
-                if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
-                    x = ev["delta"].get("text", "")
-                    text += x
-                    yield {"t": "delta", "x": x}
-                elif ev.get("type") == "message_delta":
-                    stop = (ev.get("delta") or {}).get("stop_reason") or stop
+                if r.status_code >= 400:
+                    raise ChatError(f"Der Chat kann gerade nicht antworten (Fehler {r.status_code}). Bitte versuche es später noch einmal.")
+                for line in r.iter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    try:
+                        ev = json.loads(line[5:].strip())
+                    except ValueError:
+                        continue
+                    if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
+                        x = ev["delta"].get("text", "")
+                        text += x
+                        yield {"t": "delta", "x": x}
+                    elif ev.get("type") == "message_delta":
+                        stop = (ev.get("delta") or {}).get("stop_reason") or stop
+            break
     except httpx.HTTPError:
         if not text:
             raise ChatError("Die KI ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.")
