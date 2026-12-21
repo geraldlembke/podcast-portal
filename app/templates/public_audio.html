@@ -1,0 +1,29 @@
+{% extends "public_base.html" %}{% block content %}
+<style>
+.au-card{position:relative;background:linear-gradient(135deg,#151d44,#26346e 60%,#3a2a7a);color:#fff;border-radius:20px;padding:34px 24px 26px;margin:6px 0 22px;overflow:hidden}
+.au-card:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#2563ff 0 25%,#ff8a00 25% 50%,#ff2d87 50% 75%,#00b8a9 75%)}
+.au-kicker{margin:0 0 6px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#ffd77a;font-weight:700}
+body.pub .au-card h1{margin:0 0 10px;font-size:30px;line-height:1.15;color:#fff}
+.au-q{margin:0 0 18px;font-size:18px;color:#e4e8fb}
+.au-card audio{width:100%;height:54px}
+.au-dl{display:inline-block;margin-top:12px;color:#ffd77a!important;font-size:15px}
+.au-box{background:#fff;border-radius:16px;padding:20px 22px;margin:0 0 18px;color:#151d44;border-top:5px solid var(--c)}
+body.pub .au-box h2{margin:0 0 8px;font-size:21px;color:#151d44}
+.au-box p{margin:0;line-height:1.6;color:#3b4468}
+.au-cta{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 26px}
+.au-cta a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:#151d44;color:#fff!important;text-decoration:none!important;font-weight:700}
+.au-cta a.alt{background:#ffb400;color:#151d44!important}
+</style>
+<section class="au-card" aria-label="Dein MyPodcast">
+<p class="au-kicker">MyPodcast</p>
+<h1>Dein persönlicher Podcast</h1>
+<p class="au-q">Deine Frage: „{{ job.question }}“</p>
+<audio controls preload="metadata" src="/audio/{{ job.token }}.mp3">Dein Browser kann die Audio-Datei nicht abspielen.</audio>
+<a class="au-dl" href="/audio/{{ job.token }}.mp3" download>MP3 herunterladen</a>
+</section>
+{% if job.summary %}<section class="au-box" style="--c:#2563ff"><h2>Die Zusammenfassung zum Mitlesen</h2><p>{{ job.summary }}</p></section>{% endif %}
+{% if job.advice %}<section class="au-box" style="--c:#ff8a00"><h2>Meine Empfehlung für dein Unternehmen</h2><p>{{ job.advice }}</p></section>{% endif %}
+{% if srcs %}<section class="au-box" style="--c:#00b8a9"><h2>Die Folgen zu deiner Frage</h2><ul style="margin:0;padding-left:20px;line-height:1.7">{% for x in srcs %}<li><a href="{{ x.url }}">{{ x.title }}</a> <span class="mut">({{ x.podcast }})</span></li>{% endfor %}</ul></section>{% endif %}
+<p class="mut">Die Zusammenfassung entsteht mit KI aus den Texten der Folgen und kann Fehler enthalten. Die Folge ist die verlässliche Quelle. Diese Seite und die Datei gelten 30 Tage.</p>
+<div class="au-cta"><a class="alt" href="/mypodcast">Noch eine Frage stellen</a><a href="https://keynote.gerald-lembke.de" rel="noopener">Vortrag oder Beratung anfragen</a></div>
+{% endblock %}

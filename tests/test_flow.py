@@ -881,3 +881,23 @@ def test_99_audio_worker_ablauf(c, monkeypatch):
     r = c.post(f"/api/audio-jobs/{jid}/result", headers=h, content=b"ID3" + b"x" * 3000)
     assert r.json() == {"ok": True, "mailed": True} and sent
     assert c.get("/audio/tokabc.mp3").status_code == 200
+
+
+def test_100_audio_hoerseite(c):
+    _enable(c)
+    from app.models import AudioJob
+    from app.db import SessionLocal
+    from app import main
+    with SessionLocal() as db:
+        from app.models import Episode
+        import json as _j
+        e0 = db.query(Episode).filter(Episode.permalink != "").first()
+        db.add(AudioJob(token="hoertok", email="x@example.de", question="Wie starte ich mit KI?", summary="Kurz gesagt.", advice="Meine Empfehlung für dein Unternehmen: Fang klein an.", status="done",
+                        clips=_j.dumps([{"eid": e0.id, "start": 12.0, "end": 30.0, "title": "T", "podcast": "P"}])))
+        db.commit()
+    assert c.get("/audio/hoertok").status_code == 404  # Datei fehlt noch
+    (main.AUDIO_DIR / "hoertok.mp3").write_bytes(b"x" * 3000)
+    r = c.get("/audio/hoertok")
+    assert r.status_code == 200 and "<audio" in r.text and "Fang klein an" in r.text and "noindex" in r.text
+    assert c.get("/audio/hoertok.mp3").status_code == 200 and "Die Folgen zu deiner Frage" in r.text and "#t=12" in r.text
+    assert c.get("/audio/gibtsnicht").status_code == 404

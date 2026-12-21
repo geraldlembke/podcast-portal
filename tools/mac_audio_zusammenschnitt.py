@@ -53,6 +53,12 @@ def build(job, tmp: Path) -> bytes:
         ff("-ss", str(c["start"]), "-to", str(c["end"]), "-i", str(src), "-af", "afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.4" % max(0.1, c["end"] - c["start"] - 0.4),
            "-ac", "1", "-ar", "44100", str(w))
         parts += [gap, w]
+    if job.get("outro_url"):  # Handlungsempfehlung und Werbeslot, gesprochen; ältere Aufträge haben keinen
+        outro = tmp / "outro.mp3"
+        download(job["outro_url"], outro)
+        w = tmp / "pend.wav"
+        ff("-i", str(outro), "-ac", "1", "-ar", "44100", str(w))
+        parts += [gap, w]
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
     out = tmp / "out.mp3"
