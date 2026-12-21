@@ -61,6 +61,16 @@ def _startup():
         for e in db.scalars(select(Episode).where(Episode.transcript_status == "processing")):
             e.transcript_status = "error"
         db.commit()
+        # Einmalig (20.12.2026): neuer Text auf der Über-Seite auch dort, wo der alte Standardtext in den Einstellungen gespeichert ist
+        if not db.get(Setting, "about_text_v1"):
+            s = db.get(Setting, "site_about")
+            if s and s.value:
+                alt = ("Das Podcast-Studio ist die Website mit den Podcasts von Prof. Dr. Gerald Lembke. Er ist Professor an der DHBW Mannheim, "
+                       "leitet das Steinbeis Transferzentrum Digitale Medien und Kommunikation in Weinheim und arbeitet seit über 35 Jahren mit digitalen Medien.")
+                neu = DEFAULT_ABOUT.split("\n", 2)[1]
+                s.value = s.value.replace(alt, neu).replace("Welche Themen gibt es?\nDie Podcasts behandeln ", "Welche Themen gibt es?\nDie Podcastthemen behandeln ")
+            db.add(Setting(key="about_text_v1", value="1"))
+            db.commit()
         # Einmalig: Standard-Organisationen anlegen (nur wenn schon ein Konto existiert)
         if db.scalar(select(func.count()).select_from(User)) and not db.get(Setting, "seed_orgs_v1"):
             have = {o.name.lower() for o in db.scalars(select(Organization))}
