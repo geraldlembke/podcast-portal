@@ -713,7 +713,7 @@ def test_17_sammelseiten(c):
     try:
         f2 = c.get("/fragen").text
         assert "Eine gute Frage ist offen und führt zum Kern." in f2 and "Woran erkenne ich eine gute Podcast-Frage?" in f2
-        assert "FAQPage" in f2 and "acceptedAnswer" in f2 and "Anhören ab " in f2 and "Dazu halte ich auch Vorträge" in f2
+        assert "FAQPage" in f2 and "acceptedAnswer" in f2 and "Ganze Folge ab " in f2 and "class=\"probe\"" in f2 and "Dazu halte ich auch Vorträge" in f2
         assert "Weitere Fragen ohne Kurzantwort" in f2  # andere Folgen haben die Frage ohne Antwort
         import re as _re
         qid = _re.search(r'id="f-(\w+)"', f2).group(1)
