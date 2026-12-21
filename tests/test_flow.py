@@ -728,6 +728,6 @@ def test_17_sammelseiten(c):
     hubs.ARCHIVE_ABOVE, hubs.RECENT = 0, 1
     try:
         p = c.get(f"/p/{slug}").text
-        assert "Neueste Folgen" in p and f"/p/{slug}/archiv/{year}" in p
+        assert "Folgen in chronologischer Reihenfolge" in p and f"/p/{slug}/archiv/{year}" in p
     finally:
         hubs.ARCHIVE_ABOVE, hubs.RECENT = old_a, old_r
