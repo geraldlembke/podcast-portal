@@ -1,6 +1,5 @@
 {% extends "public_base.html" %}{% block content %}
 <style>
-main.public{max-width:1000px}
 .mp-hero{display:grid;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#151d44,#26346e 60%,#3a2a7a);color:#fff;margin:6px 0 18px;position:relative}
 .mp-hero:before,.mp-order:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#2563ff 0 25%,#ff8a00 25% 50%,#ff2d87 50% 75%,#00b8a9 75%)}
 .mp-hero-img img{display:block;width:100%;height:100%;max-height:300px;object-fit:cover;object-position:50% 22%}
@@ -48,6 +47,11 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 <div class="mp-pills"><span>Gesprochen</span><span>Mit Originalstimmen</span><span>Per E-Mail</span><span>Kostenlos</span></div>
 {% if audio_on %}<a class="mp-go" href="#bestellen">Meinen Podcast erstellen</a>{% endif %}</div>
 </section>
+<section class="mp-steps" aria-label="So funktioniert MyPodcast">
+<div class="mp-step" style="--c:#2563ff"><b class="n">1</b><h3>Frage stellen</h3><p>Du schreibst deine Frage in eigenen Worten. Alles, was dich im Beruf oder im Alltag mit Digitalisierung und KI beschäftigt, passt hinein.</p></div>
+<div class="mp-step" style="--c:#ff8a00"><b class="n">2</b><h3>Gespräche durchsuchen</h3><p>Die KI sucht in den Transkripten aller Folgen die Stellen, die deine Frage am direktesten beantworten.</p></div>
+<div class="mp-step" style="--c:#00b8a9"><b class="n">3</b><h3>Audio per E-Mail</h3><p>Nach wenigen Minuten liegt dein Podcast im Postfach: erst die gesprochene Zusammenfassung, dann die Originalstellen.</p></div>
+</section>
 {% if audio_on %}<section class="mp-order" id="bestellen" aria-label="MyPodcast bestellen">
 <h2>Dein Podcast zu deiner Frage</h2>
 <p>Schreibe auf, was dich beschäftigt. Je genauer die Frage, desto besser passen die Stellen aus den Gesprächen.</p>
@@ -64,11 +68,6 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 <p class="mp-msg" id="mp-msg" role="status" aria-live="polite"></p>
 </form>
 </section>{% endif %}
-<section class="mp-steps" aria-label="So funktioniert MyPodcast">
-<div class="mp-step" style="--c:#2563ff"><b class="n">1</b><h3>Frage stellen</h3><p>Du schreibst deine Frage in eigenen Worten. Alles, was dich im Beruf oder im Alltag mit Digitalisierung und KI beschäftigt, passt hinein.</p></div>
-<div class="mp-step" style="--c:#ff8a00"><b class="n">2</b><h3>Gespräche durchsuchen</h3><p>Die KI sucht in den Transkripten aller Folgen die Stellen, die deine Frage am direktesten beantworten.</p></div>
-<div class="mp-step" style="--c:#00b8a9"><b class="n">3</b><h3>Audio per E-Mail</h3><p>Nach wenigen Minuten liegt dein Podcast im Postfach: erst die gesprochene Zusammenfassung, dann die Originalstellen.</p></div>
-</section>
 <section class="mp-info" aria-label="Das bekommst du">
 <h2>Das bekommst du</h2>
 <ul><li>Eine kurze Zusammenfassung zu deiner Frage, gesprochen mit einer KI-Stimme, die Geralds Stimme nachbildet.</li>
