@@ -59,7 +59,7 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 <input type="email" id="mp-mail" maxlength="200" placeholder="name@beispiel.de" required>
 <input class="mp-trap" type="text" id="mp-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="mp-chk"><input type="checkbox" id="mp-consent" required><span>Ich möchte die Audio-Datei per E-Mail erhalten. Meine Adresse wird dafür gespeichert, wie im <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzhinweis</a> beschrieben (Abschnitt „Audio-Zusammenfassung“).</span></label>
-{% if audio_nl %}<label class="mp-chk"><input type="checkbox" id="mp-nl"><span>Ich möchte zusätzlich den Newsletter erhalten. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.</span></label>{% endif %}
+{% if audio_nl %}<label class="mp-chk"><input type="checkbox" id="mp-nl"><span>Ich möchte zusätzlich alle sechs Wochen über neue Podcasts informiert werden. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.</span></label>{% endif %}
 <button class="mp-send" type="submit" id="mp-send">Meinen Podcast erstellen</button>
 <p class="mp-msg" id="mp-msg" role="status" aria-live="polite"></p>
 </form>
