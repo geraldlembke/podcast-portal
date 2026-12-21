@@ -52,5 +52,20 @@
 <div class="row"><label>Fragen insgesamt pro Tag</label><div><input type="text" name="chat_limit_total" value="{{ chatcfg.total }}" style="max-width:120px"><div class="hint">0 bedeutet kein Limit.</div></div></div>
 <div class="row"><label>Beispielfragen</label><div><textarea name="chat_suggestions" rows="5">{{ chatcfg.suggestions_text }}</textarea><div class="hint">Eine Frage pro Zeile. Sie erscheinen als Knöpfe über dem Eingabefeld.</div></div></div>
 <div class="btns"><button class="btn primary">Speichern</button></div></form></div>{% endif %}
+{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Audio-Zusammenfassung zur KI-Suche</h2>
+<p>Besucher können zu einer Antwort der KI-Suche eine Audio-Datei per E-Mail anfordern: gesprochene Zusammenfassung (ElevenLabs) plus Originalausschnitte aus den Folgen. Das Zusammenschneiden übernimmt der Mac Mini mit dem Skript tools/mac_audio_zusammenschnitt.py. Die Funktion läuft erst, wenn Anthropic-, ElevenLabs- und Brevo-Schlüssel sowie die Absenderadresse eingetragen sind. Leere Schlüsselfelder lassen den gespeicherten Schlüssel unverändert.</p>
+<form method="post" action="/einstellungen/audio">
+<div class="row"><label></label><label style="font-weight:normal"><input type="checkbox" name="audio_enabled" value="1" {{ 'checked' if audiocfg.on }}> Audio-Zusammenfassung anbieten</label></div>
+<div class="row"><label>ElevenLabs-Schlüssel</label><input type="password" name="elevenlabs_api_key" autocomplete="off" placeholder="{{ 'gespeichert' if audiocfg.has_eleven else 'Schlüssel eintragen' }}"></div>
+<div class="row"><label>Stimme (Voice-ID)</label><div><input type="text" name="elevenlabs_voice_id" value="{{ audiocfg.voice }}"><div class="hint">Standard: Gerald Referenz Okt 2026.</div></div></div>
+<div class="row"><label>Brevo-API-Schlüssel</label><input type="password" name="brevo_api_key" autocomplete="off" placeholder="{{ 'gespeichert' if audiocfg.has_brevo else 'Schlüssel eintragen' }}"></div>
+<div class="row"><label>Absender-Adresse</label><div><input type="text" name="brevo_sender_email" value="{{ audiocfg.sender }}"><div class="hint">Muss in Brevo als Absender bestätigt sein.</div></div></div>
+<div class="row"><label>Absender-Name</label><input type="text" name="brevo_sender_name" value="{{ audiocfg.sender_name }}"></div>
+<div class="row"><label>Brevo-Liste „Podcast“</label><input type="text" name="brevo_list_id" value="{{ audiocfg.list }}" style="max-width:120px"></div>
+<div class="row"><label>Newsletter-Liste</label><div><input type="text" name="brevo_newsletter_list_id" value="{{ audiocfg.nl_list }}" style="max-width:120px"><div class="hint">Nummer der Brevo-Liste für den Newsletter. Zusammen mit der Vorlage unten schaltet sie das Newsletter-Häkchen frei.</div></div></div>
+<div class="row"><label>Double-Opt-in-Vorlage</label><div><input type="text" name="brevo_doi_template_id" value="{{ audiocfg.doi }}" style="max-width:120px"><div class="hint">Nummer der Bestätigungs-Vorlage in Brevo (muss den Platzhalter {{ '{{ doubleoptin }}' }} enthalten).</div></div></div>
+<div class="row"><label>Pro Besucher und Tag</label><input type="text" name="audio_limit_visitor" value="{{ audiocfg.per_visitor }}" style="max-width:120px"></div>
+<div class="row"><label>Insgesamt pro Tag</label><input type="text" name="audio_limit_total" value="{{ audiocfg.total }}" style="max-width:120px"></div>
+<div class="btns"><button class="btn primary">Speichern</button></div></form></div>{% endif %}
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
 {% endblock %}

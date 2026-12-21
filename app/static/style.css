@@ -233,3 +233,5 @@ body.pub .faq .stamp{border-color:#171b3a}
 #ps-hinweis button.ok{background:#2a3670;color:#fff}
 body.pub.dark #ps-hinweis,html[data-theme=dark] #ps-hinweis{background:#1b2150;color:#e7eaf8;border-color:#3a4585}
 @media(prefers-color-scheme:dark){#ps-hinweis{background:#1b2150;color:#e7eaf8;border-color:#3a4585}#ps-hinweis a{color:#aab6f5}#ps-hinweis button{background:#1b2150;color:#e7eaf8;border-color:#aab6f5}#ps-hinweis button.ok{background:#aab6f5;color:#1b2150}}
+
+.chat-audio{margin:10px 4px 0}.chat-audio-form{margin-top:8px;display:grid;gap:8px;max-width:520px;position:relative}.chat-audio-form input[type=email]{padding:10px 12px;border:1px solid #c9c9c9;border-radius:10px;font:inherit}.chat-audio-chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.chat-audio-chk input{margin-top:3px}.chat-audio-form[hidden]{display:none}

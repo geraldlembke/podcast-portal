@@ -248,3 +248,23 @@ class Event(Base):
     ref_host: Mapped[str] = mapped_column(String(80), default="")
     device: Mapped[str] = mapped_column(String(10), default="")
     browser: Mapped[str] = mapped_column(String(20), default="")
+
+
+class AudioJob(Base):
+    """Auftrag für eine Audio-Zusammenfassung zu einer Frage: gesprochener Text plus Originalausschnitte aus den Folgen."""
+    __tablename__ = "audio_jobs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token: Mapped[str] = mapped_column(String(60), unique=True)
+    email: Mapped[str] = mapped_column(String(200), default="")
+    question: Mapped[str] = mapped_column(String(600), default="")
+    summary: Mapped[str] = mapped_column(Text, default="")
+    clips: Mapped[str] = mapped_column(Text, default="[]")
+    status: Mapped[str] = mapped_column(String(20), default="planning")  # planning, pending, processing, done, failed, expired
+    newsletter: Mapped[bool] = mapped_column(Boolean, default=False)
+    visitor: Mapped[str] = mapped_column(String(64), default="")
+    error: Mapped[str] = mapped_column(Text, default="")
+    mail_error: Mapped[str] = mapped_column(Text, default="")
+    created: Mapped[datetime] = mapped_column(DateTime, default=now)
+    claimed: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    done_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    mailed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

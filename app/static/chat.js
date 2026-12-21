@@ -26,7 +26,30 @@
 
   function addUser(t) { var m = el("div", "msg user"); m.appendChild(el("div", "bubble", t)); log.appendChild(m); m.scrollIntoView({block: "nearest"}); }
 
-  function addBot(res) {
+  function audioBlock(q) {
+    var wrap = el("div", "chat-audio");
+    var btn = el("button", "chip", "Als Audio zusammenfassen"); btn.type = "button"; wrap.appendChild(btn);
+    var f = el("form", "chat-audio-form"); f.hidden = true; f.setAttribute("autocomplete", "off");
+    f.appendChild(el("p", "mut", "Du bekommst eine kurze gesprochene Zusammenfassung und die passenden Originalstellen aus den Gesprächen als Audio-Datei per E-Mail."));
+    var em = el("input"); em.type = "email"; em.required = true; em.maxLength = 200; em.placeholder = "Deine E-Mail-Adresse"; em.setAttribute("aria-label", "Deine E-Mail-Adresse"); f.appendChild(em);
+    var trap = el("input"); trap.type = "text"; trap.name = "website"; trap.tabIndex = -1; trap.setAttribute("autocomplete", "off"); trap.setAttribute("aria-hidden", "true"); trap.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0"; f.appendChild(trap);
+    function check(label, req) { var l = el("label", "chat-audio-chk"); var c = el("input"); c.type = "checkbox"; c.required = !!req; l.appendChild(c); var sp = el("span"); sp.innerHTML = label; l.appendChild(sp); f.appendChild(l); return c; }
+    var consent = check("Ich möchte die Audio-Datei per E-Mail erhalten. Meine Adresse wird dafür gespeichert, wie im <a href=\"/datenschutz\" target=\"_blank\" rel=\"noopener\">Datenschutzhinweis</a> beschrieben (Abschnitt „Audio-Zusammenfassung“).", true);
+    var nl = box.getAttribute("data-audio-nl") ? check("Ich möchte zusätzlich den Newsletter erhalten. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.", false) : null;
+    var send = el("button", "chip", "Audio anfordern"); send.type = "submit"; f.appendChild(send);
+    var msg = el("p", "mut"); msg.setAttribute("role", "status"); f.appendChild(msg);
+    btn.addEventListener("click", function () { f.hidden = !f.hidden; if (!f.hidden) em.focus(); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); send.disabled = true; msg.textContent = "Einen Moment …";
+      fetch("/api/audio-auftrag", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, email: em.value, consent: consent.checked, newsletter: !!(nl && nl.checked), website: trap.value})})
+        .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
+        .then(function (x) { if (x.ok) { msg.textContent = x.j.message || "Danke."; em.disabled = true; } else { msg.textContent = x.j.error || "Das hat leider nicht geklappt."; send.disabled = false; } })
+        .catch(function () { msg.textContent = "Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal."; send.disabled = false; });
+    });
+    wrap.appendChild(f); return wrap;
+  }
+
+  function addBot(res, q) {
     var m = el("div", "msg bot"), b = el("div", "bubble"); richText(b, res.answer || "Dazu habe ich in den Gesprächen nichts gefunden.", res.sources); m.appendChild(b);
     if (res.sources && res.sources.length) {
       var src = el("div", "chat-src"); src.appendChild(el("strong", null, "Fundstellen"));
@@ -50,6 +73,7 @@
       });
       m.appendChild(cards);
     }
+    if (q && box.getAttribute("data-audio") && res.sources && res.sources.length) m.appendChild(audioBlock(q));
     log.appendChild(m); m.scrollIntoView({block: "nearest"});
   }
 
@@ -123,7 +147,7 @@
         if (!x.ok) { addNote(x.j.error || "Das hat leider nicht geklappt.", "err"); setSug(suggestions); return; }
         history.push({role: "user", content: q}, {role: "assistant", content: x.j.answer});
         history = history.slice(-6);
-        addBot(x.j); setSug(x.j.followups && x.j.followups.length ? x.j.followups : suggestions);
+        addBot(x.j, q); setSug(x.j.followups && x.j.followups.length ? x.j.followups : suggestions);
       })
       .catch(function () { wait.remove(); addNote("Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal.", "err"); setSug(suggestions); })
       .then(function () { busy = false; go.disabled = false; input.focus(); });

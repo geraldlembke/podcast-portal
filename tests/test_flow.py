@@ -794,3 +794,80 @@ def test_96_cookie_hinweis(c):
     assert 'id="ps-priv"' in html and "/static/track.js" in html
     js = c.get("/static/track.js").text
     assert "ps-hinweis" in js and "Keine Cookies" in js and "ps-zaehlung" in js
+
+
+def _enable(c):
+    from app import main
+    from app.db import SessionLocal
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    with SessionLocal() as db:
+        for k, v in (("anthropic_api_key", "sk"), ("elevenlabs_api_key", "el"), ("brevo_api_key", "br"), ("brevo_sender_email", "a@b.de")):
+            main.set_setting(db, k, v)
+
+
+def _imp():
+    pass
+
+
+def test_97_audio_auftrag_validierung(c, monkeypatch):
+    _enable(c)
+    from app import main, audioshare
+    from app.models import AudioJob
+    from app.db import SessionLocal
+    import json
+    monkeypatch.setattr(main, "_audio_prepare", lambda jid: None)
+    r = c.post("/api/audio-auftrag", json={"question": "Was ist Glück?", "email": "kaputt", "consent": True})
+    assert r.status_code == 400
+    r = c.post("/api/audio-auftrag", json={"question": "Was ist Glück?", "email": "a@example.de", "consent": False})
+    assert r.status_code == 400
+    r = c.post("/api/audio-auftrag", json={"question": "Was ist Glück?", "email": "a@example.de", "consent": True})
+    assert r.status_code == 200
+    with SessionLocal() as db:
+        assert db.query(AudioJob).count() >= 1
+
+
+def test_98_audio_worker_und_mail(c, monkeypatch):
+    _enable(c)
+    from app import main, audioshare
+    from app.models import AudioJob
+    from app.db import SessionLocal
+    import json
+    sent = []
+    monkeypatch.setattr(audioshare, "send_result", lambda *a: sent.append(a))
+    with SessionLocal() as db:
+        j = AudioJob(token="tok123", email="x@example.de", question="Frage", status="processing", clips="[]")
+        db.add(j)
+        db.commit()
+        jid = j.id
+    assert c.get("/audio/tok123.mp3").status_code == 404
+    from fastapi.testclient import TestClient
+    from app.main import app
+    with TestClient(app, follow_redirects=False, base_url="http://testserver") as v:
+        assert v.post(f"/api/audio-jobs/{jid}/result", content=b"x" * 3000).status_code == 401
+        assert v.get("/api/audio-jobs/next").status_code == 401
+
+
+def test_99_audio_worker_ablauf(c, monkeypatch):
+    from app import main, audioshare
+    from app.models import AudioJob
+    from app.db import SessionLocal
+    from sqlalchemy import select
+    import json
+    _enable(c)
+    sent = []
+    monkeypatch.setattr(audioshare, "send_result", lambda *a: sent.append(a))
+    with SessionLocal() as db:
+        main.set_setting(db, "stats_upload_token", main._token_hash("psu_test"))
+        j = AudioJob(token="tokabc", email="x@example.de", question="Frage", status="pending", summary="s",
+                     clips=json.dumps([{"eid": 5, "start": 1.0, "end": 20.0, "title": "T", "podcast": "P"}]))
+        db.add(j)
+        db.commit()
+        jid = j.id
+    h = {"Authorization": "Bearer psu_test"}
+    n = c.get("/api/audio-jobs/next", headers=h).json()
+    assert n["id"] == jid and n["clips"][0]["audio_url"].endswith("/api/transcribe/5/audio")
+    assert c.get("/api/audio-jobs/next", headers=h).json()["id"] != jid
+    assert c.post(f"/api/audio-jobs/{jid}/result", headers=h, content=b"x" * 100).status_code == 422
+    r = c.post(f"/api/audio-jobs/{jid}/result", headers=h, content=b"ID3" + b"x" * 3000)
+    assert r.json() == {"ok": True, "mailed": True} and sent
+    assert c.get("/audio/tokabc.mp3").status_code == 200
