@@ -86,7 +86,7 @@ class BuildResult:
 def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | None, outro: Path | None,
                   pre: list[Path], mid: list[tuple[Path, float]], post: list[Path],
                   normalize: bool, target: float, bitrate: int, title: str = "", artist: str = "",
-                  keep_main: bool = False) -> BuildResult:
+                  keep_main: bool = False, after_intro: list[Path] | None = None) -> BuildResult:
     workdir.mkdir(parents=True, exist_ok=True)
     main_wav = workdir / "main.wav"
     # keep_main: fertige Folge in ihrer Lautstärke lassen, nur die Zusätze an target anpassen
@@ -103,6 +103,8 @@ def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | Non
         parts.append(Part("pre", prep(s, f"pre{i}")))
     if intro:
         parts.append(Part("intro", prep(intro, "intro")))
+    for i, s in enumerate(after_intro or []):
+        parts.append(Part("pre", prep(s, f"after{i}")))
 
     cuts = sorted([(max(0.0, min(t, main_len)), s) for s, t in mid], key=lambda x: x[0])
     pos = 0.0

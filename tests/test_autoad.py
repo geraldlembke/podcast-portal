@@ -5,7 +5,7 @@ from pathlib import Path
 import app.main as main
 from app import audio, autoad, config
 from app.db import SessionLocal, init_db
-from app.models import Episode, Organization, Podcast, Setting
+from app.models import Asset, Episode, Organization, Podcast, Setting
 
 
 def _noise(path: Path, seconds: float, seed: int, volume: float = 0.3):
@@ -55,6 +55,13 @@ def test_werbung_nach_dem_jingle(tmp_path):
         shutil.copyfile(tmp_path / "jingle.wav", amap[p.auto_ad_jingle_id].path)
         shutil.copyfile(tmp_path / "spot.wav", amap[p.auto_ad_asset_id].path)
         spot = p.auto_ad_asset_id
+        # Standard-Intro und -Outro dürfen an eine fertige Folge nicht noch einmal angehängt werden
+        for kind, src in (("intro", "spot"), ("outro", "spot")):
+            a = Asset(podcast_id=p.id, kind=kind, name=kind, path=str(tmp_path / f"{src}.wav"))
+            db.add(a)
+            db.flush()
+            setattr(p, f"{kind}_asset_id", a.id)
+        db.commit()
 
     done = []
     while (eid := autoad.next_pending()) and len(done) < 5:
@@ -65,12 +72,22 @@ def test_werbung_nach_dem_jingle(tmp_path):
         a, b = db.get(Episode, ids[0]), db.get(Episode, ids[1])
         assert a.auto_ad == spot and b.auto_ad == -spot
         assert a.proc_status == b.proc_status == "done"
-        assert abs(a.duration - 40) < 0.5 and abs(b.duration - 40) < 0.5  # 36 s + 4 s Spot / unverändert 40 s
+        assert abs(a.duration - 40) < 0.5  # 36 s + 4 s Spot, ohne Intro und Outro
+        assert abs(b.duration - 48) < 0.5  # ohne Jingle: 40 s mit Intro und Outro je 4 s, ohne Spot
         assert abs(a.to_final(25.0) - 29.0) < 0.3
-        db.get(Podcast, a.podcast_id).auto_ad_asset_id = 0  # ausschalten: Spot wird wieder entfernt
+        # Rohaufnahme ohne Jingle, Jingle kommt aus dem Intro: Werbung direkt nach dem Intro
+        intro = next(x for x in b.podcast.assets if x.kind == "intro")
+        intro.path = str(tmp_path / "jingle.wav")
+        b.auto_ad = 0
         db.commit()
-    assert autoad.next_pending() == ids[0]
-    main.process_episode(ids[0])
+    main.process_episode(ids[1])
+    with SessionLocal() as db:
+        a, b = db.get(Episode, ids[0]), db.get(Episode, ids[1])
+        assert b.auto_ad == spot and abs(b.duration - 64) < 0.5  # 16 Intro + 4 Spot + 40 + 4 Outro
+        db.get(Podcast, a.podcast_id).auto_ad_asset_id = 0  # ausschalten
+        db.commit()
+    assert autoad.next_pending() is None  # „keine“: vorhandene Folgen werden nicht angefasst
+    main.process_episode(ids[0])  # neu berechnet ohne Werbung, Intro und Outro trotzdem nicht doppelt
     with SessionLocal() as db:
         assert abs(db.get(Episode, ids[0]).duration - 36) < 0.5
     assert autoad.next_pending() is None

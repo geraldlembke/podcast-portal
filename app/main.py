@@ -113,6 +113,7 @@ def _startup():
             db.commit()
     try:
         autoad.seed()
+        autoad.reset_once()
     except Exception as ex:  # die Einrichtung darf den Start nicht verhindern
         print("Einrichtung Werbung nach dem Jingle:", ex, flush=True)
     autoad.start(process_episode)
@@ -966,22 +967,30 @@ def process_episode(eid: int):
             out = config.DATA_DIR / "audio" / "final" / f"{e.guid}.mp3"
             tmp = out.with_suffix(".tmp.mp3")
             normalize, target, keep_main = p.normalize, p.target_lufs, False
-            applied, note = 0, ""
+            applied, note, after_intro = 0, "", []
+            jingle = amap.get(p.auto_ad_jingle_id)
+            cut = autoad.find_jingle_end(Path(e.audio_orig), Path(jingle.path)) if jingle else None
+            if cut is not None:
+                # Der Vorspann steckt schon in der Aufnahme: Die Folge ist fertig produziert,
+                # Intro und Outro werden nicht noch einmal angehängt.
+                intro = outro = None
             if wanted in amap:
-                jingle = amap.get(p.auto_ad_jingle_id)
-                cut = autoad.find_jingle_end(Path(e.audio_orig), Path(jingle.path)) if jingle else None
-                if cut is None:
-                    applied, note = -wanted, " Werbung nicht eingebaut: Jingle am Anfang nicht erkannt."
-                else:
-                    applied, note = wanted, f" Werbung nach dem Jingle bei {fmt_time(cut)}."
+                if cut is not None:
                     if not any(i.asset_id == wanted for i in e.insertions):
                         mid.append((Path(amap[wanted].path), cut))
+                    applied, note = wanted, f" Werbung nach dem Jingle bei {fmt_time(cut)}."
+                elif intro and jingle and autoad.find_jingle_end(intro, Path(jingle.path)) is not None:
+                    after_intro = [Path(amap[wanted].path)]
+                    applied, note = wanted, " Werbung nach dem Intro."
+                else:
+                    applied, note = -wanted, " Werbung nicht eingebaut: Jingle am Anfang nicht erkannt."
+                if applied > 0:
                     loud = float(audio.measure_loudness(Path(e.audio_orig), target)["input_i"])
                     if not normalize or abs(loud - target) <= 3:
                         keep_main, target = True, max(-30.0, min(-9.0, loud))
             res = audio.build_episode(Path(e.audio_orig), tmp, work, intro=intro, outro=outro, pre=pre, mid=mid,
                                       post=post, normalize=normalize, target=target, bitrate=p.bitrate_kbps,
-                                      title=e.title, artist=p.author or p.title, keep_main=keep_main)
+                                      title=e.title, artist=p.author or p.title, keep_main=keep_main, after_intro=after_intro)
             tmp.replace(out)
             e.audio_final, e.duration, e.final_bytes = str(out), res.duration, out.stat().st_size
             e.timeline = json.dumps([{"orig": q.orig_start, "final": q.final_start} for q in res.parts if q.kind == "main"])

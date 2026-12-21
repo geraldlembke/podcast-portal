@@ -67,9 +67,23 @@ def seed() -> None:
         db.commit()
 
 
+def reset_once() -> None:
+    """Einmalig: Der erste Durchlauf hat Intro und Outro doppelt angehängt. Alle Folgen neu berechnen."""
+    from sqlalchemy import update
+    from .db import SessionLocal
+    from .models import Episode, Setting
+    with SessionLocal() as db:
+        if db.get(Setting, "autoad_reset_1"):
+            return
+        db.execute(update(Episode).where(Episode.auto_ad != 0).values(auto_ad=0))
+        db.add(Setting(key="autoad_reset_1", value="1"))
+        db.commit()
+
+
 def next_pending() -> int | None:
-    """Die nächste vorhandene Folge, deren Audiodatei noch nicht zur Einstellung passt."""
-    from sqlalchemy import select, or_, and_, func
+    """Die nächste vorhandene Folge, der die eingestellte Werbung noch fehlt.
+    Bei „keine“ passiert nichts: Bereits eingebaute Werbung bleibt in den alten Folgen."""
+    from sqlalchemy import select, func
     from .db import SessionLocal
     from .models import Episode, Podcast
     wanted = func.coalesce(Podcast.auto_ad_asset_id, 0)
@@ -77,9 +91,8 @@ def next_pending() -> int | None:
         return db.scalar(
             select(Episode.id).join(Podcast, Episode.podcast_id == Podcast.id)
             .where(Episode.proc_status == "done", Episode.audio_orig != "",
-                   or_(and_(wanted > 0, func.coalesce(Episode.auto_ad, 0) != wanted,
-                            func.coalesce(Episode.auto_ad, 0) != -wanted),
-                       and_(wanted == 0, func.coalesce(Episode.auto_ad, 0) > 0)))
+                   wanted > 0, func.coalesce(Episode.auto_ad, 0) != wanted,
+                   func.coalesce(Episode.auto_ad, 0) != -wanted)
             .order_by(Episode.publish_at.desc()).limit(1))
 
 
