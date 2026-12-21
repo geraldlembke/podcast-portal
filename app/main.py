@@ -1467,7 +1467,7 @@ def _audio_prepare(job_id: int):
         cfg = audio_config(db)
         try:
             plan = chatmod.audio_plan(get_setting(db, "anthropic_api_key"), chat_config(db)["model"], j.question, chatmod.get_index(live_podcasts(db)))
-            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], " ".join((audioshare.INTRO_GREETING, plan["summary"], audioshare.INTRO_BRIDGE)))
+            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], " ".join((audioshare.INTRO_GREETING, audioshare.INTRO_SUMMARY_TITLE, plan["summary"], audioshare.INTRO_BRIDGE)))
             (AUDIO_DIR / f"{j.token}-intro.mp3").write_bytes(mp3)
             slot = (get_setting(db, "audio_slot_text") or audioshare.OUTRO_SLOT).strip()
             try:  # Abschluss: Handlungsempfehlung plus Werbeslot; fehlt er, bleibt der Zusammenschnitt ohne
@@ -1573,7 +1573,7 @@ def audio_page(token: str, request: Request, db: Session = Depends(get_db)):
         if e and e.id not in seen and e.podcast and e.permalink:
             seen.add(e.id)
             srcs.append({"title": e.title, "podcast": e.podcast.title, "url": f"/p/{e.podcast.slug}/{e.permalink}#t={int(c.get('start', 0))}"})
-    r = public_render(request, "public_audio.html", db, data, job=j, srcs=srcs)
+    r = public_render(request, "public_audio.html", db, data, job=j, srcs=srcs, summary_text=chatmod.clean_summary(j.summary))
     r.headers["X-Robots-Tag"] = "noindex"
     r.headers["Cache-Control"] = "private, no-store"
     return r

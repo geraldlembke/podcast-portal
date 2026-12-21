@@ -58,3 +58,10 @@ def test_audio_plan_zweiter_versuch(monkeypatch):
     calls = _fake(monkeypatch, ["Hm.", json.dumps({"summary": "Glück entsteht im Alltag. " * 6, "clips": [1]})])
     plan = chat.audio_plan("k", "m", "Was ist Glück", _idx())
     assert len(calls) == 2 and plan["clips"]
+
+
+def test_clean_summary_entfernt_json_reste():
+    from app.chat import clean_summary
+    assert clean_summary('{"summary": "Glück entsteht im Alltag.", "clips": [1]}') == "Glück entsteht im Alltag."
+    assert clean_summary('```json\n{"summary": "Glück entsteht im Alltag. Mehr dazu.') == "Glück entsteht im Alltag. Mehr dazu."
+    assert clean_summary("Ganz normaler Text.") == "Ganz normaler Text."
