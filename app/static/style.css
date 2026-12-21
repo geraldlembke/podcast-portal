@@ -197,3 +197,14 @@ body.pub .tpill:hover{color:#fff}
 .ptile:hover,.ptile:focus-visible{box-shadow:0 14px 30px color-mix(in srgb,var(--accent,#151d44) 45%,transparent)}
 .tcovers a img{box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 55%,transparent)}
 .topicpage .tcovers img{box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+
+/* Kapitel-Zeitleiste */
+.ctl{display:flex;gap:2px;height:16px;margin:2px 0 4px}
+.cseg{display:block;flex:1 1 0;min-width:3px;border-radius:4px;background:color-mix(in srgb,var(--accent,#26346e) 20%,#fff);transition:transform .15s}
+.cseg.past{background:color-mix(in srgb,var(--accent,#26346e) 62%,#fff)}
+.cseg.on{background:linear-gradient(90deg,var(--accent,#26346e) calc(var(--p,0)*100%),color-mix(in srgb,var(--accent,#26346e) 20%,#fff) 0)}
+.cseg:hover,.cseg:focus-visible{background:var(--accent,#26346e);transform:scaleY(1.35);outline:none}
+.ctl-now{min-height:22px;margin-bottom:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.ctl{height:20px}}
+@media(prefers-color-scheme:dark){body.pub .cseg{background:color-mix(in srgb,var(--accent,#9db4ff) 28%,#171b3a)}body.pub .cseg.past{background:color-mix(in srgb,var(--accent,#9db4ff) 65%,#171b3a)}body.pub .cseg.on{background:linear-gradient(90deg,var(--accent,#9db4ff) calc(var(--p,0)*100%),color-mix(in srgb,var(--accent,#9db4ff) 28%,#171b3a) 0)}body.pub .cseg:hover,body.pub .cseg:focus-visible{background:var(--accent,#9db4ff)}}
