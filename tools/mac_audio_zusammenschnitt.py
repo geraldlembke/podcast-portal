@@ -35,12 +35,47 @@ def ff(*args):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
 
 
+MUSIK = Path(__file__).resolve().parent / "musik" / "iron-tower.mp3"  # eigener Song „Iron Tower“, liegt nur auf diesem Mac
+
+
+def dauer(f):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(f)], capture_output=True, text=True, check=True)
+    return float(r.stdout.strip())
+
+
+def mit_musik(speech, out, intro):
+    """Legt den Song unter die Sprache. Einstieg: Musik allein, dann leise unter der Stimme, am Ende ausgeblendet.
+    Abschluss: leise unter der Stimme, nach dem letzten Wort noch einmal laut, dann ausgeblendet."""
+    d = dauer(speech)
+    if intro:
+        lead, tail = 3.5, 2.0
+        total = lead + d + tail
+        vol = "0.12+0.43*clip((%.2f-t)/1.0,0,1)" % (lead - 0.5)
+        sp = "adelay=%d,apad" % int(lead * 1000)
+        ss = "0"
+        fin = ""
+    else:
+        lead, tail = 0.0, 7.0
+        total = d + tail
+        vol = "0.12+0.43*clip((t-%.2f)/1.2,0,1)" % max(0.0, d - 0.3)
+        sp = "apad"
+        ss = "45"
+        fin = "afade=t=in:d=1.0,"
+    fc = ("[1:a]aformat=sample_rates=44100:channel_layouts=mono,%svolume='%s':eval=frame,afade=t=out:st=%.2f:d=2.5[m];"
+          "[0:a]aformat=sample_rates=44100:channel_layouts=mono,%s[s];"
+          "[s][m]amix=inputs=2:duration=longest:normalize=0,atrim=0:%.2f,alimiter=limit=0.95[o]") % (fin, vol, total - 2.5, sp, total)
+    ff("-i", str(speech), "-ss", ss, "-i", str(MUSIK), "-filter_complex", fc, "-map", "[o]", "-ac", "1", "-ar", "44100", str(out))
+
+
 def build(job, tmp: Path) -> bytes:
     parts, cache = [], {}
     intro = tmp / "intro.mp3"
     download(job["intro_url"], intro)
     w = tmp / "p0.wav"
-    ff("-i", str(intro), "-ac", "1", "-ar", "44100", str(w))
+    if MUSIK.exists():
+        mit_musik(intro, w, True)
+    else:
+        ff("-i", str(intro), "-ac", "1", "-ar", "44100", str(w))
     parts.append(w)
     gap = tmp / "gap.wav"
     ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.9", str(gap))
@@ -57,7 +92,10 @@ def build(job, tmp: Path) -> bytes:
         outro = tmp / "outro.mp3"
         download(job["outro_url"], outro)
         w = tmp / "pend.wav"
-        ff("-i", str(outro), "-ac", "1", "-ar", "44100", str(w))
+        if MUSIK.exists():
+            mit_musik(outro, w, False)
+        else:
+            ff("-i", str(outro), "-ac", "1", "-ar", "44100", str(w))
         parts += [gap, w]
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
