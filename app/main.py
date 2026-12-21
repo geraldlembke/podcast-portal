@@ -1717,6 +1717,25 @@ def frage_einzeln(request: Request, qid: str, db: Session = Depends(get_db)):
     return public_render(request, "public_question.html", db, data, q=q, link=f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}")
 
 
+@app.get("/mypodcast", response_class=HTMLResponse)
+def public_mypodcast(request: Request, db: Session = Depends(get_db)):
+    pods = live_podcasts(db)
+    cc = chat_config(db)
+    if not (cc["enabled"] and pods):
+        raise HTTPException(404)
+    page = seo.url("/mypodcast")
+    n_eps = sum(len(eps) for _, eps in pods)
+    crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("MyPodcast", page)])
+    web = {"@type": "WebPage", "@id": page + "#webpage", "url": page, "name": "MyPodcast: Dein persönlicher Podcast aus Geralds Wissen",
+           "description": "Stelle eine Frage und erhalte per E-Mail eine gesprochene Zusammenfassung mit Originalstellen aus allen Podcasts von Prof. Dr. Gerald Lembke.",
+           "inLanguage": "de", "isPartOf": {"@id": seo.url("/#website")}, "breadcrumb": {"@id": page + "#breadcrumb"}}
+    crumbs["@id"] = page + "#breadcrumb"
+    data = {"title": "MyPodcast: Dein persönlicher Podcast aus Geralds Wissen",
+            "description": f"Frage stellen, Audio erhalten: MyPodcast fasst die Antwort aus {n_eps} Folgen von Prof. Dr. Gerald Lembke zusammen, gesprochen und mit Originalstellen, per E-Mail.",
+            "canonical": page, "jsonld": seo.graph(web, crumbs)}
+    return public_render(request, "public_mypodcast.html", db, data, n_eps=n_eps, n_pods=len(pods), suggestions=cc["suggestions"][:4])
+
+
 @app.get("/fragen", response_class=HTMLResponse)
 def public_questions(request: Request, db: Session = Depends(get_db)):
     pods = live_podcasts(db)

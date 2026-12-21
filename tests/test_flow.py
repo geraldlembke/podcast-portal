@@ -634,6 +634,16 @@ def test_21_chat(c, monkeypatch):
     assert "/api/" in c.get("/robots.txt").text
 
 
+def test_21b_mypodcast_seite(c):
+    r = c.get("/mypodcast")
+    assert r.status_code == 200
+    h = r.text
+    assert "MyPodcast" in h and 'id="chat"' in h and "<h1>" in h
+    assert 'href="/mypodcast"' in c.get("/").text and "KI-Suche</a>" not in c.get("/").text
+    assert "/mypodcast" in c.get("/sitemap.xml").text and "/mypodcast" in c.get("/llms.txt").text
+    assert 'rel="canonical" href="' in h and "/mypodcast" in h
+
+
 def test_22_meta_description(c):
     c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
     c.post("/einstellungen/website", data={"site_name": "", "site_intro": "Einleitung Eins", "site_meta": "Meta Beschreibung Zwei", "site_about": ""})
