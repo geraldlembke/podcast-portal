@@ -39,14 +39,7 @@ main.public{max-width:1180px}
 </style>
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Fragen</nav>
 <h1 class="fq-h1"><span class="ph-hide">Prof. Dr. </span>Gerald Lembke &amp; Team beantworten die Fragen der ZuhörerInnen</h1>
-{% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]" style="max-width:760px">
-<h2>Frag die Podcasts</h2>
-<p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
-<div class="chat-log" id="chat-log" aria-live="polite"></div>
-<div class="chat-sug" id="chat-sug"></div>
-<form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
-<p class="chat-note">Deine Frage wird zur Beantwortung an die KI von Anthropic übermittelt. Bitte gib keine persönlichen Daten ein. Antworten können Fehler enthalten, die Folge ist die verlässliche Quelle.</p>
-</section>{% endif %}
+{% include "_chatbox.html" %}
 <h2 class="fq-head fq-h2" style="margin-top:28px">{{ answered }} Fragen zu KI, Digitalisierung und Lernen, kurz beantwortet.<span class="ph-hide"> Ein Klick auf „Anhören“ führt an die Stelle im Podcast.</span></h2>
 <div class="fq-layout">
 <aside class="fq-side" aria-label="Themen"><div class="tchips">
@@ -83,5 +76,4 @@ var up=document.getElementById('totop');window.addEventListener('scroll',functio
 up.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
 })();
 </script>
-{% if has_chat %}<script src="/static/chat.js" defer></script>{% endif %}
 {% endblock %}

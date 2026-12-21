@@ -1,0 +1,9 @@
+{% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">
+<h2>Frag die Podcasts</h2>
+<p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>
+<div class="chat-log" id="chat-log" aria-live="polite"></div>
+<div class="chat-sug" id="chat-sug"></div>
+<form id="chat-form" autocomplete="off"><input type="text" id="chat-q" maxlength="500" placeholder="Deine Frage an die Podcasts" aria-label="Deine Frage" required><button type="submit" id="chat-go">Fragen</button></form>
+<p class="chat-note">Deine Frage wird zur Beantwortung an die KI von Anthropic übermittelt. Bitte gib keine persönlichen Daten ein. Antworten können Fehler enthalten, die Folge ist die verlässliche Quelle.</p>
+</section>{% endif %}
+{% if has_chat %}<script src="/static/chat.js" defer></script>{% endif %}
