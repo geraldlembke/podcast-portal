@@ -1454,7 +1454,7 @@ def _frage_nach_id(db: Session, qid: str):
     return next((q for q in qs if q["id"] == qid and q["answer"]), None)
 
 
-@app.get("/fragen/{qid}/karte.png")
+@app.api_route("/fragen/{qid}/karte.png", methods=["GET", "HEAD"])
 def frage_karte(qid: str, db: Session = Depends(get_db)):
     q = _frage_nach_id(db, qid)
     if not q:
@@ -1463,7 +1463,7 @@ def frage_karte(qid: str, db: Session = Depends(get_db)):
     return Response(sharecard.card_png(q["q"], q["answer"]), media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.get("/fragen/{qid}", response_class=HTMLResponse)
+@app.api_route("/fragen/{qid}", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def frage_einzeln(request: Request, qid: str, db: Session = Depends(get_db)):
     """Teilbare Einzelseite einer Antwort: liefert LinkedIn & Co. Titel, Text und Bild. Nicht für Suchmaschinen gedacht."""
     q = _frage_nach_id(db, qid)
