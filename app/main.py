@@ -38,9 +38,10 @@ templates.env.filters["fullname"] = feed.full_name
 
 
 def _verlinke_namen(text: str):
-    """Setzt im (maskierten) Text den Namen Kompetenz-Radar als Link zu kompetenz-radar.de."""
+    """Setzt im (maskierten) Text Kompetenz-Radar als Link zu kompetenz-radar.de und Podcastthemen als Link zur Seite Themen."""
     from markupsafe import Markup, escape
-    return Markup(str(escape(text)).replace("Kompetenz-Radar", '<a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar</a>'))
+    out = str(escape(text)).replace("Kompetenz-Radar", '<a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar</a>')
+    return Markup(out.replace("Podcastthemen", '<a href="/themen">Podcastthemen</a>'))
 
 
 templates.env.filters["verlinke"] = _verlinke_namen
@@ -1174,7 +1175,7 @@ DEFAULT_ABOUT = """Was ist das Podcast-Studio?
 Podcast Studio ist ein Projekt von Kompetenz-Radar. Im Podcast-Studio finden sich die moderierten Podcasts von und mit Prof. Dr. Gerald Lembke. Er ist Professor an der DHBW Mannheim und leitet dort den Studiengang Digitale Medien - Medienmanagement und Kommunikation. Zudem leitet er das Steinbeis Transferzentrum Digitale Medien und Kommunikation und berät Unternehmen in ihrer digitalen Transformation mit konkreten Projektumsetzungen. Er ist einer der bekanntesten Keynote-Speaker zur digitalen Transformation.
 
 Welche Themen gibt es?
-Die Podcasts behandeln den Einsatz von digitalen Medien und KI, die digitale Transformation in Unternehmen, Lehre und Studium sowie Glück und Beziehungen. Der Blickwinkel ist der des „Digitalen Realisten“: Technik soll dem Menschen dienen.
+Die Podcastthemen behandeln den Einsatz von digitalen Medien und KI, die digitale Transformation in Unternehmen, Lehre und Studium sowie Glück und Beziehungen. Der Blickwinkel ist der des „Digitalen Realisten“: Technik soll dem Menschen dienen.
 
 Welche Podcasts gibt es?
 Aktuell läuft „Türspalt“, ein Gespräch von Gerald Lembke und der Diplom-Psychologin Sonja über Glück und Beziehungen. Weitere Podcasts folgen und erscheinen in Kategorien.
