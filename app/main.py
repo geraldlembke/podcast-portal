@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from . import legal, config, audio, audioshare, feed, security, tracking, seo, hubs, webstats, chat as chatmod
 from .db import SessionLocal, init_db
+from . import autoad
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, AudioJob, now)
 
 BASE = Path(__file__).parent
@@ -110,6 +111,11 @@ def _startup():
                     db.add(Setting(key=f"org_{o.id}_visible", value="0"))
             db.add(Setting(key="seed_orgs_v2", value="1"))
             db.commit()
+    try:
+        autoad.seed()
+    except Exception as ex:  # die Einrichtung darf den Start nicht verhindern
+        print("Einrichtung Werbung nach dem Jingle:", ex, flush=True)
+    autoad.start(process_episode)
 
 
 # ---------------- Hilfen ----------------
@@ -486,7 +492,7 @@ def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(curre
     if tab == "team":
         ctx["members"] = list(db.scalars(select(Membership).where(Membership.org_id == p.org_id)))
     if tab == "intro-outro":
-        ctx["assets"] = {k: [a for a in p.assets if a.kind == k] for k in ("intro", "outro", "ad")}
+        ctx["assets"] = {k: [a for a in p.assets if a.kind == k] for k in ("intro", "outro", "ad", "vorspann")}
     if tab == "import":
         from . import importer
         ctx["imp"] = importer.STATE.get(pid)
@@ -752,7 +758,7 @@ def asset_upload(pid: int, kind: str = Form(...), name: str = Form(""), file: Up
                  user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")
     ext = Path(file.filename or "").suffix.lower()
-    if kind not in ("intro", "outro", "ad") or ext not in AUDIO_EXT:
+    if kind not in ("intro", "outro", "ad", "vorspann") or ext not in AUDIO_EXT:
         return go(f"/podcasts/{pid}/intro-outro", err="Bitte eine Audiodatei (mp3, wav, m4a …) hochladen.")
     a = Asset(podcast_id=p.id, kind=kind, name=name.strip() or Path(file.filename).stem, path="")
     db.add(a)
@@ -779,6 +785,10 @@ def asset_delete(pid: int, aid: int, user: User = Depends(current_user), db: Ses
             p.intro_asset_id = None
         if p.outro_asset_id == a.id:
             p.outro_asset_id = None
+        if p.auto_ad_asset_id == a.id:
+            p.auto_ad_asset_id = 0
+        if p.auto_ad_jingle_id == a.id:
+            p.auto_ad_jingle_id = 0
         Path(a.path).unlink(missing_ok=True)
         db.delete(a)
         db.commit()
@@ -787,13 +797,18 @@ def asset_delete(pid: int, aid: int, user: User = Depends(current_user), db: Ses
 
 @app.post("/podcasts/{pid}/intro-outro")
 def intro_outro_save(pid: int, intro_asset_id: str = Form(""), outro_asset_id: str = Form(""),
+                     auto_ad_asset_id: str = Form(""), auto_ad_jingle_id: str = Form(""),
                      user: User = Depends(current_user), db: Session = Depends(get_db)):
     p = need_podcast(db, user, pid, "editor")
     ids = {a.id for a in p.assets}
     p.intro_asset_id = int(intro_asset_id) if intro_asset_id.isdigit() and int(intro_asset_id) in ids else None
     p.outro_asset_id = int(outro_asset_id) if outro_asset_id.isdigit() and int(outro_asset_id) in ids else None
+    kinds = {a.id: a.kind for a in p.assets}
+    pick = lambda v, kind: int(v) if v.isdigit() and kinds.get(int(v)) == kind else 0
+    p.auto_ad_asset_id, p.auto_ad_jingle_id = pick(auto_ad_asset_id, "ad"), pick(auto_ad_jingle_id, "vorspann")
     db.commit()
-    return go(f"/podcasts/{pid}/intro-outro", msg="Gespeichert. Gilt für Folgen, die ab jetzt berechnet werden.")
+    return go(f"/podcasts/{pid}/intro-outro", msg="Gespeichert. Die Werbung nach dem Jingle gilt auch für vorhandene Folgen, "
+                                                  "sie werden im Hintergrund neu berechnet.")
 
 
 @app.post("/podcasts/{pid}/team/add")
@@ -932,8 +947,12 @@ def process_episode(eid: int):
         if not e or not e.audio_orig:
             return
         p = e.podcast
-        e.proc_status, e.proc_message = "processing", ""
-        db.commit()
+        # Eine veröffentlichte Folge bleibt während der Berechnung mit der bisherigen Datei im Feed.
+        live = e.proc_status == "done" and bool(e.audio_final) and Path(e.audio_final).exists()
+        wanted = p.auto_ad_asset_id or 0
+        if not live:
+            e.proc_status, e.proc_message = "processing", ""
+            db.commit()
         work = config.DATA_DIR / "audio" / "parts" / e.guid
         try:
             if work.exists():
@@ -946,17 +965,33 @@ def process_episode(eid: int):
             mid = [(Path(i.asset.path), i.at_seconds or 0.0) for i in e.insertions if i.position == "mid"]
             out = config.DATA_DIR / "audio" / "final" / f"{e.guid}.mp3"
             tmp = out.with_suffix(".tmp.mp3")
+            normalize, target, keep_main = p.normalize, p.target_lufs, False
+            applied, note = 0, ""
+            if wanted in amap:
+                jingle = amap.get(p.auto_ad_jingle_id)
+                cut = autoad.find_jingle_end(Path(e.audio_orig), Path(jingle.path)) if jingle else None
+                if cut is None:
+                    applied, note = -wanted, " Werbung nicht eingebaut: Jingle am Anfang nicht erkannt."
+                else:
+                    applied, note = wanted, f" Werbung nach dem Jingle bei {fmt_time(cut)}."
+                    if not any(i.asset_id == wanted for i in e.insertions):
+                        mid.append((Path(amap[wanted].path), cut))
+                    loud = float(audio.measure_loudness(Path(e.audio_orig), target)["input_i"])
+                    if not normalize or abs(loud - target) <= 3:
+                        keep_main, target = True, max(-30.0, min(-9.0, loud))
             res = audio.build_episode(Path(e.audio_orig), tmp, work, intro=intro, outro=outro, pre=pre, mid=mid,
-                                      post=post, normalize=p.normalize, target=p.target_lufs, bitrate=p.bitrate_kbps,
-                                      title=e.title, artist=p.author or p.title)
+                                      post=post, normalize=normalize, target=target, bitrate=p.bitrate_kbps,
+                                      title=e.title, artist=p.author or p.title, keep_main=keep_main)
             tmp.replace(out)
             e.audio_final, e.duration, e.final_bytes = str(out), res.duration, out.stat().st_size
             e.timeline = json.dumps([{"orig": q.orig_start, "final": q.final_start} for q in res.parts if q.kind == "main"])
-            e.proc_status = "done"
+            e.proc_status, e.auto_ad = "done", applied
             embed_chapters(e)
-            e.proc_message = f"Fertig: {fmt_time(res.duration)}, {e.final_bytes / 1e6:.1f} MB."
+            e.proc_message = f"Fertig: {fmt_time(res.duration)}, {e.final_bytes / 1e6:.1f} MB.{note}"
         except Exception as ex:  # Fehler sichtbar machen statt still zu scheitern
-            e.proc_status, e.proc_message = "error", str(ex)[:1500]
+            e.proc_status, e.proc_message = "done" if live else "error", str(ex)[:1500]
+            if live:
+                e.auto_ad = -wanted if wanted else 0
         finally:
             shutil.rmtree(work, ignore_errors=True)
         db.commit()

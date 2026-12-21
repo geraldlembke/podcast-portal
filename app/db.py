@@ -31,8 +31,9 @@ def _add_missing_columns():
     insp = inspect(engine)
     wanted = {"downloads": {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"},
               "audio_jobs": {"advice": "TEXT DEFAULT ''"},
-              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''"},
-              "podcasts": {c: "VARCHAR(500) DEFAULT ''" for c in ("apple_url", "spotify_url", "deezer_url", "amazon_url")}}
+              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''", "auto_ad": "INTEGER DEFAULT 0"},
+              "podcasts": {**{c: "VARCHAR(500) DEFAULT ''" for c in ("apple_url", "spotify_url", "deezer_url", "amazon_url")},
+                           "auto_ad_asset_id": "INTEGER DEFAULT 0", "auto_ad_jingle_id": "INTEGER DEFAULT 0"}}
     for table, add in wanted.items():
         if not insp.has_table(table):
             continue
