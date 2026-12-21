@@ -225,3 +225,11 @@ body.pub .faq .stamp{border-color:#171b3a}
 .public ol.chapters li::marker{color:var(--accent,#26346e);font-weight:700}
 
 @media(prefers-color-scheme:dark){body.pub .micbtn{background:#171b3a;border-color:#9db4ff;color:#fff}body.pub #fq-sug li a.hl{background:#2a3060}body.pub #fq-sug .sug-h{color:#a3abd0}}
+
+#ps-hinweis{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;max-width:560px;margin:0 auto;background:#fff;color:#1b2150;border:1px solid #c9cfe0;border-radius:14px;padding:14px 16px;box-shadow:0 8px 28px rgba(21,29,68,.25);font-size:15px;line-height:1.45}
+#ps-hinweis p{margin:0 0 10px}#ps-hinweis a{color:#2a3670;text-decoration:underline}
+#ps-hinweis div{display:flex;gap:10px;flex-wrap:wrap}
+#ps-hinweis button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #2a3670;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:#2a3670}
+#ps-hinweis button.ok{background:#2a3670;color:#fff}
+body.pub.dark #ps-hinweis,html[data-theme=dark] #ps-hinweis{background:#1b2150;color:#e7eaf8;border-color:#3a4585}
+@media(prefers-color-scheme:dark){#ps-hinweis{background:#1b2150;color:#e7eaf8;border-color:#3a4585}#ps-hinweis a{color:#aab6f5}#ps-hinweis button{background:#1b2150;color:#e7eaf8;border-color:#aab6f5}#ps-hinweis button.ok{background:#aab6f5;color:#1b2150}}

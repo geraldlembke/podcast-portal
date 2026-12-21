@@ -787,3 +787,10 @@ def test_95_portal_tracking(c):
     assert r.status_code == 200 and r.text.startswith("Folge;Podcast")
     assert "/static/track.js" in c.get("/fragen").text or c.get("/fragen").status_code in (200, 404)
     assert c.get("/static/track.js").status_code == 200
+
+
+def test_96_cookie_hinweis(c):
+    html = c.get("/fragen").text
+    assert 'id="ps-priv"' in html and "/static/track.js" in html
+    js = c.get("/static/track.js").text
+    assert "ps-hinweis" in js and "Keine Cookies" in js and "ps-zaehlung" in js

@@ -2,8 +2,25 @@
    Gesendet werden: Aufruf, Verweildauer, Scrolltiefe, Wiedergabe von Folgen und Klicks auf Aktionen.
    Bei "Do Not Track" oder "Global Privacy Control" bleibt dieses Skript stumm. */
 (function () {
-  var nav = navigator;
-  if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return;
+  var nav = navigator, KEY = "ps-zaehlung";
+  function choice() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+  function setChoice(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  /* Hinweisleiste: Die Seite setzt keine Cookies. Besucher können die Zählung ablehnen. */
+  function banner(force) {
+    if (!force && choice()) return;
+    var old = document.getElementById("ps-hinweis"); if (old) old.remove();
+    var b = document.createElement("div"); b.id = "ps-hinweis"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Hinweis zu Cookies und Reichweitenmessung");
+    b.innerHTML = '<p><b>Keine Cookies.</b> Diese Seite setzt keine Cookies. Zur Verbesserung der Inhalte zählen wir Aufrufe und Wiedergaben anonym, ohne Cookies und ohne Speicherung Ihrer IP-Adresse. Mehr dazu im <a href="/datenschutz">Datenschutz</a>.</p><div><button type="button" class="ok">Okay</button><button type="button" class="no">Nicht zählen</button></div>';
+    document.body.appendChild(b);
+    b.querySelector(".ok").onclick = function () { setChoice("ja"); b.remove(); };
+    b.querySelector(".no").onclick = function () { setChoice("nein"); b.remove(); };
+  }
+  function ready(f) { if (document.readyState !== "loading") f(); else document.addEventListener("DOMContentLoaded", f); }
+  ready(function () {
+    banner(false);
+    var l = document.getElementById("ps-priv"); if (l) l.addEventListener("click", function (e) { e.preventDefault(); banner(true); });
+  });
+  if (nav.doNotTrack === "1" || nav.globalPrivacyControl || choice() === "nein") return;
   var path = location.pathname, t0 = Date.now(), vis = 0, vsince = document.hidden ? 0 : Date.now(), maxScroll = 0, left = false;
   function send(o) {
     o.path = o.path || path;
