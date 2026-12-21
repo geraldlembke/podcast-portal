@@ -13,8 +13,19 @@ body.pub .au-box h2{margin:0 0 8px;font-size:21px;color:#151d44}
 .au-cta{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 26px}
 .au-cta a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:#151d44;color:#fff!important;text-decoration:none!important;font-weight:700}
 .au-cta a.alt{background:#ffb400;color:#151d44!important}
+.au-from{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:#e4e8fb}
+.au-from a{color:#ffd77a!important;text-decoration:none;font-weight:700}
+.au-from img{width:28px;height:28px;border-radius:6px;background:#fff;padding:2px}
+.au-who{display:flex;gap:16px;align-items:center;background:#fff;border-radius:16px;padding:18px 22px;margin:0 0 18px;color:#151d44;border-top:5px solid #ff2d87}
+.au-who img.foto{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none}
+.au-who p{margin:0 0 6px;line-height:1.55;color:#3b4468}
+.au-who .lg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+.au-who .lg img{width:26px;height:26px}
+.au-who a{font-weight:700}
+@media(max-width:520px){.au-who{align-items:flex-start}}
 </style>
 <section class="au-card" aria-label="Dein MyPodcast">
+<p class="au-from"><img src="/static/kompetenz-radar.svg" alt="Kompetenz-Radar" width="28" height="28"><span>Ein Angebot des <a href="/">Podcast Studio</a> · <a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar</a></span></p>
 <p class="au-kicker">MyPodcast</p>
 <h1>Dein persönlicher Podcast</h1>
 <p class="au-q">Deine Frage: „{{ job.question }}“</p>
@@ -24,6 +35,11 @@ body.pub .au-box h2{margin:0 0 8px;font-size:21px;color:#151d44}
 {% if summary_text %}<section class="au-box" style="--c:#2563ff"><h2>Die Zusammenfassung zum Mitlesen</h2><p>{{ summary_text }}</p></section>{% endif %}
 {% if job.advice %}<section class="au-box" style="--c:#ff8a00"><h2>Mein Rat</h2><p>{{ job.advice|replace("Meine Empfehlung für dein Unternehmen:", "")|trim }}</p></section>{% endif %}
 {% if srcs %}<section class="au-box" style="--c:#00b8a9"><h2>Die Folgen zu deiner Frage</h2><ul style="margin:0;padding-left:20px;line-height:1.7">{% for x in srcs %}<li><a href="{{ x.url }}">{{ x.title }}</a> <span class="mut">({{ x.podcast }})</span></li>{% endfor %}</ul></section>{% endif %}
+<section class="au-who" aria-label="Über den Absender">
+<img class="foto" src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="84" height="84" loading="lazy">
+<div><p><strong>Prof. Dr. Gerald Lembke</strong> hat die Folgen hinter deinem MyPodcast aufgenommen. Im <a href="/">Podcast Studio</a> findest du alle Folgen zum Anhören und Nachlesen.</p>
+<p class="lg"><img src="/static/kompetenz-radar.svg" alt="" width="26" height="26"><span>Ein Projekt des <a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar</a></span></p></div>
+</section>
 <p class="mut">Die Zusammenfassung entsteht mit KI aus den Texten der Folgen und kann Fehler enthalten. Die Folge ist die verlässliche Quelle. Diese Seite und die Datei gelten 30 Tage.</p>
 <div class="au-cta"><a class="alt" href="/mypodcast">Noch eine Frage stellen</a><a href="https://keynote.gerald-lembke.de" rel="noopener">Vortrag oder Beratung anfragen</a></div>
 {% endblock %}
