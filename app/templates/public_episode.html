@@ -1,4 +1,5 @@
-{% extends "public_base.html" %}{% block content %}
+{% extends "public_base.html" %}{% set accent = pod_color(podcast.slug) %}{% block content %}
+<div class="acc podpage" style="--accent:{{ accent }}">
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a> › {{ episode.title }}</nav>
 <article>
 <h1>{{ episode.title }}</h1>
@@ -72,4 +73,5 @@
   mount();
 })();
 </script>
+</div>
 {% endblock %}

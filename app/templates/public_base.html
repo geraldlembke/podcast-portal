@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/static/style.css">
 {% if seo.jsonld %}<script type="application/ld+json">{{ seo.jsonld|safe }}</script>{% endif %}
 </head><body class="pub">
-<div id="progress" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"{% if accent %} style="background:{{ accent }}"{% endif %}></div>
 <header class="pubtop"><div class="brandbox"><a class="brand" href="/">{{ site.name }}</a><span class="projekt">ein Projekt von <a class="projekt-link" href="https://kompetenz-radar.de" rel="noopener"><img src="/static/kompetenz-radar.svg" alt="" width="28" height="28"><span>Kompetenz-Radar</span></a></span></div><nav class="topmenu" aria-label="Menü"><a href="/">Home</a><a href="/themen">Themen</a>{% if has_chat %}<a href="/#chat">KI-Suche</a>{% endif %}<a href="/ueber">Über uns</a><a href="/fragen">Fragen</a></nav></header>
 <main class="public">{% block content %}{% endblock %}</main>
 <div class="pubdock" role="complementary" aria-label="Kontakt"><a class="alt" href="mailto:Hallo@Gerald-Lembke.de?subject=Frage%20an%20Gerald">Frage an Gerald stellen</a><a href="https://gerald-lembke.de/keynote/#kontakt">Keynote anfragen</a></div>

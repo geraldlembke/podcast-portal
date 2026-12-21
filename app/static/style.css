@@ -188,3 +188,12 @@ body.pub .hero-q,body.pub .hero-q:visited{color:#fff}
 body.pub .tpill:hover{color:#fff}
 }
 @media(prefers-color-scheme:dark) and (max-width:700px){body.pub .pubdock{background:#0f1226;border-color:#2a3060}}
+
+/* Podcast-Farben */
+.podpage h1{border-bottom:4px solid var(--accent);padding-bottom:6px;display:inline-block}
+.podpage article.ep{border-left:4px solid var(--accent)}
+.podpage .head img{box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 55%,transparent)}
+.ptile{border-top:5px solid var(--accent,#26346e)}
+.ptile:hover,.ptile:focus-visible{box-shadow:0 14px 30px color-mix(in srgb,var(--accent,#151d44) 45%,transparent)}
+.tcovers a img{box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+.topicpage .tcovers img{box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 55%,transparent)}

@@ -1,4 +1,5 @@
-{% extends "public_base.html" %}{% block content %}
+{% extends "public_base.html" %}{% set accent = pod_color(podcast.slug) %}{% block content %}
+<div class="acc podpage" style="--accent:{{ accent }}">
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › {{ podcast.title }}</nav>
 <div class="head">{% if podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="Cover des Podcasts {{ podcast.title }}" width="160" height="160">{% endif %}
 <div class="grow"><h1 style="margin:0">{{ podcast.title }}</h1>{% if podcast.subtitle %}<div class="mut">{{ podcast.subtitle }}</div>{% endif %}
@@ -16,4 +17,5 @@
 {% if e.segments %}<a class="small" href="/p/{{ podcast.slug }}/{{ e.permalink }}#transkript">Transkript lesen</a>{% endif %}</article>
 {% else %}<p class="mut">Noch keine Folgen veröffentlicht.</p>{% endfor %}
 {% if years %}<h2>Alle {{ total }} Folgen nach Jahr</h2><ul class="eplist">{% for y, n in years %}<li><a href="/p/{{ podcast.slug }}/archiv/{{ y }}">Folgen aus {{ y }}</a> <span class="mut">· {{ n }} Folgen</span></li>{% endfor %}</ul>{% endif %}
+</div>
 {% endblock %}

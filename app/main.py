@@ -47,6 +47,7 @@ def _verlinke_namen(text: str):
 
 templates.env.filters["verlinke"] = _verlinke_namen
 templates.env.globals["topic_color"] = hubs.color
+templates.env.globals["pod_color"] = hubs.pod_color
 
 
 def _is_new(dt) -> bool:
