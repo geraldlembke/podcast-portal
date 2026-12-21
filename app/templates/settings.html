@@ -67,7 +67,7 @@
 <div class="row"><label>Pro Besucher und Tag</label><input type="text" name="audio_limit_visitor" value="{{ audiocfg.per_visitor }}" style="max-width:120px"></div>
 <div class="row"><label>Insgesamt pro Tag</label><input type="text" name="audio_limit_total" value="{{ audiocfg.total }}" style="max-width:120px"></div>
 <div class="btns"><button class="btn primary">Speichern</button></div></form>
-<h3>Werbeclip im Zusammenschnitt</h3>
+<h3>Werbeclip im MyPodcast</h3>
 <p>Der Clip läuft in jeder Audio-Zusammenfassung zwischen der Management Summary und den Originalausschnitten. Die Ansage „Werbung in eigener Sache“ und „Ende der Werbung“ gehören in die Datei selbst. Zum Austauschen lädst du einfach eine neue Datei hoch. Mit „passiv“ bleibt die Datei gespeichert und läuft nicht mit.</p>
 <form method="post" action="/einstellungen/audio-werbung" enctype="multipart/form-data">
 {% if audiocfg.ad.has %}<div class="row"><label>Aktueller Clip</label><div>{{ audiocfg.ad.name or 'Werbeclip' }} ({{ (audiocfg.ad.size / 1048576)|round(1) }} MB{{ ', ' + audiocfg.ad.updated if audiocfg.ad.updated }})<br><audio controls preload="none" src="/einstellungen/audio-werbung.mp3" style="margin-top:6px;max-width:100%"></audio></div></div>{% endif %}
@@ -75,7 +75,7 @@
 <div class="row"><label>{{ 'Neue Datei (ersetzt den Clip)' if audiocfg.ad.has else 'Datei hochladen' }}</label><div><input type="file" name="ad_file" accept=".mp3,.wav,.m4a,audio/*"><div class="hint">MP3, WAV oder M4A, bis 20 MB.</div></div></div>
 <div class="btns"><button class="btn primary">Speichern</button></div></form>
 {% if audiocfg.ad.has %}<form method="post" action="/einstellungen/audio-werbung-entfernen" onsubmit="return confirm('Werbeclip wirklich entfernen?')" style="margin-top:8px"><button class="btn small danger">Clip entfernen</button></form>{% endif %}
-{% if audiojobs %}<h3>Letzte Audio-Aufträge</h3><table><tr><th>Nr.</th><th>Zeit</th><th>Status</th><th>Frage</th><th>Fehler</th></tr>
-{% for j in audiojobs %}<tr><td>{{ j.id }}</td><td>{{ j.created.strftime('%d.%m. %H:%M') }}</td><td>{{ j.status }}</td><td>{{ j.question[:60] }}</td><td>{{ (j.error or j.mail_error)[:200] }}</td></tr>{% endfor %}</table>{% endif %}</div>{% endif %}
+{% if audiojobs %}<h3>Letzte Audio-Aufträge</h3><div style="overflow-x:auto"><table><tr><th>Nr.</th><th>Zeit</th><th>Status</th><th>E-Mail</th><th>Frage</th><th>Fehler</th></tr>
+{% for j in audiojobs %}<tr><td>{{ j.id }}</td><td>{{ j.created.strftime('%d.%m. %H:%M') }}</td><td>{{ j.status }}</td><td>{% if j.email %}{{ j.email }}{% if not j.mailed_at %}<div class="hint">noch nicht versendet</div>{% endif %}{% elif j.status == 'expired' %}<span class="hint">nach 30 Tagen gelöscht</span>{% endif %}</td><td>{{ j.question[:60] }}</td><td>{{ (j.error or j.mail_error)[:200] }}</td></tr>{% endfor %}</table></div>{% endif %}</div>{% endif %}
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
 {% endblock %}
