@@ -63,7 +63,7 @@ def send_result(key: str, sender_email: str, sender_name: str, to: str, question
         body["attachment"] = attach
     r = _brevo(key, "POST", "/smtp/email", body)
     if r.status_code in (400, 404):  # Vorlage fehlt oder ist ungültig: schlichter Text als Rückfall
-        text = (f"Guten Tag,\n\nhier ist Ihre Audio-Zusammenfassung zur Frage:\n„{question}“\n\n"
+        text = (f"Guten Tag,\n\nhier ist Ihre Audio-Zusammenfassung als Link und Anhang zu Ihrer Frage auf podcast-studio.eu:\n„{question}“\n\n"
                 f"Anhören oder herunterladen:\n{link}\n\n"
                 "Der Link gilt 30 Tage. Danach löschen wir die Datei.\n\n"
                 "Viel Vergnügen und Erfolg,\nProf. Dr. Gerald Lembke\n")
