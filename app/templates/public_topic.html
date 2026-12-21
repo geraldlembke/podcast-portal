@@ -1,8 +1,20 @@
 {% extends "public_base.html" %}{% block content %}
+<style>
+.tcovers{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 16px}
+.tcovers a{display:flex;flex-direction:column;gap:6px;width:150px;color:#151d44;text-decoration:none}
+.tcovers img{display:block;width:150px;height:150px;border-radius:14px;object-fit:cover;box-shadow:0 2px 10px rgba(21,29,68,.22)}
+.tcovers strong{font-size:14px;line-height:1.25}.tcovers small{color:#6a7190;font-size:13px}
+.ep-row{display:flex;gap:14px;align-items:flex-start}.ep-row img{flex:0 0 auto;width:72px;height:72px;border-radius:10px;object-fit:cover}
+.ep-row .body{min-width:0}
+@media(max-width:700px){.tcovers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tcovers a{flex:0 0 130px;width:130px}.tcovers img{width:130px;height:130px}.ep-row img{width:56px;height:56px}}
+.topic-chat{max-width:760px;margin:10px 0 20px}
+</style>
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/themen">Themen</a> › {{ topic.title }}</nav>
 <h1>{{ topic.title }}: {{ items|length }} Podcast-Folgen</h1>
+{% if covers %}<div class="tcovers">{% for c in covers %}<a href="/p/{{ c.p.slug }}">{% if c.p.cover_path %}<img src="/cover/{{ c.p.slug }}.jpg" alt="Cover des Podcasts {{ c.p.title }}" width="150" height="150" loading="eager">{% endif %}<strong>{{ c.p.title }}</strong><small>{{ c.n }} {{ 'Folge' if c.n == 1 else 'Folgen' }} zu diesem Thema</small></a>{% endfor %}</div>{% endif %}
 <p class="lead">{{ topic.intro }}</p>
-{% for p, e in items %}<article class="ep"><div class="label"><time datetime="{{ e.publish_at.strftime('%Y-%m-%d') }}">{{ e.publish_at|berlin('%d.%m.%Y') }}</time> · <a href="/p/{{ p.slug }}">{{ p.title }}</a> · {{ e.duration|mmss }} Min.</div>
-<h2 style="margin:4px 0;font-size:1.1em"><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></h2><div>{{ (e.description or e.subtitle)|truncate(300) }}</div></article>{% endfor %}
+<div class="topic-chat">{% include "_chatbox.html" %}</div>
+{% for p, e in items %}<article class="ep"><div class="ep-row">{% if e.cover_path %}<img src="/cover/{{ p.slug }}/{{ e.guid }}.jpg" alt="" width="72" height="72" loading="lazy">{% elif p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="" width="72" height="72" loading="lazy">{% endif %}<div class="body"><div class="label"><time datetime="{{ e.publish_at.strftime('%Y-%m-%d') }}">{{ e.publish_at|berlin('%d.%m.%Y') }}</time> · <a href="/p/{{ p.slug }}">{{ p.title }}</a> · {{ e.duration|mmss }} Min.</div>
+<h2 style="margin:4px 0;font-size:1.1em"><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></h2><div>{{ (e.description or e.subtitle)|truncate(300) }}</div></div></div></article>{% endfor %}
 {% if others %}<h2>Weitere Themen</h2><ul class="eplist">{% for t in others %}<li><a href="/themen/{{ t.slug }}">{{ t.title }}</a></li>{% endfor %}</ul>{% endif %}
 {% endblock %}

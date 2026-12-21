@@ -71,6 +71,12 @@ def _startup():
                 s.value = s.value.replace(alt, neu).replace("Welche Themen gibt es?\nDie Podcasts behandeln ", "Welche Themen gibt es?\nDie Podcastthemen behandeln ")
             db.add(Setting(key="about_text_v1", value="1"))
             db.commit()
+        if not db.get(Setting, "about_text_v2"):   # wie v1, aber mit Windows-Zeilenumbrüchen aus dem Eingabefeld
+            s = db.get(Setting, "site_about")
+            if s and s.value:
+                s.value = re.sub(r"(Welche Themen gibt es\?\r?\n)Die Podcasts behandeln ", r"\1Die Podcastthemen behandeln ", s.value)
+            db.add(Setting(key="about_text_v2", value="1"))
+            db.commit()
         # Einmalig: Standard-Organisationen anlegen (nur wenn schon ein Konto existiert)
         if db.scalar(select(func.count()).select_from(User)) and not db.get(Setting, "seed_orgs_v1"):
             have = {o.name.lower() for o in db.scalars(select(Organization))}
@@ -1422,7 +1428,11 @@ def public_topic(request: Request, slug: str, db: Session = Depends(get_db)):
             "description": seo.short(t["intro"] + f" {len(items)} Folgen mit Transkript."), "canonical": page,
             "jsonld": seo.graph(coll, crumbs)}
     others = [x for x, _ in hubs.live_topics(pods) if x["slug"] != slug]
-    return public_render(request, "public_topic.html", db, data, topic=t, items=items, others=others)
+    counts: dict[int, dict] = {}
+    for p, _e in items:
+        counts.setdefault(p.id, {"p": p, "n": 0})["n"] += 1
+    covers = sorted(counts.values(), key=lambda c: -c["n"])   # Podcasts mit den meisten Folgen zu diesem Thema zuerst
+    return public_render(request, "public_topic.html", db, data, topic=t, items=items, others=others, covers=covers)
 
 
 @app.get("/fragen", response_class=HTMLResponse)
