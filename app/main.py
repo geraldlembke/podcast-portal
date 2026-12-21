@@ -113,6 +113,7 @@ def _startup():
             db.commit()
     try:
         autoad.seed()
+        autoad.seed_profcast()
         autoad.reset_once()
     except Exception as ex:  # die Einrichtung darf den Start nicht verhindern
         print("Einrichtung Werbung nach dem Jingle:", ex, flush=True)

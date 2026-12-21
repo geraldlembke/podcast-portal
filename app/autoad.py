@@ -94,6 +94,34 @@ def seed() -> None:
         db.commit()
 
 
+PROF_SLUG = "profcast-die-digitalitaets-werkstatt"
+PROF_FLAG = "seed_autoad_profcast_tuerspalt"
+
+
+def seed_profcast() -> None:
+    """Einmalig: Der Türspalt-Spot läuft in allen PROFCAST-Folgen. Danach gilt, was in der Verwaltung eingestellt ist."""
+    from sqlalchemy import select
+    from .db import SessionLocal
+    from .models import Asset, Podcast, Setting
+    with SessionLocal() as db:
+        if db.get(Setting, PROF_FLAG):
+            return
+        p = db.scalar(select(Podcast).where(Podcast.slug == PROF_SLUG))
+        if not p:
+            return
+        a = Asset(podcast_id=p.id, kind="ad", name="Werbung Türspalt", path="")
+        db.add(a)
+        db.flush()
+        dest = config.DATA_DIR / "assets" / f"{p.id}_{a.id}.mp3"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(__file__).parent / "seed" / "werbung-tuerspalt.mp3", dest)
+        a.path, a.duration = str(dest), audio.probe_duration(dest)
+        if not p.auto_ad_asset_id:
+            p.auto_ad_asset_id = a.id
+        db.add(Setting(key=PROF_FLAG, value="1"))
+        db.commit()
+
+
 def reset_once() -> None:
     """Einmalig: Der erste Durchlauf hat Intro und Outro doppelt angehängt. Alle Folgen neu berechnen."""
     from sqlalchemy import update
