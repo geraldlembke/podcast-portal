@@ -2,7 +2,7 @@
 {% set ICON = {"kuenstliche-intelligenz":"💡","digitale-transformation":"🧭","fuehrung-und-arbeit":"🤝","marketing":"📣","lernen-und-bildung":"🎓","digitale-fitness":"💪","weitere":"💬"} %}
 <style>
 main.public{max-width:1180px}
-.fq-head,.fq-bar{max-width:760px}
+.fq-head,.fq-bar{max-width:760px}.fq-head.fq-one{max-width:none;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fq-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,#dfe3ee);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:#f7f8fc;max-width:760px}
 .fq-card img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
 .fq-card .who{flex:1 1 220px}.fq-card .who strong{display:block;font-size:18px;color:#151d44}.fq-card .who span{color:#4a5270}
@@ -62,14 +62,14 @@ main.public{max-width:1180px}
 @media(min-width:1100px){.fq-layout{display:grid;grid-template-columns:230px minmax(0,760px);gap:36px;align-items:start}
 .fq-side{top:16px;border:0;margin:0;padding:0}.tchips{flex-direction:column;overflow:visible}.tchip{justify-content:flex-start;border-radius:12px}}
 @media(max-width:700px){
-.fq-h1{font-size:22px;line-height:1.3;margin:6px 0 14px}.fq-h2{font-size:17px;line-height:1.35;font-weight:500}.ph-hide{display:none}.ph-only{display:inline}
+.fq-h1{font-size:22px;line-height:1.3;margin:6px 0 14px}.fq-h2{font-size:17px;line-height:1.35;font-weight:500}.fq-head.fq-one{white-space:normal;font-size:17px}.ph-hide{display:none}.ph-only{display:inline}
 .fq-card img{width:64px;height:64px}.btn{flex:1 1 140px}.faq h3{font-size:18px}
 #totop{bottom:calc(76px + env(safe-area-inset-bottom))}body.pub{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
 </style>
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Fragen</nav>
 <h1 class="fq-h1"><span class="ph-hide">Prof. Dr. </span>Gerald Lembke &amp; Team beantworten die Fragen der ZuhörerInnen</h1>
 {% set chat_mode = "fragen" %}{% include "_chatbox.html" %}
-<h2 class="fq-head fq-h2" style="margin-top:28px">{{ answered }} wiederkehrende Fragen von Zuhörern kurz beantwortet.<span class="ph-hide"> Ein Klick auf „Anhören“ führt an die Originalantwort im Podcast.</span></h2>
+<h2 class="fq-head fq-h2 fq-one" style="margin-top:28px">{{ answered }} häufige Fragen kurz beantwortet.<span class="ph-hide"> „Anhören“ spielt die Originalantwort aus dem Podcast.</span></h2>
 <div class="ttiles"><a class="tchip ttile" style="--accent:#151d44" href="#top" data-topic="" aria-pressed="true"><span class="ico">✨</span><strong>Alle Fragen</strong><small>{{ answered }} Antworten</small></a>
 {% for g in groups %}<a class="tchip ttile" style="--accent:{{ topic_color(g.slug) }}" href="#{{ g.slug }}" data-topic="{{ g.slug }}" aria-pressed="false"><span class="ico">{{ ICON.get(g.slug, '💬') }}</span><strong>{{ g.title }}</strong><small>{{ g.qs|length }} {{ 'Frage' if g.qs|length == 1 else 'Fragen' }}</small></a>{% endfor %}</div>
 <div class="fq-layout">
