@@ -17,7 +17,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from . import legal, config, audio, feed, security, tracking, seo, hubs, chat as chatmod
+from . import legal, config, audio, feed, security, tracking, seo, hubs, webstats, chat as chatmod
 from .db import SessionLocal, init_db
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, now)
 
@@ -199,6 +199,14 @@ async def guard(request: Request, call_next):
     resp = await call_next(request)
     if request.url.path.startswith(seo.ADMIN_PREFIXES):
         resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    elif request.method == "GET" and resp.status_code == 200 and "text/html" in resp.headers.get("content-type", ""):
+        name = webstats.bot_name(request.headers.get("user-agent", ""))
+        if name:
+            try:
+                with SessionLocal() as bdb:
+                    webstats.record_bot(bdb, request.url.path, name)
+            except Exception:
+                pass
     return resp
 
 
@@ -419,6 +427,52 @@ def analytics_overview(request: Request, user: User = Depends(current_user), db:
     rows = [{"podcast": p, **{k: v for k, v in tracking.podcast_stats(db, p.id, days).items()
                               if k in ("downloads", "platform_total", "all_time", "feed_visitors")}} for p in pods]
     return render(request, "analytics_overview.html", stats=tracking._stats(db, ids, days), days=days, rows=rows)
+
+
+@app.post("/api/ev")
+async def api_event(request: Request, db: Session = Depends(get_db)):
+    """Ereignisse aus dem Browser (Aufruf, Wiedergabe, Klick). Kein Cookie, keine IP-Speicherung; DNT und GPC werden beachtet."""
+    if request.headers.get("dnt") == "1" or request.headers.get("sec-gpc") == "1":
+        return Response(status_code=204)
+    if security.read_cookie(request.cookies.get(security.COOKIE)):  # eigene Besuche als angemeldeter Nutzer zählen nicht
+        return Response(status_code=204)
+    try:
+        body = json.loads((await request.body())[:2000] or b"{}")
+        if isinstance(body, dict):
+            webstats.ingest(db, body, client_ip(request), request.headers.get("user-agent", ""), request.url.hostname or "")
+    except Exception:
+        pass
+    return Response(status_code=204)
+
+
+@app.get("/analytics/portal", response_class=HTMLResponse)
+def analytics_portal(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    days = int(request.query_params.get("tage", "30"))
+    days = days if days in (7, 30, 90, 365) else 30
+    s = webstats.portal_stats(db, days)
+    qs = {q["id"]: q for q in hubs.questions(live_podcasts(db))}
+    topq = []
+    for qid, c in s["qcount"].items():
+        q = qs.get(qid)
+        if q:
+            topq.append({"q": q["q"], "podcast": q["podcast"].title, "opened": c["frage-auf"], "listen": c["frage-folge"],
+                         "probe": c["frage-probe"], "share": c["frage-teilen"], "sum": sum(c.values())})
+    topq.sort(key=lambda x: -x["sum"])
+    return render(request, "analytics_portal.html", s=s, days=days, topq=topq[:15], first=s["first"])
+
+
+@app.get("/analytics/portal.csv")
+def analytics_portal_csv(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    import csv, io
+    days = int(request.query_params.get("tage", "30"))
+    s = webstats.portal_stats(db, days if days in (7, 30, 90, 365) else 30)
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["Folge", "Podcast", "Seitenaufrufe", "Web-Starts", "Stunden gehört", "Downloads (IAB)", "Plattform-Wiedergaben"])
+    for e in sorted(s["top_eps"] + s["weak_eps"], key=lambda x: -x["score"]):
+        w.writerow([e["title"], e["podcast"], e["views"], e["plays"], str(e["hours"]).replace(".", ","), e["downloads"], e["platform"]])
+    return Response(buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=portal-auswertung.csv"})
 
 
 @app.get("/podcasts/{pid}/{tab}", response_class=HTMLResponse)
