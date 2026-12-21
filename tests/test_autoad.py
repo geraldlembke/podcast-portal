@@ -98,3 +98,22 @@ def test_werbung_nach_dem_jingle(tmp_path):
         db.delete(org)
         db.delete(db.get(Setting, autoad.SEED_FLAG))
         db.commit()
+
+
+def test_sprechpause_zwischen_minute_3_und_5(tmp_path):
+    for name, secs, seed in (("a", 150, 5), ("b", 70, 6), ("c", 60, 7)):
+        _noise(tmp_path / f"{name}.wav", secs, seed)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.8",
+                    str(tmp_path / "stille.wav")], check=True)
+    kurz_pause = tmp_path / "pause_kurz.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.4",
+                    str(kurz_pause)], check=True)
+    lang, ohne = tmp_path / "lang.mp3", tmp_path / "ohne.mp3"
+    # Pause bei 150 s (zu früh), Pause bei 220 s (0,8 s) und bei 280 s (0,4 s): die längste im Fenster gewinnt
+    _join(lang, tmp_path / "a.wav", tmp_path / "stille.wav", tmp_path / "b.wav", tmp_path / "stille.wav",
+          tmp_path / "c.wav", kurz_pause, tmp_path / "c.wav")
+    t = autoad.find_pause(lang)
+    assert t is not None and abs(t - (150.8 + 70 + 0.4)) < 0.7
+    _noise(tmp_path / "x.wav", 100, 8)
+    _join(ohne, tmp_path / "x.wav")
+    assert autoad.find_pause(ohne) is None  # zu kurz für das Fenster

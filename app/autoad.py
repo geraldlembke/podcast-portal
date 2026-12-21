@@ -40,6 +40,33 @@ def find_jingle_end(orig: Path, jingle: Path, min_score: float = 0.6) -> float |
     return round(k / SR + len(ref) / SR, 2) if score[k] >= min_score else None
 
 
+def find_pause(orig: Path, lo: float = 180.0, hi: float = 300.0) -> float | None:
+    """Sekunde einer Sprechpause zwischen lo und hi (Standard: Minute 3 bis 5).
+    Gesucht wird das Ende eines Satzes: Stille von mindestens 0,35 s, bevorzugt die längste.
+    Geschnitten wird in der Mitte der Pause. None, wenn die Aufnahme dafür zu kurz ist oder keine Pause hat."""
+    import re
+    dur = audio.probe_duration(orig)
+    hi = min(hi, dur - 20)
+    if hi - lo < 10:
+        return None
+    for noise, min_len in ((-38, 0.5), (-34, 0.35), (-30, 0.25)):
+        p = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-ss", f"{lo - 5:.2f}", "-t", f"{hi - lo + 10:.2f}",
+                            "-i", str(orig), "-vn", "-af", f"silencedetect=n={noise}dB:d={min_len}", "-f", "null", "-"],
+                           capture_output=True)
+        text = p.stderr.decode(errors="replace")
+        starts = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", text)]
+        ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", text)]
+        best = None
+        for a, b in zip(starts, ends):
+            a, b = a + lo - 5, b + lo - 5
+            mid = (a + b) / 2
+            if lo <= mid <= hi and (best is None or b - a > best[0]):
+                best = (b - a, mid)
+        if best:
+            return round(best[1], 2)
+    return None
+
+
 def seed() -> None:
     """Richtet die Werbung für den KI News Talk einmalig ein. Danach gilt, was in der Verwaltung eingestellt ist."""
     from sqlalchemy import select

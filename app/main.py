@@ -979,11 +979,17 @@ def process_episode(eid: int):
                     if not any(i.asset_id == wanted for i in e.insertions):
                         mid.append((Path(amap[wanted].path), cut))
                     applied, note = wanted, f" Werbung nach dem Jingle bei {fmt_time(cut)}."
-                elif intro and jingle and autoad.find_jingle_end(intro, Path(jingle.path)) is not None:
+                elif intro and (not jingle or autoad.find_jingle_end(intro, Path(jingle.path)) is not None):
                     after_intro = [Path(amap[wanted].path)]
                     applied, note = wanted, " Werbung nach dem Intro."
                 else:
-                    applied, note = -wanted, " Werbung nicht eingebaut: Jingle am Anfang nicht erkannt."
+                    pause = autoad.find_pause(Path(e.audio_orig))
+                    if pause is not None:
+                        if not any(i.asset_id == wanted for i in e.insertions):
+                            mid.append((Path(amap[wanted].path), pause))
+                        applied, note = wanted, f" Werbung in einer Sprechpause bei {fmt_time(pause)}."
+                    else:
+                        applied, note = -wanted, " Werbung nicht eingebaut: weder Jingle noch Sprechpause zwischen Minute 3 und 5 gefunden."
                 if applied > 0:
                     loud = float(audio.measure_loudness(Path(e.audio_orig), target)["input_i"])
                     if not normalize or abs(loud - target) <= 3:
