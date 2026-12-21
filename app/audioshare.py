@@ -16,7 +16,7 @@ class AudioError(RuntimeError):
 def speak(api_key: str, voice_id: str, text: str) -> bytes:
     try:
         r = httpx.post(ELEVEN_URL.format(voice=voice_id or DEFAULT_VOICE), headers={"xi-api-key": api_key, "content-type": "application/json"},
-                       json={"text": text, "model_id": "eleven_multilingual_v2", "language_code": "de"}, timeout=180)
+                       json={"text": text, "model_id": "eleven_multilingual_v2", "language_code": "de", "voice_settings": VOICE_SETTINGS}, timeout=180)
     except httpx.HTTPError as ex:
         raise AudioError(f"ElevenLabs nicht erreichbar: {ex}")
     if r.status_code >= 400 or not r.content:
@@ -51,6 +51,11 @@ def newsletter_optin(key: str, email: str, list_id: int, template_id: int, redir
         raise AudioError(f"Brevo-Bestätigungsmail: Fehler {r.status_code} {r.text[:200]}")
 
 
+# Lebendigere Sprechweise: weniger Stabilität lässt die Betonung stärker schwanken, Stil und Sprecher-Verstärkung betonen die Stimme
+VOICE_SETTINGS = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True, "speed": 1.0}
+INTRO_GREETING = ("Ich bin Gerald Lembke. Vielen Dank für die Frage in deinem Podcast-Studio. Dazu gibt es einiges an Material. "
+                  "Zunächst meine Zusammenfassung und anschließend die originalen Tonaufnahmen.")
+INTRO_BRIDGE = "Soweit von mir die Zusammenfassung zu deiner Frage. Höre jetzt einige ausgewählte originale Zitate aus den Podcasts."
 OUTRO_SLOT = ("Das war dein persönlicher Podcast aus meinem Wissen. Alle Folgen findest du auf podcast-studio.eu. "
               "Wenn du Unterstützung bei KI und Digitalisierung in deinem Unternehmen suchst, lade mich gern zu einem Vortrag oder einer Beratung ein. "
               "Ich bin Gerald Lembke. Bis zum nächsten Mal.")

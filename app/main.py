@@ -1467,7 +1467,7 @@ def _audio_prepare(job_id: int):
         cfg = audio_config(db)
         try:
             plan = chatmod.audio_plan(get_setting(db, "anthropic_api_key"), chat_config(db)["model"], j.question, chatmod.get_index(live_podcasts(db)))
-            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], plan["summary"])
+            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], " ".join((audioshare.INTRO_GREETING, plan["summary"], audioshare.INTRO_BRIDGE)))
             (AUDIO_DIR / f"{j.token}-intro.mp3").write_bytes(mp3)
             slot = (get_setting(db, "audio_slot_text") or audioshare.OUTRO_SLOT).strip()
             try:  # Abschluss: Handlungsempfehlung plus Werbeslot; fehlt er, bleibt der Zusammenschnitt ohne
