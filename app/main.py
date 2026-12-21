@@ -1443,7 +1443,7 @@ def audio_config(db: Session) -> dict:
     g = lambda k: get_setting(db, k).strip()
     ready = all(g(k) for k in ("anthropic_api_key", "elevenlabs_api_key", "brevo_api_key", "brevo_sender_email"))
     num = lambda k, d: int(g(k)) if g(k).isdigit() else d
-    return {"enabled": ready and g("audio_enabled") != "0", "voice": g("elevenlabs_voice_id") or audioshare.DEFAULT_VOICE,
+    return {"enabled": ready and g("audio_enabled") != "0", "voice": audioshare.DEFAULT_VOICE,
             "list": num("brevo_list_id", 45), "nl_list": num("brevo_newsletter_list_id", 0), "doi": num("brevo_doi_template_id", 0),
             "per_visitor": num("audio_limit_visitor", 3), "total": num("audio_limit_total", 40)}
 

@@ -13,15 +13,28 @@ class AudioError(RuntimeError):
     pass
 
 
+MODEL = "eleven_v4"  # Eleven v4: ausdrucksstärkstes Modell von ElevenLabs
+FALLBACK_MODEL = "eleven_multilingual_v2"
+
+
 def speak(api_key: str, voice_id: str, text: str) -> bytes:
-    try:
-        r = httpx.post(ELEVEN_URL.format(voice=voice_id or DEFAULT_VOICE), headers={"xi-api-key": api_key, "content-type": "application/json"},
-                       json={"text": text, "model_id": "eleven_multilingual_v2", "language_code": "de", "voice_settings": VOICE_SETTINGS}, timeout=180)
-    except httpx.HTTPError as ex:
-        raise AudioError(f"ElevenLabs nicht erreichbar: {ex}")
-    if r.status_code >= 400 or not r.content:
-        raise AudioError(f"ElevenLabs lieferte Fehler {r.status_code}: {r.text[:200]}")
-    return r.content
+    """Spricht den Text. Eleven v4 kennt nur Stabilität und Ähnlichkeit; lehnt die API die Einstellungen ab, geht es ohne sie, zuletzt mit dem älteren Modell."""
+    url = ELEVEN_URL.format(voice=voice_id or DEFAULT_VOICE)
+    heads = {"xi-api-key": api_key, "content-type": "application/json"}
+    tries = [{"model_id": MODEL, "voice_settings": VOICE_SETTINGS}, {"model_id": MODEL},
+             {"model_id": FALLBACK_MODEL, "voice_settings": {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True}}]
+    last = ""
+    for t in tries:
+        try:
+            r = httpx.post(url, headers=heads, json={"text": text, "language_code": "de", **t}, timeout=180)
+        except httpx.HTTPError as ex:
+            raise AudioError(f"ElevenLabs nicht erreichbar: {ex}")
+        if r.status_code < 400 and r.content:
+            return r.content
+        last = f"{r.status_code}: {r.text[:200]}"
+        if r.status_code in (401, 402, 403, 429):  # Zugang oder Kontingent: ein anderes Modell hilft nicht
+            break
+    raise AudioError(f"ElevenLabs lieferte Fehler {last}")
 
 
 def _brevo(key: str, method: str, path: str, body: dict | None = None) -> httpx.Response:
@@ -51,8 +64,8 @@ def newsletter_optin(key: str, email: str, list_id: int, template_id: int, redir
         raise AudioError(f"Brevo-Bestätigungsmail: Fehler {r.status_code} {r.text[:200]}")
 
 
-# Lebendigere Sprechweise: weniger Stabilität lässt die Betonung stärker schwanken, Stil und Sprecher-Verstärkung betonen die Stimme
-VOICE_SETTINGS = {"stability": 0.32, "similarity_boost": 0.8, "style": 0.5, "use_speaker_boost": True, "speed": 1.0}
+# Lebendigere Sprechweise: weniger Stabilität lässt die Betonung stärker schwanken
+VOICE_SETTINGS = {"stability": 0.35, "similarity_boost": 0.8}
 INTRO_GREETING = ("Ich bin Gerald Lembke. Vielen Dank für die Frage in deinem Podcast-Studio. Dazu gibt es einiges an Material. "
                   "Zunächst meine Zusammenfassung und anschließend die originalen Tonaufnahmen.")
 INTRO_BRIDGE = "Soweit von mir die Zusammenfassung zu deiner Frage. Höre jetzt einige ausgewählte originale Zitate aus den Podcasts."
