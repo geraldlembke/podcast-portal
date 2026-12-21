@@ -901,3 +901,15 @@ def test_100_audio_hoerseite(c):
     assert r.status_code == 200 and "<audio" in r.text and "Fang klein an" in r.text and "noindex" in r.text
     assert c.get("/audio/hoertok.mp3").status_code == 200 and "Die Folgen zu deiner Frage" in r.text and "#t=12" in r.text
     assert c.get("/audio/gibtsnicht").status_code == 404
+
+
+def test_101_audio_fortschritt(c):
+    _enable(c)
+    from app.models import AudioJob
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        db.add(AudioJob(token="fortschr", email="x@example.de", question="Frage?", status="processing"))
+        db.commit()
+    d = c.get("/api/audio-status/fortschr").json()
+    assert d["status"] == "processing" and 50 <= d["percent"] <= 92 and d["label"]
+    assert "email" not in d and c.get("/api/audio-status/gibtsnicht").status_code == 404

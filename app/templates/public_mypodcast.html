@@ -66,6 +66,7 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 {% if audio_nl %}<label class="mp-chk"><input type="checkbox" id="mp-nl"><span>Ich möchte zusätzlich alle sechs Wochen über neue Podcasts informiert werden. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.</span></label>{% endif %}
 <button class="mp-send" type="submit" id="mp-send">Meinen Podcast erstellen</button>
 <p class="mp-msg" id="mp-msg" role="status" aria-live="polite"></p>
+<div id="mp-prog" hidden><div class="ps-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p class="ps-lab" id="mp-lab"></p></div>
 </form>
 </section>{% endif %}
 <section class="mp-info" aria-label="Das bekommst du">
@@ -83,15 +84,18 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 var f=document.getElementById("mp-form");if(!f)return;
 var q=document.getElementById("mp-q"),em=document.getElementById("mp-mail"),c=document.getElementById("mp-consent"),nl=document.getElementById("mp-nl"),trap=document.getElementById("mp-trap"),send=document.getElementById("mp-send"),msg=document.getElementById("mp-msg");
 [].forEach.call(document.querySelectorAll(".mp-sug button"),function(b){b.addEventListener("click",function(){q.value=b.getAttribute("data-q");q.focus();});});
+function follow(tok){if(!tok)return;var box=document.getElementById("mp-prog"),bar=box.querySelector(".ps-bar"),fill=bar.querySelector("i"),lab=document.getElementById("mp-lab"),n=0;box.hidden=false;
+function tick(){fetch("/api/audio-status/"+encodeURIComponent(tok),{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){fill.style.width=d.percent+"%";bar.setAttribute("aria-valuenow",d.percent);lab.textContent=d.label||"";if(d.status==="done"||d.status==="failed"||d.status==="expired"||d.status==="unknown"||++n>300)return;setTimeout(tick,3000);}).catch(function(){if(++n<300)setTimeout(tick,5000);});}
+tick();}
 function say(t,err,busy){msg.textContent=t;msg.className="mp-msg"+(err?" err":"")+(busy?" ps-busy":"");}
 f.addEventListener("submit",function(e){e.preventDefault();
 if(q.value.trim().length<3){say("Bitte stelle zuerst eine Frage.",true);q.focus();return;}
 if(!em.value||em.value.indexOf("@")<1){say("Bitte gib eine gültige E-Mail-Adresse ein.",true);em.focus();return;}
 if(!c.checked){say("Bitte bestätige den Datenschutzhinweis.",true);return;}
-send.disabled=true;say("Einen Moment …",false,true);
+send.disabled=true;say("Einen Moment …");
 fetch("/api/audio-auftrag",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value.trim(),email:em.value.trim(),consent:c.checked,newsletter:!!(nl&&nl.checked),website:trap.value})})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
-.then(function(x){if(x.ok){say(x.j.message||"Danke.",false,true);q.disabled=true;em.disabled=true;}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
+.then(function(x){if(x.ok){say(x.j.message||"Danke.");q.disabled=true;em.disabled=true;follow(x.j.job);}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
 .catch(function(){say("Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal.",true);send.disabled=false;});
 });})();</script>{% endif %}
 {% endblock %}

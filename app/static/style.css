@@ -239,3 +239,7 @@ body.pub.dark #ps-hinweis,html[data-theme=dark] #ps-hinweis{background:#1b2150;c
 @keyframes ps-blink{0%,100%{color:#d4122f}50%{color:#d4122f;opacity:.25}}
 .ps-busy{color:#d4122f!important;animation:ps-blink 1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.ps-busy{animation:none}}
+
+.ps-bar{height:14px;border-radius:999px;background:#e3e6f4;overflow:hidden;margin:12px 0 6px}
+.ps-bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2563ff,#ff8a00,#ff2d87);transition:width .8s ease}
+.ps-lab{margin:0;font-size:15px;font-weight:600;color:#151d44}
