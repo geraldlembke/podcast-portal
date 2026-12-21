@@ -65,7 +65,7 @@ main.public{max-width:1180px}
 {% if open_qs %}<details class="noans"><summary><strong>Weitere Fragen ohne Kurzantwort ({{ open_qs|length }})</strong></summary><ul>
 {% for q in open_qs %}<li class="oq" data-topic="{{ q.topic.slug if q.topic else 'weitere' }}" data-pod="{{ q.podcast.slug }}" data-text="{{ q.q|lower }}"><a href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">{{ q.q }}</a> <span class="mut">· {{ q.episode.title|truncate(60) }}, ab {{ q.time }}</span></li>{% endfor %}
 </ul></details>{% endif %}
-<p><a href="/themen">Themen der Podcasts</a></p>
+<p><a href="/themen">Schwerpunktthemen der Podcasts</a></p>
 </div></div>
 <button id="totop" type="button" aria-label="Nach oben">↑</button>
 <script>
