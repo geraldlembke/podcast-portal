@@ -722,6 +722,7 @@ def test_17_sammelseiten(c):
         assert einzel.status_code == 200 and f"/fragen/{qid}/karte.png" in einzel.text and "noindex" in einzel.text
         png = c.get(f"/fragen/{qid}/karte.png")
         assert png.status_code == 200 and png.headers["content-type"] == "image/png" and png.content[:8] == b"\x89PNG\r\n\x1a\n"
+        assert c.head(f"/fragen/{qid}").status_code == 200 and c.head(f"/fragen/{qid}/karte.png").status_code == 200  # Netzwerk-Crawler fragen oft per HEAD
         assert c.get("/fragen/gibtsnicht").status_code == 404
         hubs._answers = lambda: {key: {"Was ist eine gute Frage im Podcast?": {"hide": True, "a": "Eine gute Frage ist offen und führt zum Kern."}}}
         assert "Eine gute Frage ist offen und führt zum Kern." not in c.get("/fragen").text  # ausgeblendet
