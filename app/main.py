@@ -35,6 +35,15 @@ app = FastAPI(title="Podcast-Portal", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.filters["fullname"] = feed.full_name
+
+
+def _verlinke_namen(text: str):
+    """Setzt im (maskierten) Text den Namen Kompetenz-Radar als Link zu kompetenz-radar.de."""
+    from markupsafe import Markup, escape
+    return Markup(str(escape(text)).replace("Kompetenz-Radar", '<a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar</a>'))
+
+
+templates.env.filters["verlinke"] = _verlinke_namen
 ROLES = {"viewer": 1, "editor": 2, "owner": 3}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".mp4"}
 
@@ -1162,7 +1171,7 @@ DEFAULT_INTRO = "Lerne aus mehr als 12 Jahren Podcasts zu: Digitale Transformati
 
 
 DEFAULT_ABOUT = """Was ist das Podcast-Studio?
-Das Podcast-Studio ist die Website mit den Podcasts von Prof. Dr. Gerald Lembke. Er ist Professor an der DHBW Mannheim, leitet das Steinbeis Transferzentrum Digitale Medien und Kommunikation in Weinheim und arbeitet seit über 35 Jahren mit digitalen Medien.
+Podcast Studio ist ein Projekt von Kompetenz-Radar. Im Podcast-Studio finden sich die moderierten Podcasts von und mit Prof. Dr. Gerald Lembke. Er ist Professor an der DHBW Mannheim und leitet dort den Studiengang Digitale Medien - Medienmanagement und Kommunikation. Zudem leitet er das Steinbeis Transferzentrum Digitale Medien und Kommunikation und berät Unternehmen in ihrer digitalen Transformation mit konkreten Projektumsetzungen. Er ist einer der bekanntesten Keynote-Speaker zur digitalen Transformation.
 
 Welche Themen gibt es?
 Die Podcasts behandeln den Einsatz von digitalen Medien und KI, die digitale Transformation in Unternehmen, Lehre und Studium sowie Glück und Beziehungen. Der Blickwinkel ist der des „Digitalen Realisten“: Technik soll dem Menschen dienen.
