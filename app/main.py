@@ -45,6 +45,18 @@ def _verlinke_namen(text: str):
 
 
 templates.env.filters["verlinke"] = _verlinke_namen
+templates.env.globals["topic_color"] = hubs.color
+
+
+def _is_new(dt) -> bool:
+    """Folge der letzten 60 Tage: bekommt das Abzeichen Neu."""
+    if not dt:
+        return False
+    d = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return timedelta(0) <= datetime.now(timezone.utc) - d <= timedelta(days=60)
+
+
+templates.env.globals["is_new"] = _is_new
 ROLES = {"viewer": 1, "editor": 2, "owner": 3}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".mp4"}
 

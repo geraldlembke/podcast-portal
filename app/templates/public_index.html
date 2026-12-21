@@ -33,10 +33,13 @@ body.pub h1.tagline{font-size:15px;line-height:1.4;color:#4a5270;margin:4px 0 18
 <div class="hero-nav" id="hero-nav" hidden><button type="button" id="hq-prev" aria-label="Vorherige Frage">‹</button><span id="hq-pos" aria-live="polite">1 / {{ hero_qs|length }}</span><button type="button" id="hq-next" aria-label="Nächste Frage">›</button></div></div>{% endif %}</div>
 </section>
 {% if years_strip %}{% set cnt = years_strip|length %}<div class="strip" role="img" aria-label="Wachsende Zahl der Folgen von {{ years_strip[0].year }} bis {{ years_strip[-1].year }}: insgesamt {{ years_total }} Folgen">
-<svg viewBox="0 0 600 76" preserveAspectRatio="none" class="curve" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26346e" stop-opacity=".35"/><stop offset="1" stop-color="#26346e" stop-opacity="0"/></linearGradient></defs>
+<svg viewBox="0 0 600 76" preserveAspectRatio="none" class="curve" aria-hidden="true"><defs><linearGradient id="cs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset=".3" stop-color="#7c3aed"/><stop offset=".55" stop-color="#ea7a12"/><stop offset=".8" stop-color="#16a34a"/><stop offset="1" stop-color="#0891b2"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26346e" stop-opacity=".35"/><stop offset="1" stop-color="#26346e" stop-opacity="0"/></linearGradient></defs>
 <polygon fill="url(#cg)" points="{% for y in years_strip %}{{ ((loop.index0 + 0.5) / cnt * 600)|round(1) }},{{ y.y }} {% endfor %}{{ ((cnt - 0.5) / cnt * 600)|round(1) }},76 {{ (0.5 / cnt * 600)|round(1) }},76"/>
-<polyline fill="none" stroke="#26346e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="{% for y in years_strip %}{{ ((loop.index0 + 0.5) / cnt * 600)|round(1) }},{{ y.y }} {% endfor %}"/></svg>
+<polyline fill="none" stroke="url(#cs)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="{% for y in years_strip %}{{ ((loop.index0 + 0.5) / cnt * 600)|round(1) }},{{ y.y }} {% endfor %}"/></svg>
 <div class="lab">{% for y in years_strip %}<span>’{{ '%02d' % (y.year % 100) }}</span>{% endfor %}</div><p class="cap">{{ years_strip|length }} Jahre Podcasts, {{ years_total }} Folgen und eine treue und wachsende Hörerschaft ❤️</p></div>{% endif %}
+{% if pods %}<section class="ptiles" aria-label="Die Podcasts"><h2>Die Podcasts</h2><div class="pgrid">
+{% for p, eps in pods %}<a class="ptile" href="/p/{{ p.slug }}"><span class="pimg">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% endif %}</span><strong>{{ p.title }}</strong><small>{{ eps|length }} Folgen{% if is_new(eps|map(attribute='publish_at')|max) %}<span class="badge-new">Neu</span>{% endif %}</small></a>{% endfor %}
+</div></section>{% endif %}
 <h1 class="tagline">{{ site.intro }}</h1>
 {% if chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">
 <h2>Frag die Podcasts</h2>
