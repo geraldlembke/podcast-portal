@@ -1,0 +1,8 @@
+{% extends "public_base.html" %}{% block content %}
+<nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/fragen">Fragen</a></nav>
+<h1>{{ q.q }}</h1>
+<p class="ans" style="font-size:19px;line-height:1.6">{{ q.answer }}</p>
+<p><a class="btn" href="{{ link }}">▶ Anhören ab {{ q.time }}</a></p>
+<p class="mut">{{ q.podcast.title }}: {{ q.episode.title }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</p>
+<p><a href="/fragen">Weitere Fragen und Antworten von Prof. Dr. Gerald Lembke &amp; Team</a></p>
+{% endblock %}

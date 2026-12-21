@@ -53,7 +53,7 @@ main.public{max-width:1180px}
 <summary><h3>{{ q.q }}</h3></summary>
 <p class="ans">{{ q.answer }}</p>
 {% if q.cta %}<p class="cta">{% if q.cta.k == 'w' %}Dazu biete ich auch Workshops an:{% else %}Dazu halte ich auch Vorträge:{% endif %} <a href="{{ q.cta.u }}">{{ q.cta.t }}</a></p>{% endif %}
-<p class="src"><span>{{ q.episode.title|truncate(80) }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</span><a class="play" href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">▶ Anhören ab {{ q.time }}</a></p>
+<p class="src"><span>{{ q.episode.title|truncate(80) }}, {{ q.episode.publish_at|berlin('%d.%m.%Y') }}</span><a class="play" href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">▶ Anhören ab {{ q.time }}</a><a class="play share" href="https://www.linkedin.com/sharing/share-offsite/?url={{ q.share }}" target="_blank" rel="noopener" title="Antwort als Karte mit Bild auf LinkedIn teilen">↗ Auf LinkedIn teilen</a></p>
 </details>{% endfor %}</section>{% endfor %}
 {% if open_qs %}<details class="noans"><summary><strong>Weitere Fragen ohne Kurzantwort ({{ open_qs|length }})</strong></summary><ul>
 {% for q in open_qs %}<li class="oq" data-topic="{{ q.topic.slug if q.topic else 'weitere' }}" data-pod="{{ q.podcast.slug }}" data-text="{{ q.q|lower }}"><a href="/p/{{ q.podcast.slug }}/{{ q.episode.permalink }}#t={{ q.t }}">{{ q.q }}</a> <span class="mut">· {{ q.episode.title|truncate(60) }}, ab {{ q.time }}</span></li>{% endfor %}
