@@ -264,6 +264,8 @@ def sitemap_xml(pods: list[tuple[Podcast, list[Episode]]]) -> str:
         for t, items in live:
             out.append(f"<url><loc>{escape(url('/themen/' + t['slug']))}</loc><lastmod>{iso(items[0][1].publish_at)}</lastmod>"
                        "<changefreq>weekly</changefreq><priority>0.7</priority></url>")
+    if pods:
+        out.append(f"<url><loc>{escape(url('/mypodcast'))}</loc>{lm}<changefreq>monthly</changefreq><priority>0.8</priority></url>")
     if hubs.questions(pods):
         out.append(f"<url><loc>{escape(url('/fragen'))}</loc>{lm}<changefreq>weekly</changefreq><priority>0.7</priority></url>")
     for p, eps in pods:
@@ -312,6 +314,7 @@ def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], a
         if hubs.questions(pods):
             lines.append(f"- [Fragen aus den Podcasts]({url('/fragen')}): Fragen, die in den Folgen beantwortet werden, mit Sprung zur Stelle")
         lines.append("")
+    lines += ["## MyPodcast", "", f"- [MyPodcast]({url('/mypodcast')}): Persönliche Audio-Zusammenfassung zu einer eigenen Frage, erstellt aus den Gesprächen aller Podcasts, mit Originalstellen", ""]
     lines += ["## Podcasts", ""]
     for p, eps in pods:
         lines.append(f"- [{p.title}]({feed.page_url(p)}/podcast.md): {short(p.description or p.subtitle, 200)} ({len(eps)} Folgen)")

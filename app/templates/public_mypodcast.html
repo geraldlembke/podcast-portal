@@ -1,0 +1,98 @@
+{% extends "public_base.html" %}{% block content %}
+<style>
+main.public{max-width:1000px}
+.mp-hero{display:grid;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#151d44,#26346e 60%,#3a2a7a);color:#fff;margin:6px 0 18px;position:relative}
+.mp-hero:before,.mp-order:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#2563ff 0 25%,#ff8a00 25% 50%,#ff2d87 50% 75%,#00b8a9 75%)}
+.mp-hero-img img{display:block;width:100%;height:100%;max-height:300px;object-fit:cover;object-position:50% 22%}
+.mp-hero-txt{padding:30px 24px 28px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.mp-kicker{margin:0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#ffd77a;font-weight:700}
+body.pub .mp-hero h1{margin:0;font-size:34px;line-height:1.12;color:#fff}
+.mp-lead{margin:0;font-size:18px;line-height:1.5;color:#e4e8fb}
+.mp-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.mp-pills span{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;font-size:14px;color:#fff}
+.mp-go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:#ffb400;color:#151d44!important;text-decoration:none!important;font-weight:700;font-size:16px;align-self:flex-start;margin-top:6px}
+.mp-order{position:relative;background:#fff;color:#151d44;border-radius:20px;padding:34px 24px 26px;margin:0 0 22px;box-shadow:0 14px 40px rgba(21,29,68,.22);overflow:hidden;scroll-margin-top:70px}
+body.pub .mp-order h2{margin:0 0 6px;font-size:26px;color:#151d44}
+.mp-order p{color:#3b4468}
+.mp-order label.lbl{display:block;font-weight:600;margin:16px 0 6px;color:#151d44}
+.mp-order textarea,.mp-order input[type=email]{width:100%;box-sizing:border-box;border:2px solid #151d44;border-radius:14px;padding:12px 14px;font:inherit;font-size:17px;color:#151d44;background:#fff}
+.mp-order textarea{min-height:92px;resize:vertical}
+.mp-sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mp-sug button{border:1px solid #c9cfe0;background:#f4f6fc;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:#151d44;cursor:pointer;min-height:40px;text-align:left}
+.mp-sug button:hover{background:#e3e8f8}
+.mp-chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;margin-top:14px;color:#3b4468}
+.mp-chk input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
+.mp-chk a{color:#2540c8}
+.mp-send{margin-top:20px;min-height:54px;padding:0 30px;border:0;border-radius:999px;background:#151d44;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;border-bottom:4px solid #ffb400}
+.mp-send[disabled]{opacity:.6;cursor:default}
+.mp-msg{margin:14px 0 0;font-size:16px;min-height:1.4em;color:#151d44;font-weight:600}
+.mp-msg.err{color:#b3123a}
+.mp-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.mp-steps{display:grid;gap:14px;margin:0 0 22px}
+.mp-step{background:#fff;border-radius:16px;padding:20px 20px 18px;color:#151d44;border-top:5px solid var(--c)}
+.mp-step b.n{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;font-size:18px;margin-bottom:8px}
+body.pub .mp-step h3{margin:0 0 6px;font-size:19px;color:#151d44}
+.mp-step p{margin:0;color:#3b4468;line-height:1.5}
+.mp-info{background:#171b3a;border:1px solid #2a3060;border-radius:16px;padding:20px 22px;margin:0 0 22px;color:#e4e7f5}
+body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
+.mp-info ul{margin:0 0 12px;padding-left:20px;line-height:1.6}
+.mp-info p{margin:0;font-size:14px;color:#c4caea}
+.mp-search h2{margin-top:0}
+@media(min-width:800px){.mp-hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.mp-hero-img img{max-height:none}.mp-hero-txt{padding:38px 36px}body.pub .mp-hero h1{font-size:42px}.mp-steps{grid-template-columns:repeat(3,1fr)}.mp-order{padding:38px 36px 30px}}
+</style>
+<section class="mp-hero" aria-label="MyPodcast">
+<div class="mp-hero-img"><img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="600" height="400" fetchpriority="high"></div>
+<div class="mp-hero-txt"><p class="mp-kicker">MyPodcast</p>
+<h1>Dein persönlicher Podcast aus Geralds Wissen</h1>
+<p class="mp-lead">Stelle eine Frage. Du bekommst eine kurze gesprochene Zusammenfassung und die passenden Originalstellen aus {{ n_eps }} Folgen von {{ n_pods }} Podcasts, als Audio per E-Mail.</p>
+<div class="mp-pills"><span>Gesprochen</span><span>Mit Originalstimmen</span><span>Per E-Mail</span><span>Kostenlos</span></div>
+{% if audio_on %}<a class="mp-go" href="#bestellen">Meinen Podcast erstellen</a>{% endif %}</div>
+</section>
+{% if audio_on %}<section class="mp-order" id="bestellen" aria-label="MyPodcast bestellen">
+<h2>Dein Podcast zu deiner Frage</h2>
+<p>Schreibe auf, was dich beschäftigt. Je genauer die Frage, desto besser passen die Stellen aus den Gesprächen.</p>
+<form id="mp-form" autocomplete="off" novalidate>
+<label class="lbl" for="mp-q">Deine Frage</label>
+<textarea id="mp-q" maxlength="500" placeholder="Zum Beispiel: Wie fange ich im Unternehmen sinnvoll mit KI an?" required></textarea>
+{% if suggestions %}<div class="mp-sug" aria-label="Beispielfragen">{% for s in suggestions %}<button type="button" data-q="{{ s }}">{{ s }}</button>{% endfor %}</div>{% endif %}
+<label class="lbl" for="mp-mail">Deine E-Mail-Adresse</label>
+<input type="email" id="mp-mail" maxlength="200" placeholder="name@beispiel.de" required>
+<input class="mp-trap" type="text" id="mp-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="mp-chk"><input type="checkbox" id="mp-consent" required><span>Ich möchte die Audio-Datei per E-Mail erhalten. Meine Adresse wird dafür gespeichert, wie im <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzhinweis</a> beschrieben (Abschnitt „Audio-Zusammenfassung“).</span></label>
+{% if audio_nl %}<label class="mp-chk"><input type="checkbox" id="mp-nl"><span>Ich möchte zusätzlich den Newsletter erhalten. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.</span></label>{% endif %}
+<button class="mp-send" type="submit" id="mp-send">Meinen Podcast erstellen</button>
+<p class="mp-msg" id="mp-msg" role="status" aria-live="polite"></p>
+</form>
+</section>{% endif %}
+<section class="mp-steps" aria-label="So funktioniert MyPodcast">
+<div class="mp-step" style="--c:#2563ff"><b class="n">1</b><h3>Frage stellen</h3><p>Du schreibst deine Frage in eigenen Worten. Alles, was dich im Beruf oder im Alltag mit Digitalisierung und KI beschäftigt, passt hinein.</p></div>
+<div class="mp-step" style="--c:#ff8a00"><b class="n">2</b><h3>Gespräche durchsuchen</h3><p>Die KI sucht in den Transkripten aller Folgen die Stellen, die deine Frage am direktesten beantworten.</p></div>
+<div class="mp-step" style="--c:#00b8a9"><b class="n">3</b><h3>Audio per E-Mail</h3><p>Nach wenigen Minuten liegt dein Podcast im Postfach: erst die gesprochene Zusammenfassung, dann die Originalstellen.</p></div>
+</section>
+<section class="mp-info" aria-label="Das bekommst du">
+<h2>Das bekommst du</h2>
+<ul><li>Eine kurze Zusammenfassung zu deiner Frage, gesprochen mit einer KI-Stimme, die Geralds Stimme nachbildet.</li>
+<li>Dazu die passenden Originalstellen aus den Gesprächen, mit den echten Stimmen.</li>
+<li>Eine MP3-Datei als Anhang und als Link, der 30 Tage gilt.</li></ul>
+<p>Die Zusammenfassung entsteht mit KI aus den Texten der Folgen und kann Fehler enthalten. Die Folge ist die verlässliche Quelle.</p>
+</section>
+<section class="mp-search" aria-label="KI-Suche">
+<h2>Erst stöbern? Frag die KI-Suche</h2>
+{% include "_chatbox.html" %}
+</section>
+{% if audio_on %}<script>(function(){
+var f=document.getElementById("mp-form");if(!f)return;
+var q=document.getElementById("mp-q"),em=document.getElementById("mp-mail"),c=document.getElementById("mp-consent"),nl=document.getElementById("mp-nl"),trap=document.getElementById("mp-trap"),send=document.getElementById("mp-send"),msg=document.getElementById("mp-msg");
+[].forEach.call(document.querySelectorAll(".mp-sug button"),function(b){b.addEventListener("click",function(){q.value=b.getAttribute("data-q");q.focus();});});
+function say(t,err){msg.textContent=t;msg.className="mp-msg"+(err?" err":"");}
+f.addEventListener("submit",function(e){e.preventDefault();
+if(q.value.trim().length<3){say("Bitte stelle zuerst eine Frage.",true);q.focus();return;}
+if(!em.value||em.value.indexOf("@")<1){say("Bitte gib eine gültige E-Mail-Adresse ein.",true);em.focus();return;}
+if(!c.checked){say("Bitte bestätige den Datenschutzhinweis.",true);return;}
+send.disabled=true;say("Einen Moment …");
+fetch("/api/audio-auftrag",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value.trim(),email:em.value.trim(),consent:c.checked,newsletter:!!(nl&&nl.checked),website:trap.value})})
+.then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+.then(function(x){if(x.ok){say(x.j.message||"Danke.");q.disabled=true;em.disabled=true;}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
+.catch(function(){say("Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal.",true);send.disabled=false;});
+});})();</script>{% endif %}
+{% endblock %}
