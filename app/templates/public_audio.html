@@ -22,7 +22,7 @@ body.pub .au-box h2{margin:0 0 8px;font-size:21px;color:#151d44}
 <a class="au-dl" href="/audio/{{ job.token }}.mp3" download>MP3 herunterladen</a>
 </section>
 {% if job.summary %}<section class="au-box" style="--c:#2563ff"><h2>Die Zusammenfassung zum Mitlesen</h2><p>{{ job.summary }}</p></section>{% endif %}
-{% if job.advice %}<section class="au-box" style="--c:#ff8a00"><h2>Meine Empfehlung für dein Unternehmen</h2><p>{{ job.advice }}</p></section>{% endif %}
+{% if job.advice %}<section class="au-box" style="--c:#ff8a00"><h2>Meine Empfehlung für dein Unternehmen</h2><p>{{ job.advice|replace("Meine Empfehlung für dein Unternehmen:", "")|trim }}</p></section>{% endif %}
 {% if srcs %}<section class="au-box" style="--c:#00b8a9"><h2>Die Folgen zu deiner Frage</h2><ul style="margin:0;padding-left:20px;line-height:1.7">{% for x in srcs %}<li><a href="{{ x.url }}">{{ x.title }}</a> <span class="mut">({{ x.podcast }})</span></li>{% endfor %}</ul></section>{% endif %}
 <p class="mut">Die Zusammenfassung entsteht mit KI aus den Texten der Folgen und kann Fehler enthalten. Die Folge ist die verlässliche Quelle. Diese Seite und die Datei gelten 30 Tage.</p>
 <div class="au-cta"><a class="alt" href="/mypodcast">Noch eine Frage stellen</a><a href="https://keynote.gerald-lembke.de" rel="noopener">Vortrag oder Beratung anfragen</a></div>
