@@ -1,4 +1,4 @@
-{% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]">
+{% if has_chat %}<section class="chat" id="chat" aria-label="Fragen an die Podcasts" data-suggest="[]"{% if audio_on %} data-audio="1"{% if audio_nl %} data-audio-nl="1"{% endif %}{% endif %}>
 {% if chat_mode == "fragen" %}<h2>Antwort finden oder neue Frage stellen</h2>
 <p class="mut">Beim Tippen erscheinen passende fertige Antworten dieser Seite. Mit „Fragen“ beantwortet die KI auch ganz neue Fragen aus den Gesprächen, mit Link zur Folge.</p>{% else %}<h2>Frag die Podcasts</h2>
 <p class="mut">Stelle deine eigene Frage. Die Antwort kommt aus den Gesprächen aller Podcasts, mit Link zur Folge und zur passenden Stelle.</p>{% endif %}

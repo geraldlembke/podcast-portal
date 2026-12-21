@@ -17,9 +17,9 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from . import legal, config, audio, feed, security, tracking, seo, hubs, webstats, chat as chatmod
+from . import legal, config, audio, audioshare, feed, security, tracking, seo, hubs, webstats, chat as chatmod
 from .db import SessionLocal, init_db
-from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, now)
+from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, AudioJob, now)
 
 BASE = Path(__file__).parent
 TZ = ZoneInfo(config.TIMEZONE)
@@ -1300,6 +1300,8 @@ def public_render(request: Request, name: str, db: Session, seo_data: dict, lang
     ctx.update(site=site_info(db), seo=seo_data, lang=lang, user=None)
     if "has_chat" not in ctx:
         ctx["has_chat"] = bool(chat_config(db)["enabled"] and live_podcasts(db))
+    ctx["audio_on"] = bool(ctx["has_chat"] and audio_config(db)["enabled"])
+    ctx["audio_nl"] = bool(ctx["audio_on"] and audio_config(db)["nl_list"] and audio_config(db)["doi"])
     r = templates.TemplateResponse(request, name, ctx)
     r.headers["Cache-Control"] = "public, max-age=300"
     return r
@@ -1429,6 +1431,199 @@ async def api_chat_stream(request: Request, db: Session = Depends(get_db)):
             yield "data: " + json.dumps({"t": "error", "error": "Das hat leider nicht geklappt."}, ensure_ascii=False) + "\n\n"
     return StreamingResponse(events(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+# ---------------- Audio-Zusammenfassung ----------------
+AUDIO_DIR = config.DATA_DIR / "audioshare"
+AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,200}\.[A-Za-z]{2,}$")
+
+
+def audio_config(db: Session) -> dict:
+    g = lambda k: get_setting(db, k).strip()
+    ready = all(g(k) for k in ("anthropic_api_key", "elevenlabs_api_key", "brevo_api_key", "brevo_sender_email"))
+    num = lambda k, d: int(g(k)) if g(k).isdigit() else d
+    return {"enabled": ready and g("audio_enabled") != "0", "voice": g("elevenlabs_voice_id") or audioshare.DEFAULT_VOICE,
+            "list": num("brevo_list_id", 45), "nl_list": num("brevo_newsletter_list_id", 0), "doi": num("brevo_doi_template_id", 0),
+            "per_visitor": num("audio_limit_visitor", 3), "total": num("audio_limit_total", 40)}
+
+
+def audio_cleanup(db: Session):
+    """Aufträge nach 30 Tagen: Datei und Adresse löschen (Adresse bei Brevo nur ohne Newsletter-Zustimmung)."""
+    limit = now() - timedelta(days=30)
+    cfg = audio_config(db)
+    for j in db.scalars(select(AudioJob).where(AudioJob.created < limit, AudioJob.status != "expired")):
+        for f in (AUDIO_DIR / f"{j.token}.mp3", AUDIO_DIR / f"{j.token}-intro.mp3"):
+            f.unlink(missing_ok=True)
+        email, keep = j.email, j.newsletter or db.scalar(select(func.count()).select_from(AudioJob).where(AudioJob.email == j.email, AudioJob.newsletter == True)) > 0  # noqa: E712
+        j.status, j.email, j.summary, j.clips = "expired", "", "", "[]"
+        db.commit()
+        if email and not keep and cfg["enabled"]:
+            try:
+                audioshare.delete_contact(get_setting(db, "brevo_api_key").strip(), email)
+            except Exception as ex:
+                print("[audio] Brevo-Löschung fehlgeschlagen:", ex, flush=True)
+
+
+def _audio_prepare(job_id: int):
+    """Läuft im Hintergrund: Ausschnitte wählen, Einleitung sprechen lassen, Kontakt anlegen. Danach wartet der Auftrag auf den Mac."""
+    with SessionLocal() as db:
+        j = db.get(AudioJob, job_id)
+        if not j:
+            return
+        cfg = audio_config(db)
+        try:
+            plan = chatmod.audio_plan(get_setting(db, "anthropic_api_key"), chat_config(db)["model"], j.question, chatmod.get_index(live_podcasts(db)))
+            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], plan["summary"])
+            (AUDIO_DIR / f"{j.token}-intro.mp3").write_bytes(mp3)
+            j.summary, j.clips, j.status = plan["summary"], json.dumps(plan["clips"], ensure_ascii=False), "pending"
+            db.commit()
+        except Exception as ex:
+            j.status, j.error = "failed", str(ex)[:500]
+            db.commit()
+            return
+        key = get_setting(db, "brevo_api_key").strip()
+        try:
+            audioshare.add_contact(key, j.email, cfg["list"])
+            if j.newsletter and cfg["nl_list"] and cfg["doi"]:
+                audioshare.newsletter_optin(key, j.email, cfg["nl_list"], cfg["doi"], config.BASE_URL + "/")
+        except Exception as ex:
+            j.mail_error = str(ex)[:500]
+            db.commit()
+
+
+@app.post("/api/audio-auftrag")
+async def api_audio_job(request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
+    cfg = audio_config(db)
+    if not cfg["enabled"]:
+        return JSONResponse({"error": "Die Audio-Zusammenfassung ist gerade nicht verfügbar."}, status_code=503)
+    try:
+        body = await request.json()
+        question = str(body.get("question", "")).strip()[:500]
+        email = str(body.get("email", "")).strip()[:200]
+        consent, newsletter, trap = bool(body.get("consent")), bool(body.get("newsletter")), str(body.get("website", "")).strip()
+    except Exception:
+        return JSONResponse({"error": "Ungültige Anfrage."}, status_code=400)
+    if trap:
+        return JSONResponse({"ok": True, "message": "Danke."})  # Spam-Falle: stillschweigend ignorieren
+    if len(question) < 3:
+        return JSONResponse({"error": "Bitte stelle zuerst eine Frage."}, status_code=400)
+    if not EMAIL_RE.match(email):
+        return JSONResponse({"error": "Bitte gib eine gültige E-Mail-Adresse ein."}, status_code=400)
+    if not consent:
+        return JSONResponse({"error": "Bitte bestätige den Datenschutzhinweis."}, status_code=400)
+    vis = tracking.visitor_hash(client_ip(request), request.headers.get("user-agent", ""), datetime.now(timezone.utc).date())
+    day = now().replace(hour=0, minute=0, second=0, microsecond=0)
+    if cfg["total"] and db.scalar(select(func.count()).select_from(AudioJob).where(AudioJob.created >= day)) >= cfg["total"]:
+        return JSONResponse({"error": "Für heute sind keine Audio-Zusammenfassungen mehr möglich. Morgen geht es weiter."}, status_code=429)
+    if cfg["per_visitor"] and db.scalar(select(func.count()).select_from(AudioJob).where(AudioJob.created >= day, AudioJob.visitor == vis)) >= cfg["per_visitor"]:
+        return JSONResponse({"error": f"Du hast heute {cfg['per_visitor']} Audio-Zusammenfassungen angefordert. Morgen geht es weiter."}, status_code=429)
+    import secrets
+    j = AudioJob(token=secrets.token_urlsafe(24), email=email, question=question, newsletter=newsletter and bool(cfg["nl_list"] and cfg["doi"]), visitor=vis)
+    db.add(j)
+    db.commit()
+    audio_cleanup(db)
+    background.add_task(_audio_prepare, j.id)
+    return JSONResponse({"ok": True, "message": "Danke. Die Audio-Zusammenfassung wird erstellt und kommt in einigen Minuten per E-Mail."},
+                        headers={"Cache-Control": "no-store"})
+
+
+@app.get("/audio/{token}.mp3")
+def audio_download(token: str, db: Session = Depends(get_db)):
+    j = db.scalar(select(AudioJob).where(AudioJob.token == token))
+    f = AUDIO_DIR / f"{token}.mp3"
+    if not j or j.status != "done" or not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="audio/mpeg", filename="podcast-studio-audio-zusammenfassung.mp3",
+                        headers={"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"})
+
+
+@app.get("/api/audio-jobs/next")
+def api_audio_next(request: Request, db: Session = Depends(get_db)):
+    """Für den Mac: der nächste Auftrag mit Einleitung und Ausschnittsliste. Hängende Aufträge (über 30 Minuten) werden wieder freigegeben."""
+    if not _api_auth(request, db):
+        return _DENY
+    for j in db.scalars(select(AudioJob).where(AudioJob.status == "processing", AudioJob.claimed < now() - timedelta(minutes=30))):
+        j.status = "pending"
+    db.commit()
+    j = db.scalar(select(AudioJob).where(AudioJob.status == "pending").order_by(AudioJob.id))
+    if not j:
+        return {"ok": True, "id": None}
+    j.status, j.claimed = "processing", now()
+    db.commit()
+    base = str(request.base_url).rstrip("/")
+    clips = [{**c, "audio_url": f"{base}/api/transcribe/{c['eid']}/audio"} for c in json.loads(j.clips or "[]")]
+    return {"ok": True, "id": j.id, "intro_url": f"{base}/api/audio-jobs/{j.id}/intro", "clips": clips}
+
+
+@app.get("/api/audio-jobs/{jid}/intro")
+def api_audio_intro(jid: int, request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    j = db.get(AudioJob, jid)
+    f = AUDIO_DIR / f"{j.token}-intro.mp3" if j else None
+    if not j or not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="audio/mpeg")
+
+
+@app.post("/api/audio-jobs/{jid}/result")
+async def api_audio_result(jid: int, request: Request, db: Session = Depends(get_db)):
+    """Der Mac liefert die fertige MP3 (Body). Das Portal speichert sie und schickt die Mail."""
+    if not _api_auth(request, db):
+        return _DENY
+    j = db.get(AudioJob, jid)
+    if not j or j.status != "processing":
+        raise HTTPException(404)
+    data = await request.body()
+    if len(data) < 2000 or len(data) > 80 * 1024 * 1024:
+        return JSONResponse({"ok": False, "error": "Datei unplausibel"}, status_code=422)
+    (AUDIO_DIR / f"{j.token}.mp3").write_bytes(data)
+    j.status, j.done_at = "done", now()
+    db.commit()
+    cfg = audio_config(db)
+    try:
+        audioshare.send_result(get_setting(db, "brevo_api_key").strip(), get_setting(db, "brevo_sender_email").strip(),
+                               get_setting(db, "brevo_sender_name").strip(), j.email, j.question, f"{config.BASE_URL}/audio/{j.token}.mp3")
+        j.mailed_at, j.mail_error = now(), ""
+    except Exception as ex:
+        j.mail_error = str(ex)[:500]
+    db.commit()
+    return {"ok": True, "mailed": bool(j.mailed_at)}
+
+
+@app.post("/api/audio-jobs/{jid}/release")
+def api_audio_release(jid: int, request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    j = db.get(AudioJob, jid)
+    if j and j.status == "processing":
+        j.status = "failed" if request.query_params.get("fail") else "pending"
+        if j.status == "failed":
+            j.error = "Zusammenschnitt auf dem Mac fehlgeschlagen"
+        db.commit()
+    return {"ok": True}
+
+
+@app.post("/einstellungen/audio")
+def settings_audio(audio_enabled: str = Form(""), elevenlabs_api_key: str = Form(""), elevenlabs_voice_id: str = Form(""),
+                   brevo_api_key: str = Form(""), brevo_sender_email: str = Form(""), brevo_sender_name: str = Form(""),
+                   brevo_list_id: str = Form("45"), brevo_newsletter_list_id: str = Form(""), brevo_doi_template_id: str = Form(""),
+                   audio_limit_visitor: str = Form("3"), audio_limit_total: str = Form("40"),
+                   user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    set_setting(db, "audio_enabled", "1" if audio_enabled else "0")
+    for k, v in (("elevenlabs_api_key", elevenlabs_api_key), ("brevo_api_key", brevo_api_key)):
+        if v.strip():  # leere Felder lassen den gespeicherten Schlüssel unverändert
+            set_setting(db, k, v.strip())
+    num = lambda v, d: v.strip() if v.strip().isdigit() else d
+    for k, v in (("elevenlabs_voice_id", elevenlabs_voice_id.strip()), ("brevo_sender_email", brevo_sender_email.strip()),
+                 ("brevo_sender_name", brevo_sender_name.strip()), ("brevo_list_id", num(brevo_list_id, "45")),
+                 ("brevo_newsletter_list_id", num(brevo_newsletter_list_id, "")), ("brevo_doi_template_id", num(brevo_doi_template_id, "")),
+                 ("audio_limit_visitor", num(audio_limit_visitor, "3")), ("audio_limit_total", num(audio_limit_total, "40"))):
+        set_setting(db, k, v)
+    return go("/einstellungen", msg="Audio-Einstellungen gespeichert.")
 
 
 @app.get("/p/{slug}", response_class=HTMLResponse)
@@ -1761,7 +1956,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", base_url=config.BASE_URL, orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", base_url=config.BASE_URL, orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiocfg={**audio_config(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
