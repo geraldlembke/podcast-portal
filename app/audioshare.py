@@ -68,6 +68,7 @@ def newsletter_optin(key: str, email: str, list_id: int, template_id: int, redir
 VOICE_SETTINGS = {"stability": 0.35, "similarity_boost": 0.8}
 INTRO_GREETING = ("Ich bin Gerald Lembke. Vielen Dank für die Frage in deinem Podcast-Studio. Dazu gibt es einiges an Material. "
                   "Zunächst meine Zusammenfassung und anschließend die originalen Tonaufnahmen.")
+INTRO_SUMMARY_TITLE = "Meine Management Summary."
 INTRO_BRIDGE = "Soweit von mir die Zusammenfassung zu deiner Frage. Höre jetzt einige ausgewählte originale Zitate aus den Podcasts."
 OUTRO_SLOT = ("Das war dein persönlicher Podcast aus meinem Wissen. Alle Folgen findest du auf podcast-studio.eu. "
               "Wenn du Unterstützung bei KI und Digitalisierung in deinem Unternehmen suchst, lade mich gern zu einem Vortrag oder einer Beratung ein. "
