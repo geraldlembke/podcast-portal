@@ -39,8 +39,10 @@ MUSIK = Path(__file__).resolve().parent / "musik" / "iron-tower.mp3"  # eigener 
 
 
 def dauer(f):
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(f)], capture_output=True, text=True, check=True)
-    return float(r.stdout.strip())
+    import re
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f)], capture_output=True, text=True)
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
 
 
 def mit_musik(speech, out, intro):
