@@ -84,6 +84,9 @@ class Podcast(Base):
     # Intro & Outro
     intro_asset_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     outro_asset_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Werbung automatisch nach dem Jingle (0 = aus)
+    auto_ad_asset_id: Mapped[int] = mapped_column(Integer, default=0)
+    auto_ad_jingle_id: Mapped[int] = mapped_column(Integer, default=0)
     # Feed
     feed_title_prefix: Mapped[str] = mapped_column(String(100), default="")
     # KI-Texte: Schreibstil und Hinweise für diesen Podcast
@@ -142,6 +145,7 @@ class Episode(Base):
     final_bytes: Mapped[int] = mapped_column(Integer, default=0)
     proc_status: Mapped[str] = mapped_column(String(20), default="none")  # none | processing | done | error
     proc_message: Mapped[str] = mapped_column(Text, default="")
+    auto_ad: Mapped[int] = mapped_column(Integer, default=0)  # eingebauter Spot; negativ: Jingle nicht erkannt oder Fehler
     timeline: Mapped[str] = mapped_column(Text, default="[]")  # JSON [{orig, final}] für die Umrechnung der Kapitelzeiten
     # Transkript, Kapitel, Social, SEO
     transcript_segments: Mapped[str] = mapped_column(Text, default="[]")  # JSON [{start,end,text}]

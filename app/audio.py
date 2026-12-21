@@ -85,15 +85,17 @@ class BuildResult:
 
 def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | None, outro: Path | None,
                   pre: list[Path], mid: list[tuple[Path, float]], post: list[Path],
-                  normalize: bool, target: float, bitrate: int, title: str = "", artist: str = "") -> BuildResult:
+                  normalize: bool, target: float, bitrate: int, title: str = "", artist: str = "",
+                  keep_main: bool = False) -> BuildResult:
     workdir.mkdir(parents=True, exist_ok=True)
     main_wav = workdir / "main.wav"
-    to_wav(orig, main_wav, normalize, target)
+    # keep_main: fertige Folge in ihrer Lautstärke lassen, nur die Zusätze an target anpassen
+    to_wav(orig, main_wav, normalize and not keep_main, target)
     main_len = probe_duration(main_wav)
 
     def prep(src: Path, name: str) -> Path:
         dst = workdir / f"{name}.wav"
-        to_wav(src, dst, normalize, target)
+        to_wav(src, dst, normalize or keep_main, target)
         return dst
 
     parts: list[Part] = []
