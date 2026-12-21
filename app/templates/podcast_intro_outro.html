@@ -18,7 +18,7 @@
 <div class="row"><label>Outro</label><select name="outro_asset_id"><option value="">kein Outro</option>{% for a in assets.outro %}<option value="{{ a.id }}" {{ 'selected' if podcast.outro_asset_id==a.id }}>{{ a.name }}</option>{% endfor %}</select></div>
 <div class="row"><label>Werbung nach dem Jingle</label><select name="auto_ad_asset_id"><option value="">keine</option>{% for a in assets.ad %}<option value="{{ a.id }}" {{ 'selected' if podcast.auto_ad_asset_id==a.id }}>{{ a.name }}</option>{% endfor %}</select></div>
 <div class="row"><label>Jingle-Vorlage</label><select name="auto_ad_jingle_id"><option value="">keine</option>{% for a in assets.vorspann %}<option value="{{ a.id }}" {{ 'selected' if podcast.auto_ad_jingle_id==a.id }}>{{ a.name }}</option>{% endfor %}</select></div>
-<div class="hint" style="margin-left:188px">Die Werbung nach dem Jingle gilt für alle Folgen, auch für vorhandene. Die Originalaufnahmen bleiben erhalten.</div>
+<div class="hint" style="margin-left:188px">Eine ausgewählte Werbung wird in alle vorhandenen und künftigen Folgen eingebaut. „keine“ schaltet sie nur für künftige Folgen ab, in alten Folgen bleibt sie. Die Originalaufnahmen bleiben erhalten. Steckt der Jingle schon in der Aufnahme, werden Intro und Outro nicht noch einmal angehängt.</div>
 <div class="hint" style="margin-left:188px">Werbespots wählst du pro Folge im Reiter „Audio-Insertion“.</div>
 {% if can_edit %}<button class="btn primary" style="margin-top:12px">Speichern</button>{% endif %}</fieldset></form>
 {% endblock %}
