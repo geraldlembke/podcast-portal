@@ -226,3 +226,25 @@ class ExternalStat(Base):
     source: Mapped[str] = mapped_column(String(30))  # spotify | apple | amazon | other
     day: Mapped[datetime] = mapped_column(Date)
     plays: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class Event(Base):
+    """Ein Ereignis auf der öffentlichen Website (Seitenaufruf, Wiedergabe, Klick, Crawler-Besuch).
+    Es gibt weder Cookies noch IP-Adressen: nur ein Tages-Kürzel, das sich am nächsten Tag ändert."""
+    __tablename__ = "events"
+    __table_args__ = (Index("ix_ev_kind_ts", "kind", "ts"), Index("ix_ev_ep_ts", "episode_id", "ts"),
+                      Index("ix_ev_path_ts", "path", "ts"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, default=now)
+    kind: Mapped[str] = mapped_column(String(12))  # view | leave | play | listen | progress | click | bot
+    path: Mapped[str] = mapped_column(String(200), default="")
+    podcast_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    episode_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    visitor: Mapped[str] = mapped_column(String(40), default="")
+    label: Mapped[str] = mapped_column(String(120), default="")
+    value: Mapped[int] = mapped_column(Integer, default=0)
+    value2: Mapped[int] = mapped_column(Integer, default=0)
+    ref_kind: Mapped[str] = mapped_column(String(12), default="")  # direkt | suche | ki | social | kampagne | sonstige | intern
+    ref_host: Mapped[str] = mapped_column(String(80), default="")
+    device: Mapped[str] = mapped_column(String(10), default="")
+    browser: Mapped[str] = mapped_column(String(20), default="")

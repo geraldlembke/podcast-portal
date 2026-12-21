@@ -26,4 +26,5 @@
 <script>(function(){var p=document.getElementById("progress");if(!p)return;var d=document.documentElement,t=false;
 function u(){t=false;var h=d.scrollHeight-window.innerHeight;if(h<window.innerHeight*1.5){p.style.width="0";return;}p.style.width=Math.min(100,window.scrollY/h*100)+"%";}
 window.addEventListener("scroll",function(){if(!t){t=true;requestAnimationFrame(u);}},{passive:true});window.addEventListener("resize",u);u();})();</script>
+<script src="/static/track.js" defer></script>
 </body></html>

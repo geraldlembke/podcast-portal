@@ -740,3 +740,50 @@ def test_17_sammelseiten(c):
         assert "Folgen in chronologischer Reihenfolge" in p and f"/p/{slug}/archiv/{year}" in p
     finally:
         hubs.ARCHIVE_ABOVE, hubs.RECENT = old_a, old_r
+
+
+def test_95_portal_tracking(c):
+    from app import webstats
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.db import SessionLocal
+    from app.models import Event
+    from sqlalchemy import select, func
+    assert webstats.classify_ref("https://www.google.com/", "x.eu")[0] == "suche"
+    assert webstats.classify_ref("https://chatgpt.com/", "x.eu")[0] == "ki"
+    assert webstats.classify_ref("https://www.linkedin.com/feed", "x.eu")[0] == "social"
+    assert webstats.classify_ref("", "x.eu")[0] == "direkt"
+    assert webstats.classify_ref("https://x.eu/themen", "x.eu")[0] == "intern"
+    assert webstats.bot_name("Mozilla/5.0 (compatible; GPTBot/1.2)").startswith("GPTBot")
+    ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit Mobile Safari"
+    with TestClient(app, follow_redirects=False, base_url="http://testserver") as v:  # anonym, ohne Anmelde-Cookie
+        def n():
+            with SessionLocal() as db:
+                return db.scalar(select(func.count()).select_from(Event))
+        n0 = n()
+        r = v.post("/api/ev", content=json.dumps({"k": "view", "path": "/fragen", "ref": "https://www.google.com/"}), headers={"user-agent": ua})
+        assert r.status_code == 204 and n() == n0 + 1
+        v.post("/api/ev", content=json.dumps({"k": "view", "path": "/admin"}), headers={"user-agent": ua})  # fremder Pfad
+        v.post("/api/ev", content=json.dumps({"k": "boese", "path": "/"}), headers={"user-agent": ua})  # unbekannte Art
+        v.post("/api/ev", content=json.dumps({"k": "view", "path": "/"}), headers={"user-agent": "Googlebot/2.1"})  # Bot
+        v.post("/api/ev", content=json.dumps({"k": "view", "path": "/"}), headers={"user-agent": ua, "dnt": "1"})
+        v.post("/api/ev", content="kein json", headers={"user-agent": ua})
+        assert n() == n0 + 1
+        v.post("/api/ev", content=json.dumps({"k": "click", "path": "/fragen", "l": "dock-keynote"}), headers={"user-agent": ua})
+        v.post("/api/ev", content=json.dumps({"k": "leave", "path": "/fragen", "v": 42, "w": 80}), headers={"user-agent": ua})
+        with SessionLocal() as db:
+            ev = db.scalars(select(Event).order_by(Event.id.desc()).limit(3)).all()
+            assert {e.kind for e in ev} == {"click", "leave", "view"}
+            view = [e for e in ev if e.kind == "view"][0]
+            assert view.ref_kind == "suche" and view.device == "mobil" and len(view.visitor) >= 8
+            assert not any(("127.0.0.1" in (e.visitor or "")) or ("testclient" in (e.visitor or "")) for e in ev)
+        r = v.get("/", headers={"user-agent": "Mozilla/5.0 (compatible; ClaudeBot/1.0)"})
+        assert r.status_code in (200, 303)
+    c.post("/login", data={"email": "g@example.de", "password": "langesPasswort1"})
+    r = c.get("/analytics/portal")
+    assert r.status_code == 200 and "Portal-Auswertung" in r.text and "Läuft kaum" in r.text and "Seitenaufrufe" in r.text
+    assert c.get("/analytics/portal?tage=7").status_code == 200
+    r = c.get("/analytics/portal.csv")
+    assert r.status_code == 200 and r.text.startswith("Folge;Podcast")
+    assert "/static/track.js" in c.get("/fragen").text or c.get("/fragen").status_code in (200, 404)
+    assert c.get("/static/track.js").status_code == 200

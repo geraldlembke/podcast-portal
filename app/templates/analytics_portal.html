@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% from "_m.html" import chart %}{% block content %}
+{% macro delta(a, b) %}{% if b %}{% set d = ((a - b) * 100 / b)|round|int %}<small class="mut"> {{ '+' if d > 0 else '' }}{{ d }} % zum Zeitraum davor</small>{% elif a %}<small class="mut"> neu</small>{% endif %}{% endmacro %}
+{% macro mmss(s) %}{{ (s // 60)|int }}:{{ '%02d' % (s % 60) }}{% endmacro %}
+<h1>Portal-Auswertung</h1>
+<p class="hint">Gezählt werden Besuche auf der öffentlichen Seite: Aufrufe, Web-Player, Klicks, Quellen und KI-Crawler. Ohne Cookies, ohne gespeicherte IP-Adresse. Eigene Besuche (angemeldet) und Besucher mit „Do Not Track“ zählen nicht. Die Downloads aus den Podcast-Apps stehen daneben als eigene Spalte und werden nie mit den Web-Zahlen addiert.</p>
+<p>
+{% for d in (7, 30, 90, 365) %}<a class="pill" href="?tage={{ d }}"{% if d == days %} style="background:#2a3670;color:#fff"{% endif %}>{{ d }} Tage</a>{% endfor %}
+<a class="pill" href="/analytics/portal.csv?tage={{ days }}">CSV-Export Folgen</a>
+</p>
+{% if not s.has_data %}
+<div class="card"><b>Noch keine Daten.</b> Die Zählung läuft ab jetzt. Sobald die ersten Besucher die Seiten öffnen, füllt sich diese Übersicht{% if first %} (erste Messung: {{ first|berlin('%d.%m.%Y %H:%M') }}){% endif %}.</div>
+{% endif %}
+<div class="tiles">
+<div class="tile"><b>{{ s.k.visitors }}</b><span>Besucher (Geräte pro Tag)</span>{{ delta(s.k.visitors, s.kp.visitors) }}</div>
+<div class="tile"><b>{{ s.k.views }}</b><span>Seitenaufrufe</span>{{ delta(s.k.views, s.kp.views) }}</div>
+<div class="tile"><b>{{ mmss(s.k.avg_time) }}</b><span>Ø Verweildauer je Aufruf</span></div>
+<div class="tile"><b>{{ s.k.plays }}</b><span>Web-Player gestartet</span>{{ delta(s.k.plays, s.kp.plays) }}</div>
+<div class="tile"><b>{{ s.k.listen_h }} h</b><span>im Web gehört</span></div>
+<div class="tile"><b>{{ s.k.clicks }}</b><span>Klicks auf Aktionen</span>{{ delta(s.k.clicks, s.kp.clicks) }}</div>
+<div class="tile"><b>{{ s.k.bots }}</b><span>Besuche von KI- und Such-Crawlern</span></div>
+</div>
+
+<div class="card"><h2 style="margin-top:0">Verlauf</h2>
+<b>Seitenaufrufe pro Tag</b>{{ chart(s.days, s.series_views, "#2a3670", "Aufrufe") }}
+<b>Web-Player gestartet pro Tag</b>{{ chart(s.days, s.series_plays, "#c2410c", "Starts") }}
+</div>
+
+<div class="card"><h2 style="margin-top:0">Läuft gut</h2>
+<table><tr><th>Folge</th><th>Podcast</th><th style="text-align:right">Aufrufe</th><th style="text-align:right">Web-Starts</th><th style="text-align:right">Ø Minuten</th><th style="text-align:right">≥75 % gehört</th><th style="text-align:right">Downloads (Apps)</th><th style="text-align:right">Plattformen</th></tr>
+{% for e in s.top_eps %}{% if e.score %}<tr><td><a href="/p/{{ e.slug }}/{{ e.perma }}" target="_blank">{{ e.title|truncate(70) }}</a></td><td>{{ e.podcast }}</td><td style="text-align:right">{{ e.views }}</td><td style="text-align:right">{{ e.plays }}</td><td style="text-align:right">{{ e.avg_min if e.plays else '–' }}</td><td style="text-align:right">{{ (e.done75 ~ ' %') if e.done75 is not none else '–' }}</td><td style="text-align:right">{{ e.downloads }}</td><td style="text-align:right">{{ e.platform }}</td></tr>{% endif %}
+{% else %}<tr><td colspan="8" class="mut">Noch nichts.</td></tr>{% endfor %}</table>
+<div class="hint">Reihenfolge nach der Summe aus Aufrufen, Web-Starts und Downloads. Die Spalten bleiben getrennt lesbar.</div></div>
+
+<div class="card"><h2 style="margin-top:0">Läuft kaum</h2>
+<p>{{ s.dead }} von {{ s.n_eps }} Folgen haben im Zeitraum keinerlei Resonanz (kein Aufruf, kein Start, kein Download). Folgen der letzten 14 Tage sind hier ausgenommen.</p>
+<table><tr><th>Folge</th><th>Podcast</th><th>Veröffentlicht</th><th style="text-align:right">Aufrufe</th><th style="text-align:right">Web-Starts</th><th style="text-align:right">Downloads (Apps)</th><th style="text-align:right">Plattformen</th></tr>
+{% for e in s.weak_eps %}<tr><td><a href="/p/{{ e.slug }}/{{ e.perma }}" target="_blank">{{ e.title|truncate(70) }}</a></td><td>{{ e.podcast }}</td><td>{{ e.date|berlin('%d.%m.%Y') }}</td><td style="text-align:right">{{ e.views }}</td><td style="text-align:right">{{ e.plays }}</td><td style="text-align:right">{{ e.downloads }}</td><td style="text-align:right">{{ e.platform }}</td></tr>
+{% else %}<tr><td colspan="7" class="mut">Alles hat Resonanz.</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2 style="margin-top:0">Seiten</h2>
+<p>{% for a, n in s.types %}<span class="pill">{{ a }}: {{ n }}</span>{% endfor %}</p>
+<table><tr><th>Seite</th><th>Art</th><th style="text-align:right">Aufrufe</th><th style="text-align:right">Besucher</th><th style="text-align:right">Ø Verweildauer</th><th style="text-align:right">Ø Scrolltiefe</th><th style="text-align:right">Web-Starts</th></tr>
+{% for p in s.pages %}<tr><td><a href="{{ p.path }}" target="_blank">{{ p.title|truncate(60) }}</a></td><td>{{ p.type }}</td><td style="text-align:right">{{ p.views }}</td><td style="text-align:right">{{ p.visitors }}</td><td style="text-align:right">{{ mmss(p.avg_time) }}</td><td style="text-align:right">{{ p.scroll }} %</td><td style="text-align:right">{{ p.plays }}</td></tr>
+{% else %}<tr><td colspan="7" class="mut">Noch keine Aufrufe.</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2 style="margin-top:0">Podcasts im Vergleich</h2>
+<table><tr><th>Podcast</th><th style="text-align:right">Aufrufe</th><th style="text-align:right">Web-Starts</th><th style="text-align:right">Stunden im Web</th><th style="text-align:right">Downloads (Apps)</th></tr>
+{% for p in s.podcasts %}<tr><td>{{ p.title }}</td><td style="text-align:right">{{ p.views }}</td><td style="text-align:right">{{ p.plays }}</td><td style="text-align:right">{{ p.hours }}</td><td style="text-align:right">{{ p.downloads }}</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2 style="margin-top:0">Fragenseite</h2>
+{% if topq %}<table><tr><th>Frage</th><th>Podcast</th><th style="text-align:right">Geöffnet</th><th style="text-align:right">Hörprobe</th><th style="text-align:right">Ganze Folge</th><th style="text-align:right">Geteilt</th></tr>
+{% for q in topq %}<tr><td>{{ q.q|truncate(80) }}</td><td>{{ q.podcast }}</td><td style="text-align:right">{{ q.opened }}</td><td style="text-align:right">{{ q.probe }}</td><td style="text-align:right">{{ q.listen }}</td><td style="text-align:right">{{ q.share }}</td></tr>{% endfor %}</table>
+{% else %}<p class="mut">Noch keine Klicks auf Fragen.</p>{% endif %}</div>
+
+<div class="card"><h2 style="margin-top:0">Aktionen</h2>
+<table><tr><th>Aktion</th><th style="text-align:right">Klicks</th></tr>
+{% for a, n in s.actions %}<tr><td>{{ a }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td colspan="2" class="mut">Noch keine Klicks.</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2 style="margin-top:0">Woher die Besucher kommen</h2>
+<p>{% for a, n in s.sources %}<span class="pill">{{ a }}: {{ n }}</span>{% else %}<span class="mut">Noch keine Daten.</span>{% endfor %}</p>
+{% if s.hosts %}<table><tr><th>Art</th><th>Herkunft</th><th style="text-align:right">Aufrufe</th></tr>{% for a, h, n in s.hosts %}<tr><td>{{ a }}</td><td>{{ h }}</td><td style="text-align:right">{{ n }}</td></tr>{% endfor %}</table>{% endif %}
+<p class="hint">„direkt“ sind Aufrufe ohne Herkunftsangabe (Lesezeichen, Apps, viele Messenger). „ki“ sind Besucher, die aus einem KI-Assistenten auf die Seite kamen.</p></div>
+
+<div class="card"><h2 style="margin-top:0">Geräte und Tageszeit</h2>
+<p>{% for a, n in s.devices %}<span class="pill">{{ a }}: {{ n }}</span>{% endfor %} {% for a, n in s.browsers %}<span class="pill">{{ a }}: {{ n }}</span>{% endfor %}</p>
+<b>Aufrufe nach Uhrzeit (Berlin)</b>{% set hm = (s.hours|max) or 1 %}<div style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0">{% for n in s.hours %}<div title="{{ loop.index0 }} Uhr: {{ n }}" style="flex:1;background:#2a3670;height:{{ (80 * n / hm)|round|int + 2 }}px"></div>{% endfor %}</div><div class="hint" style="display:flex;justify-content:space-between"><span>0 Uhr</span><span>12 Uhr</span><span>23 Uhr</span></div>
+<p class="hint">Wochentage Mo bis So: {{ s.weekdays|join(' · ') }}</p></div>
+
+<div class="card"><h2 style="margin-top:0">KI- und Such-Crawler</h2>
+<p class="hint">Diese Besuche sehen nur Server-Protokolle. Ein Besuch heißt nicht, dass die Seite später zitiert wird.</p>
+<table><tr><th>Crawler</th><th style="text-align:right">Abrufe</th></tr>{% for a, n in s.bots %}<tr><td>{{ a }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td colspan="2" class="mut">Noch keine Besuche.</td></tr>{% endfor %}</table>
+{% if s.bot_pages %}<table style="margin-top:12px"><tr><th>Meistabgerufene Seiten</th><th>Pfad</th><th style="text-align:right">Abrufe</th></tr>{% for t, p, n in s.bot_pages %}<tr><td>{{ t|truncate(60) }}</td><td>{{ p }}</td><td style="text-align:right">{{ n }}</td></tr>{% endfor %}</table>{% endif %}</div>
+{% endblock %}
