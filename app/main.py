@@ -1584,7 +1584,7 @@ async def api_audio_result(jid: int, request: Request, db: Session = Depends(get
     cfg = audio_config(db)
     try:
         audioshare.send_result(get_setting(db, "brevo_api_key").strip(), get_setting(db, "brevo_sender_email").strip(),
-                               get_setting(db, "brevo_sender_name").strip(), j.email, j.question, f"{config.BASE_URL}/audio/{j.token}.mp3")
+                               get_setting(db, "brevo_sender_name").strip(), j.email, j.question, f"{config.BASE_URL}/audio/{j.token}.mp3", data)
         j.mailed_at, j.mail_error = now(), ""
     except Exception as ex:
         j.mail_error = str(ex)[:500]

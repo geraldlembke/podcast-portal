@@ -1,4 +1,5 @@
 """Audio-Zusammenfassung: Sprachausgabe (ElevenLabs), Kontakte und Mails (Brevo)."""
+import base64
 from urllib.parse import quote
 
 import httpx
@@ -50,15 +51,27 @@ def newsletter_optin(key: str, email: str, list_id: int, template_id: int, redir
         raise AudioError(f"Brevo-Bestätigungsmail: Fehler {r.status_code} {r.text[:200]}")
 
 
-def send_result(key: str, sender_email: str, sender_name: str, to: str, question: str, link: str):
-    text = (f"Guten Tag,\n\nhier ist Ihre Audio-Zusammenfassung zur Frage:\n„{question}“\n\n"
-            f"Anhören oder herunterladen:\n{link}\n\n"
-            "Sie hören zuerst eine kurze gesprochene Zusammenfassung, danach die passenden Originalstellen aus den Gesprächen.\n"
-            "Der Link gilt 30 Tage. Danach löschen wir die Datei und Ihre E-Mail-Adresse, sofern Sie nicht dem Newsletter zugestimmt haben.\n\n"
-            "Podcast-Studio, Prof. Dr. Gerald Lembke\nhttps://podcast-studio.eu\n")
-    html = "<p>" + text.replace("&", "&amp;").replace("<", "&lt;").replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
-    html = html.replace(link, f'<a href="{link}">{link}</a>')
-    r = _brevo(key, "POST", "/smtp/email", {"sender": {"email": sender_email, "name": sender_name or "Podcast-Studio"}, "to": [{"email": to}],
-                                            "subject": "Ihre Audio-Zusammenfassung vom Podcast-Studio", "textContent": text, "htmlContent": html})
+AUDIO_TEMPLATE_ID = 240  # Brevo-Vorlage „Podcast-Studio: Audio-Zusammenfassung“ (Portal-Design)
+MAX_ATTACH = 2_800_000  # Bytes; Brevo erlaubt höchstens 4 MB je Mail, Base64 braucht ein Drittel mehr
+
+
+def send_result(key: str, sender_email: str, sender_name: str, to: str, question: str, link: str, mp3: bytes | None = None):
+    sender = {"email": sender_email, "name": sender_name or "Podcast-Studio"}
+    attach = [{"content": base64.b64encode(mp3).decode(), "name": "Audio-Zusammenfassung.mp3"}] if mp3 and len(mp3) <= MAX_ATTACH else None
+    body = {"sender": sender, "to": [{"email": to}], "templateId": AUDIO_TEMPLATE_ID, "params": {"FRAGE": question, "LINK": link, "ANHANG": "ja" if attach else ""}}
+    if attach:
+        body["attachment"] = attach
+    r = _brevo(key, "POST", "/smtp/email", body)
+    if r.status_code in (400, 404):  # Vorlage fehlt oder ist ungültig: schlichter Text als Rückfall
+        text = (f"Guten Tag,\n\nhier ist Ihre Audio-Zusammenfassung zur Frage:\n„{question}“\n\n"
+                f"Anhören oder herunterladen:\n{link}\n\n"
+                "Der Link gilt 30 Tage. Danach löschen wir die Datei und Ihre E-Mail-Adresse, sofern Sie nicht dem Newsletter zugestimmt haben.\n\n"
+                "Viel Vergnügen und Erfolg,\nProf. Dr. Gerald Lembke\n")
+        html = "<p>" + text.replace("&", "&amp;").replace("<", "&lt;").replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+        html = html.replace(link, f'<a href="{link}">{link}</a>')
+        body = {"sender": sender, "to": [{"email": to}], "subject": "Ihre Audio-Zusammenfassung vom Podcast-Studio", "textContent": text, "htmlContent": html}
+        if attach:
+            body["attachment"] = attach
+        r = _brevo(key, "POST", "/smtp/email", body)
     if r.status_code >= 400:
         raise AudioError(f"Brevo-Versand: Fehler {r.status_code} {r.text[:200]}")
