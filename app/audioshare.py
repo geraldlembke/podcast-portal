@@ -51,20 +51,23 @@ def newsletter_optin(key: str, email: str, list_id: int, template_id: int, redir
         raise AudioError(f"Brevo-Bestätigungsmail: Fehler {r.status_code} {r.text[:200]}")
 
 
+OUTRO_SLOT = ("Das war dein persönlicher Podcast aus meinem Wissen. Alle Folgen findest du auf podcast-studio.eu. "
+              "Wenn du Unterstützung bei KI und Digitalisierung in deinem Unternehmen suchst, lade mich gern zu einem Vortrag oder einer Beratung ein. "
+              "Ich bin Gerald Lembke. Bis zum nächsten Mal.")
 AUDIO_TEMPLATE_ID = 240  # Brevo-Vorlage „Podcast-Studio: Audio-Zusammenfassung“ (Portal-Design)
 MAX_ATTACH = 2_800_000  # Bytes; Brevo erlaubt höchstens 4 MB je Mail, Base64 braucht ein Drittel mehr
 
 
-def send_result(key: str, sender_email: str, sender_name: str, to: str, question: str, link: str, mp3: bytes | None = None):
+def send_result(key: str, sender_email: str, sender_name: str, to: str, question: str, link: str, mp3: bytes | None = None, mp3_link: str = ""):
     sender = {"email": sender_email, "name": sender_name or "Podcast-Studio"}
     attach = [{"content": base64.b64encode(mp3).decode(), "name": "Audio-Zusammenfassung.mp3"}] if mp3 and len(mp3) <= MAX_ATTACH else None
-    body = {"sender": sender, "to": [{"email": to}], "templateId": AUDIO_TEMPLATE_ID, "params": {"FRAGE": question, "LINK": link, "ANHANG": "ja" if attach else ""}}
+    body = {"sender": sender, "to": [{"email": to}], "templateId": AUDIO_TEMPLATE_ID, "params": {"FRAGE": question, "LINK": link, "MP3": mp3_link or link, "ANHANG": "ja" if attach else ""}}
     if attach:
         body["attachment"] = attach
     r = _brevo(key, "POST", "/smtp/email", body)
     if r.status_code in (400, 404):  # Vorlage fehlt oder ist ungültig: schlichter Text als Rückfall
         text = (f"Guten Tag,\n\nhier ist Ihre Audio-Zusammenfassung als Link und Anhang zu Ihrer Frage auf podcast-studio.eu:\n„{question}“\n\n"
-                f"Anhören oder herunterladen:\n{link}\n\n"
+                f"Jetzt anhören:\n{link}\n\n"
                 "Der Link gilt 30 Tage. Danach löschen wir die Datei.\n\n"
                 "Viel Vergnügen und Erfolg,\nProf. Dr. Gerald Lembke\n")
         html = "<p>" + text.replace("&", "&amp;").replace("<", "&lt;").replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"

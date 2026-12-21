@@ -1452,9 +1452,9 @@ def audio_cleanup(db: Session):
     """Aufträge nach 30 Tagen: nur die Audio-Dateien löschen. Die Adresse bleibt in der Brevo-Liste, im Portal wird sie aus dem Auftrag entfernt."""
     limit = now() - timedelta(days=30)
     for j in db.scalars(select(AudioJob).where(AudioJob.created < limit, AudioJob.status != "expired")):
-        for f in (AUDIO_DIR / f"{j.token}.mp3", AUDIO_DIR / f"{j.token}-intro.mp3"):
+        for f in (AUDIO_DIR / f"{j.token}.mp3", AUDIO_DIR / f"{j.token}-intro.mp3", AUDIO_DIR / f"{j.token}-outro.mp3"):
             f.unlink(missing_ok=True)
-        j.status, j.email, j.summary, j.clips = "expired", "", "", "[]"
+        j.status, j.email, j.summary, j.advice, j.clips = "expired", "", "", "", "[]"
         db.commit()
 
 
@@ -1469,7 +1469,12 @@ def _audio_prepare(job_id: int):
             plan = chatmod.audio_plan(get_setting(db, "anthropic_api_key"), chat_config(db)["model"], j.question, chatmod.get_index(live_podcasts(db)))
             mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], plan["summary"])
             (AUDIO_DIR / f"{j.token}-intro.mp3").write_bytes(mp3)
-            j.summary, j.clips, j.status = plan["summary"], json.dumps(plan["clips"], ensure_ascii=False), "pending"
+            slot = (get_setting(db, "audio_slot_text") or audioshare.OUTRO_SLOT).strip()
+            try:  # Abschluss: Handlungsempfehlung plus Werbeslot; fehlt er, bleibt der Zusammenschnitt ohne
+                (AUDIO_DIR / f"{j.token}-outro.mp3").write_bytes(audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], (plan.get("advice", "") + " " + slot).strip()))
+            except Exception as ex:
+                print(f"[audio] Abschluss nicht erzeugt: {ex}", flush=True)
+            j.summary, j.advice, j.clips, j.status = plan["summary"], plan.get("advice", ""), json.dumps(plan["clips"], ensure_ascii=False), "pending"
             db.commit()
         except Exception as ex:
             j.status, j.error = "failed", str(ex)[:500]
@@ -1531,6 +1536,25 @@ def audio_download(token: str, db: Session = Depends(get_db)):
                         headers={"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"})
 
 
+@app.get("/audio/{token}", response_class=HTMLResponse)
+def audio_page(token: str, request: Request, db: Session = Depends(get_db)):
+    """Hörseite zum Link in der Mail: Player, Frage, Text und Handlungsempfehlung. Nicht für Suchmaschinen."""
+    j = db.scalar(select(AudioJob).where(AudioJob.token == token))
+    if not j or j.status != "done" or not (AUDIO_DIR / f"{token}.mp3").exists():
+        raise HTTPException(404)
+    data = {"title": "Dein MyPodcast", "description": "Deine persönliche Audio-Zusammenfassung vom Podcast Studio.", "canonical": seo.url("/mypodcast"), "robots": "noindex,nofollow"}
+    srcs, seen = [], set()
+    for c in json.loads(j.clips or "[]"):
+        e = db.get(Episode, c.get("eid"))
+        if e and e.id not in seen and e.podcast and e.permalink:
+            seen.add(e.id)
+            srcs.append({"title": e.title, "podcast": e.podcast.title, "url": f"/p/{e.podcast.slug}/{e.permalink}#t={int(c.get('start', 0))}"})
+    r = public_render(request, "public_audio.html", db, data, job=j, srcs=srcs)
+    r.headers["X-Robots-Tag"] = "noindex"
+    r.headers["Cache-Control"] = "private, no-store"
+    return r
+
+
 @app.get("/api/audio-jobs/next")
 def api_audio_next(request: Request, db: Session = Depends(get_db)):
     """Für den Mac: der nächste Auftrag mit Einleitung und Ausschnittsliste. Hängende Aufträge (über 30 Minuten) werden wieder freigegeben."""
@@ -1546,7 +1570,10 @@ def api_audio_next(request: Request, db: Session = Depends(get_db)):
     db.commit()
     base = str(request.base_url).rstrip("/")
     clips = [{**c, "audio_url": f"{base}/api/transcribe/{c['eid']}/audio"} for c in json.loads(j.clips or "[]")]
-    return {"ok": True, "id": j.id, "intro_url": f"{base}/api/audio-jobs/{j.id}/intro", "clips": clips}
+    out = {"ok": True, "id": j.id, "intro_url": f"{base}/api/audio-jobs/{j.id}/intro", "clips": clips}
+    if (AUDIO_DIR / f"{j.token}-outro.mp3").exists():
+        out["outro_url"] = f"{base}/api/audio-jobs/{j.id}/outro"
+    return out
 
 
 @app.get("/api/audio-jobs/{jid}/intro")
@@ -1555,6 +1582,17 @@ def api_audio_intro(jid: int, request: Request, db: Session = Depends(get_db)):
         return _DENY
     j = db.get(AudioJob, jid)
     f = AUDIO_DIR / f"{j.token}-intro.mp3" if j else None
+    if not j or not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="audio/mpeg")
+
+
+@app.get("/api/audio-jobs/{jid}/outro")
+def api_audio_outro(jid: int, request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    j = db.get(AudioJob, jid)
+    f = AUDIO_DIR / f"{j.token}-outro.mp3" if j else None
     if not j or not f.exists():
         raise HTTPException(404)
     return FileResponse(f, media_type="audio/mpeg")
@@ -1577,7 +1615,7 @@ async def api_audio_result(jid: int, request: Request, db: Session = Depends(get
     cfg = audio_config(db)
     try:
         audioshare.send_result(get_setting(db, "brevo_api_key").strip(), get_setting(db, "brevo_sender_email").strip(),
-                               get_setting(db, "brevo_sender_name").strip(), j.email, j.question, f"{config.BASE_URL}/audio/{j.token}.mp3", data)
+                               get_setting(db, "brevo_sender_name").strip(), j.email, j.question, f"{config.BASE_URL}/audio/{j.token}", data, f"{config.BASE_URL}/audio/{j.token}.mp3")
         j.mailed_at, j.mail_error = now(), ""
     except Exception as ex:
         j.mail_error = str(ex)[:500]

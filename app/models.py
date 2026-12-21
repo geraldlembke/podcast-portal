@@ -258,6 +258,7 @@ class AudioJob(Base):
     email: Mapped[str] = mapped_column(String(200), default="")
     question: Mapped[str] = mapped_column(String(600), default="")
     summary: Mapped[str] = mapped_column(Text, default="")
+    advice: Mapped[str] = mapped_column(Text, default="")
     clips: Mapped[str] = mapped_column(Text, default="[]")
     status: Mapped[str] = mapped_column(String(20), default="planning")  # planning, pending, processing, done, failed, expired
     newsletter: Mapped[bool] = mapped_column(Boolean, default=False)
