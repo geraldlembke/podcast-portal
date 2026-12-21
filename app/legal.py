@@ -1,21 +1,12 @@
 """Vorgabetexte für Impressum und Datenschutz. Sie erscheinen, solange unter Einstellungen kein eigener Text eingetragen ist."""
 
-IMPRESSUM = """Angaben nach § 5 DDG
+IMPRESSUM = """Angaben nach § 5 DDG. Anbieter dieser Website ist ausschließlich Prof. Dr. Gerald Lembke als Privatperson. Die Gesprächspartnerin im Podcast tritt nicht als Anbieterin der Website auf und steht deshalb nicht im Impressum.
 
 Anbieter
-Steinbeis Transferzentrum Digitale Medien und Kommunikation
-Leitung: Prof. Dr. Gerald Lembke
+Prof. Dr. Gerald Lembke
 Johannisbeerweg 13
 69469 Weinheim
 E-Mail: Gerald.Lembke@learnact.eu
-
-Rechtsträger
-Steinbeis GmbH & Co. KG für Technologietransfer
-Adornostraße 8, 70599 Stuttgart
-Registergericht: Amtsgericht Stuttgart, HRA 12 480
-Umsatzsteuer-Identifikationsnummer: DE190606404
-Persönlich haftende Gesellschafterin: Steinbeis Verwaltungs-GmbH, Amtsgericht Stuttgart, HRB 18715
-Geschäftsführung: Markus Graf, Uwe Haug, Edwin Jettinger, Ralf Lauterwasser, Jörg Schlusen, Sandra Stein
 
 Inhaltlich verantwortlich nach § 18 Abs. 2 MStV
 Prof. Dr. Gerald Lembke, Anschrift wie oben.
@@ -38,7 +29,7 @@ DATENSCHUTZ = """Datenschutzerklärung
 Stand: 21. Dezember 2026
 
 1. Verantwortlicher
-Steinbeis Transferzentrum Digitale Medien und Kommunikation, Leitung Prof. Dr. Gerald Lembke, Johannisbeerweg 13, 69469 Weinheim, E-Mail: Gerald.Lembke@learnact.eu. Rechtsträger ist die Steinbeis GmbH & Co. KG für Technologietransfer, Adornostraße 8, 70599 Stuttgart.
+Prof. Dr. Gerald Lembke, Johannisbeerweg 13, 69469 Weinheim, E-Mail: Gerald.Lembke@learnact.eu.
 
 2. Was passiert, wenn Sie diese Seiten besuchen
 Unser Server speichert beim Aufruf kurzzeitig technische Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse und den Browsertyp. Das ist nötig, um die Seiten auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 lit. f DSGVO). Diese Protokolle werden nach kurzer Zeit gelöscht.
