@@ -1522,8 +1522,32 @@ async def api_audio_job(request: Request, background: BackgroundTasks, db: Sessi
     db.commit()
     audio_cleanup(db)
     background.add_task(_audio_prepare, j.id)
-    return JSONResponse({"ok": True, "message": "Danke. Die Audio-Zusammenfassung wird erstellt und kommt in einigen Minuten per E-Mail."},
+    return JSONResponse({"ok": True, "job": j.token, "message": "Danke. Die Audio-Zusammenfassung wird erstellt und kommt in einigen Minuten per E-Mail."},
                         headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/audio-status/{token}")
+def api_audio_status(token: str, db: Session = Depends(get_db)):
+    """Fortschritt für den Balken auf der Seite. Gibt nur Stufe und Prozent zurück, keine Inhalte."""
+    j = db.scalar(select(AudioJob).where(AudioJob.token == token))
+    h = {"Cache-Control": "no-store"}
+    if not j:
+        return JSONResponse({"status": "unknown", "percent": 0, "label": ""}, status_code=404, headers=h)
+    def since(t):
+        return max(0.0, (now() - t).total_seconds()) if t else 0.0
+    if j.status == "planning":
+        pct, label = min(45, 8 + since(j.created) * 0.9), "Die KI sucht die passenden Stellen und schreibt die Zusammenfassung"
+    elif j.status == "pending":
+        pct, label = 50, "Die Tonmischung wartet auf ihren Platz"
+    elif j.status == "processing":
+        pct, label = min(92, 55 + since(j.claimed) * 0.6), "Ihre Stimme und die Originalzitate werden zusammengeschnitten"
+    elif j.status == "done":
+        pct, label = 100, "Fertig. Die E-Mail mit Ihrem Link ist unterwegs"
+    elif j.status == "failed":
+        pct, label = 100, "Das hat leider nicht geklappt. Bitte versuche es später noch einmal."
+    else:
+        pct, label = 100, ""
+    return JSONResponse({"status": j.status, "percent": int(pct), "label": label}, headers=h)
 
 
 @app.get("/audio/{token}.mp3")

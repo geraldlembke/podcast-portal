@@ -39,11 +39,23 @@
     var send = el("button", "chip", "Audio anfordern"); send.type = "submit"; f.appendChild(send);
     var msg = el("p", "mut"); msg.setAttribute("role", "status"); f.appendChild(msg);
     btn.addEventListener("click", function () { f.hidden = !f.hidden; if (!f.hidden) em.focus(); });
+    function follow(tok) {
+      if (!tok) return;
+      var bar = el("div", "ps-bar"), fill = el("i"), lab = el("p", "ps-lab"), n = 0;
+      bar.setAttribute("role", "progressbar"); bar.appendChild(fill); f.appendChild(bar); f.appendChild(lab);
+      (function tick() {
+        fetch("/api/audio-status/" + encodeURIComponent(tok), {cache: "no-store"}).then(function (r) { return r.json(); }).then(function (d) {
+          fill.style.width = d.percent + "%"; bar.setAttribute("aria-valuenow", d.percent); lab.textContent = d.label || "";
+          if (d.status === "done" || d.status === "failed" || d.status === "expired" || d.status === "unknown" || ++n > 300) return;
+          setTimeout(tick, 3000);
+        }).catch(function () { if (++n < 300) setTimeout(tick, 5000); });
+      })();
+    }
     f.addEventListener("submit", function (e) {
-      e.preventDefault(); send.disabled = true; msg.textContent = "Einen Moment …"; msg.classList.add("ps-busy");
+      e.preventDefault(); send.disabled = true; msg.textContent = "Einen Moment …";
       fetch("/api/audio-auftrag", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q, email: em.value, consent: consent.checked, newsletter: !!(nl && nl.checked), website: trap.value})})
         .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
-        .then(function (x) { if (x.ok) { msg.textContent = x.j.message || "Danke."; em.disabled = true; } else { msg.classList.remove("ps-busy"); msg.textContent = x.j.error || "Das hat leider nicht geklappt."; send.disabled = false; } })
+        .then(function (x) { if (x.ok) { msg.textContent = x.j.message || "Danke."; em.disabled = true; follow(x.j.job); } else { msg.classList.remove("ps-busy"); msg.textContent = x.j.error || "Das hat leider nicht geklappt."; send.disabled = false; } })
         .catch(function () { msg.classList.remove("ps-busy"); msg.textContent = "Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal."; send.disabled = false; });
     });
     wrap.appendChild(f); return wrap;
