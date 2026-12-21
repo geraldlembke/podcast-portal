@@ -79,8 +79,9 @@ INTRO_GREETING = ("Ich bin Gerald Lembke. Vielen Dank für die Frage in deinem P
                   "Zunächst meine Zusammenfassung und anschließend die originalen Tonaufnahmen.")
 INTRO_SUMMARY_TITLE = "Meine Management Summary."
 ADVICE_TITLE = "Mein Rat."
+INTRO_BRIDGE_AD = "Soweit von mir die Zusammenfassung zu deiner Frage. Nach einer kurzen Werbung hörst du einige ausgewählte originale Zitate aus den Podcasts."
 INTRO_BRIDGE = "Soweit von mir die Zusammenfassung zu deiner Frage. Höre jetzt einige ausgewählte originale Zitate aus den Podcasts."
-OUTRO_SLOT = "Und jetzt eine Werbung in eigener Sache."  # danach hängt der Mac den Werbeclip an
+OUTRO_SLOT = ""  # Die Werbung kündigt sich selbst an („Werbung in eigener Sache“), der Abschluss braucht keinen Zusatz
 AUDIO_TEMPLATE_ID = 240  # Brevo-Vorlage „Podcast-Studio: Audio-Zusammenfassung“ (Portal-Design)
 MAX_ATTACH = 2_800_000  # Bytes; Brevo erlaubt höchstens 4 MB je Mail, Base64 braucht ein Drittel mehr
 

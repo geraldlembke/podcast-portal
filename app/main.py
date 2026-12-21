@@ -1448,6 +1448,16 @@ def audio_config(db: Session) -> dict:
             "per_visitor": num("audio_limit_visitor", 3), "total": num("audio_limit_total", 40)}
 
 
+AD_FILE = AUDIO_DIR / "werbung.mp3"
+
+
+def audio_ad(db: Session) -> dict:
+    """Werbeclip für den Zusammenschnitt: Datei, Name und Schalter (aktiv/passiv) aus den Einstellungen."""
+    has = AD_FILE.exists()
+    return {"has": has, "on": has and get_setting(db, "audio_ad_on", "1") != "0", "name": get_setting(db, "audio_ad_name"),
+            "size": AD_FILE.stat().st_size if has else 0, "updated": get_setting(db, "audio_ad_updated")}
+
+
 def audio_cleanup(db: Session):
     """Aufträge nach 30 Tagen: nur die Audio-Dateien löschen. Die Adresse bleibt in der Brevo-Liste, im Portal wird sie aus dem Auftrag entfernt."""
     limit = now() - timedelta(days=30)
@@ -1467,11 +1477,13 @@ def _audio_prepare(job_id: int):
         cfg = audio_config(db)
         try:
             plan = chatmod.audio_plan(get_setting(db, "anthropic_api_key"), chat_config(db)["model"], j.question, chatmod.get_index(live_podcasts(db)))
-            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], " ".join((audioshare.INTRO_GREETING, audioshare.INTRO_SUMMARY_TITLE, plan["summary"], audioshare.INTRO_BRIDGE)))
+            mp3 = audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], " ".join((audioshare.INTRO_GREETING, audioshare.INTRO_SUMMARY_TITLE, plan["summary"], audioshare.INTRO_BRIDGE_AD if audio_ad(db)["on"] else audioshare.INTRO_BRIDGE)))
             (AUDIO_DIR / f"{j.token}-intro.mp3").write_bytes(mp3)
-            slot = (get_setting(db, "audio_slot_text") or audioshare.OUTRO_SLOT).strip()
-            try:  # Abschluss: Handlungsempfehlung plus Werbeslot; fehlt er, bleibt der Zusammenschnitt ohne
-                (AUDIO_DIR / f"{j.token}-outro.mp3").write_bytes(audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], (((audioshare.ADVICE_TITLE + " " + plan["advice"] + " ") if plan.get("advice") else "") + slot).strip()))
+            slot = get_setting(db, "audio_slot_text").strip()  # optionaler Schlusssatz, leer ist Standard
+            try:  # Abschluss: Handlungsempfehlung (plus optionaler Schlusssatz); fehlt er, bleibt der Zusammenschnitt ohne
+                outro_text = (((audioshare.ADVICE_TITLE + " " + plan["advice"] + " ") if plan.get("advice") else "") + slot).strip()
+                if outro_text:
+                    (AUDIO_DIR / f"{j.token}-outro.mp3").write_bytes(audioshare.speak(get_setting(db, "elevenlabs_api_key").strip(), cfg["voice"], outro_text))
             except Exception as ex:
                 print(f"[audio] Abschluss nicht erzeugt: {ex}", flush=True)
             j.summary, j.advice, j.clips, j.status = plan["summary"], plan.get("advice", ""), json.dumps(plan["clips"], ensure_ascii=False), "pending"
@@ -1597,7 +1609,18 @@ def api_audio_next(request: Request, db: Session = Depends(get_db)):
     out = {"ok": True, "id": j.id, "intro_url": f"{base}/api/audio-jobs/{j.id}/intro", "clips": clips}
     if (AUDIO_DIR / f"{j.token}-outro.mp3").exists():
         out["outro_url"] = f"{base}/api/audio-jobs/{j.id}/outro"
+    if audio_ad(db)["on"]:  # Werbeclip zwischen Management Summary und den Originalen; der Mac lädt ihn bei jedem Auftrag neu
+        out["ad_url"] = f"{base}/api/audio-ad"
     return out
+
+
+@app.get("/api/audio-ad")
+def api_audio_ad(request: Request, db: Session = Depends(get_db)):
+    if not _api_auth(request, db):
+        return _DENY
+    if not audio_ad(db)["on"]:
+        raise HTTPException(404)
+    return FileResponse(AD_FILE, media_type="audio/mpeg")
 
 
 @app.get("/api/audio-jobs/{jid}/intro")
@@ -1679,6 +1702,45 @@ def settings_audio(audio_enabled: str = Form(""), elevenlabs_api_key: str = Form
                  ("audio_limit_visitor", num(audio_limit_visitor, "3")), ("audio_limit_total", num(audio_limit_total, "40"))):
         set_setting(db, k, v)
     return go("/einstellungen", msg="Audio-Einstellungen gespeichert.")
+
+
+@app.post("/einstellungen/audio-werbung")
+def settings_audio_ad(ad_on: str = Form(""), ad_file: UploadFile | None = File(None), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Werbeclip für die Audio-Zusammenfassung: hochladen oder ersetzen, aktiv oder passiv schalten."""
+    if not user.is_admin:
+        raise HTTPException(403)
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    msg = "Werbeclip-Einstellung gespeichert."
+    if ad_file is not None and ad_file.filename:
+        if Path(ad_file.filename).suffix.lower() not in (".mp3", ".wav", ".m4a"):
+            return go("/einstellungen", msg="Bitte eine MP3-, WAV- oder M4A-Datei wählen.")
+        tmp = AUDIO_DIR / "werbung.upload"
+        n = save_upload(ad_file, tmp, 20)
+        if n < 2000:
+            tmp.unlink(missing_ok=True)
+            return go("/einstellungen", msg="Die Datei ist zu klein oder leer.")
+        tmp.replace(AD_FILE)  # der Mac wandelt jedes Format selbst um
+        set_setting(db, "audio_ad_name", Path(ad_file.filename).name[:120])
+        set_setting(db, "audio_ad_updated", now().strftime("%Y-%m-%d %H:%M"))
+        msg = "Werbeclip gespeichert. Er gilt ab dem nächsten Zusammenschnitt."
+    set_setting(db, "audio_ad_on", "1" if ad_on else "0")
+    return go("/einstellungen", msg=msg)
+
+
+@app.post("/einstellungen/audio-werbung-entfernen")
+def settings_audio_ad_remove(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    AD_FILE.unlink(missing_ok=True)
+    set_setting(db, "audio_ad_name", "")
+    return go("/einstellungen", msg="Werbeclip entfernt.")
+
+
+@app.get("/einstellungen/audio-werbung.mp3")
+def settings_audio_ad_play(user: User = Depends(current_user)):
+    if not user.is_admin or not AD_FILE.exists():
+        raise HTTPException(404)
+    return FileResponse(AD_FILE, media_type="audio/mpeg")
 
 
 @app.get("/p/{slug}", response_class=HTMLResponse)
@@ -2030,7 +2092,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", base_url=config.BASE_URL, orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiojobs=list(db.scalars(select(AudioJob).order_by(AudioJob.id.desc()).limit(8))), audiocfg={**audio_config(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", base_url=config.BASE_URL, orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiojobs=list(db.scalars(select(AudioJob).order_by(AudioJob.id.desc()).limit(8))), audiocfg={**audio_config(db), "ad": audio_ad(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
