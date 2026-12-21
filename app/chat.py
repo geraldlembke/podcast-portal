@@ -325,6 +325,8 @@ def _parse_advice(txt: str) -> str:
     if not m:
         return ""
     a = re.sub(r"\[\d+\]|\*\*|[#*_`]", "", m.group(1).replace("\\n", " ").replace("\\\"", '"')).strip()
+    a = clean_summary(a)
+    a = re.sub(r"^\s*(?:Meine Empfehlung für dein Unternehmen|Mein Rat)\s*:\s*", "", a)
     return a[:900] if len(a) >= 40 else ""
 
 
