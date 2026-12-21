@@ -69,7 +69,7 @@ main.public{max-width:1180px}
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Fragen</nav>
 <h1 class="fq-h1"><span class="ph-hide">Prof. Dr. </span>Gerald Lembke &amp; Team beantworten die Fragen der ZuhörerInnen</h1>
 {% set chat_mode = "fragen" %}{% include "_chatbox.html" %}
-<h2 class="fq-head fq-h2" style="margin-top:28px">{{ answered }} Fragen zu KI, Digitalisierung und Lernen, kurz beantwortet.<span class="ph-hide"> Ein Klick auf „Anhören“ führt an die Stelle im Podcast.</span></h2>
+<h2 class="fq-head fq-h2" style="margin-top:28px">{{ answered }} wiederkehrende Fragen von Zuhörern kurz beantwortet.<span class="ph-hide"> Ein Klick auf „Anhören“ führt an die Originalantwort im Podcast.</span></h2>
 <div class="ttiles"><a class="tchip ttile" style="--accent:#151d44" href="#top" data-topic="" aria-pressed="true"><span class="ico">✨</span><strong>Alle Fragen</strong><small>{{ answered }} Antworten</small></a>
 {% for g in groups %}<a class="tchip ttile" style="--accent:{{ topic_color(g.slug) }}" href="#{{ g.slug }}" data-topic="{{ g.slug }}" aria-pressed="false"><span class="ico">{{ ICON.get(g.slug, '💬') }}</span><strong>{{ g.title }}</strong><small>{{ g.qs|length }} {{ 'Frage' if g.qs|length == 1 else 'Fragen' }}</small></a>{% endfor %}</div>
 <div class="fq-layout">
