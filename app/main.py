@@ -1483,7 +1483,7 @@ def _audio_prepare(job_id: int):
         key = get_setting(db, "brevo_api_key").strip()
         try:
             audioshare.add_contact(key, j.email, cfg["list"])
-            if j.newsletter and cfg["nl_list"] and cfg["doi"]:
+            if j.newsletter and cfg["nl_list"] and cfg["doi"] and not db.scalar(select(AudioJob.id).where(AudioJob.email == j.email, AudioJob.newsletter == True, AudioJob.id < j.id).limit(1)):  # noqa: E712
                 audioshare.newsletter_optin(key, j.email, cfg["nl_list"], cfg["doi"], config.BASE_URL + "/")
         except Exception as ex:
             j.mail_error = str(ex)[:500]
