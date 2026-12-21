@@ -6,7 +6,8 @@
 .hero-kicker{margin:0;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#cfd8e6}
 .hero-line{margin:0;font-size:30px;line-height:1.15;font-weight:600}
 .hero-q{display:block;margin-top:6px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;min-height:104px;transition:opacity .35s}
-.hero-q[hidden]{display:none}
+.hero-qs{display:grid}.hero-qs .hero-q{grid-area:1/1}.hero-qs .hero-nav{grid-area:2/1}
+.hero-q[hidden]{display:block;visibility:hidden}  /* alle drei Fragen belegen denselben Platz: Kasten und Bild bleiben beim Blättern gleich groß */
 .hero-q:hover{background:rgba(255,255,255,.16)}
 .hero-q .lbl{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#cfd8e6;margin-bottom:4px}
 .hero-q .txt{display:block;font-size:20px;line-height:1.3;font-weight:500}

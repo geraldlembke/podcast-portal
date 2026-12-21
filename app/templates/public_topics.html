@@ -1,7 +1,7 @@
 {% extends "public_base.html" %}{% block content %}
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › Themen</nav>
-<h1>Themen der Podcasts</h1>
-<p class="lead">Jedes Thema sammelt die passenden Folgen aus allen Podcasts. Unter dem Bild siehst du die neueste Folge als Beispiel.</p>
+<h1>Schwerpunktthemen der Podcasts</h1>
+<p class="lead">Unter dem Bild siehst du die neueste Folge als Beispiel.</p>
 <div class="topicgrid">
 {% for c in cards %}{% set p = c.p %}{% set e = c.e %}<article class="tcard">
 <a class="tcover" href="{{ c.href }}" aria-label="{{ c.title }}">{% if p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="Cover des Podcasts {{ p.title }}" width="400" height="400" loading="lazy">{% else %}<span class="tnocover"></span>{% endif %}</a>
@@ -11,5 +11,5 @@
 <div class="tnewest"><span class="mut small">Neueste Folge · {{ e.publish_at|berlin('%d.%m.%Y') }}</span><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></div>
 </article>{% endfor %}
 </div>
-<p><a href="/fragen">Fragen aus den Podcasts</a></p>
+<p><a href="/fragen">Was ZuhörerInnen wissen wollen: Fragen aus den Podcasts</a></p>
 {% endblock %}
