@@ -23,6 +23,7 @@ def init_db():
     from . import models  # noqa: F401
     Base.metadata.create_all(engine)
     _add_missing_columns()
+    _refresh_legal_copy()
 
 
 def _add_missing_columns():
@@ -39,3 +40,15 @@ def _add_missing_columns():
             for name, ddl in add.items():
                 if name not in have:
                     con.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+
+
+def _refresh_legal_copy():
+    """Liegt in den Einstellungen noch eine unveränderte Kopie des alten Standardtextes, gilt wieder der aktuelle Standard."""
+    from .models import Setting
+    from .legal_alt import DATENSCHUTZ_ALT
+    norm = lambda s: "\n".join(x.rstrip() for x in s.replace("\r\n", "\n").strip().split("\n"))
+    with SessionLocal() as db:
+        s = db.get(Setting, "datenschutz")
+        if s and norm(s.value) == norm(DATENSCHUTZ_ALT):
+            db.delete(s)
+            db.commit()
