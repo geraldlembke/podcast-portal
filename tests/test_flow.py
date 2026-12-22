@@ -961,3 +961,21 @@ def test_110_bewertung_und_kommentare(c, monkeypatch):
     pub = c.get(f"/api/folge/{guid}/reaktionen").json()["comments"]
     assert len(pub) == 1 and pub[0]["name"] == "Anna" and "email" not in pub[0]
     assert c.get("/kommentar/bestaetigen/gibtsnicht").status_code == 404
+
+
+def test_111_frage_als_podcast_bestellen(c, monkeypatch):
+    _enable(c)
+    from app import main, hubs
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        qs = hubs.questions(main.live_podcasts(db))
+    page = c.get("/fragen")
+    if not qs:
+        assert page.status_code == 404
+        return
+    assert 'id="fb"' in page.text and "/static/frage.js" in page.text and f'href="#f-{qs[0]['id']}"' in page.text
+    q = next((x for x in qs if x["answer"]), None)
+    if q:
+        one = c.get(f"/fragen/{q['id']}").text
+        assert 'id="fb-form"' in one and 'id="fb-mail"' in one and f'data-qid="{q['id']}"' in one
+    assert c.get("/static/frage.js").status_code == 200

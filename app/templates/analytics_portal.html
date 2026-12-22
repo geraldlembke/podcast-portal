@@ -48,8 +48,8 @@
 {% for p in s.podcasts %}<tr><td>{{ p.title }}</td><td style="text-align:right">{{ p.views }}</td><td style="text-align:right">{{ p.plays }}</td><td style="text-align:right">{{ p.hours }}</td><td style="text-align:right">{{ p.downloads }}</td></tr>{% endfor %}</table></div>
 
 <div class="card"><h2 style="margin-top:0">Fragenseite</h2>
-{% if topq %}<table><tr><th>Frage</th><th>Podcast</th><th style="text-align:right">Geöffnet</th><th style="text-align:right">Hörprobe</th><th style="text-align:right">Ganze Folge</th><th style="text-align:right">Geteilt</th></tr>
-{% for q in topq %}<tr><td>{{ q.q|truncate(80) }}</td><td>{{ q.podcast }}</td><td style="text-align:right">{{ q.opened }}</td><td style="text-align:right">{{ q.probe }}</td><td style="text-align:right">{{ q.listen }}</td><td style="text-align:right">{{ q.share }}</td></tr>{% endfor %}</table>
+{% if topq %}<table><tr><th>Frage</th><th>Podcast</th><th style="text-align:right">Geöffnet</th><th style="text-align:right">Hörprobe</th><th style="text-align:right">Ganze Folge</th><th style="text-align:right">Geteilt</th><th style="text-align:right">Podcast bestellt</th></tr>
+{% for q in topq %}<tr><td>{{ q.q|truncate(80) }}</td><td>{{ q.podcast }}</td><td style="text-align:right">{{ q.opened }}</td><td style="text-align:right">{{ q.probe }}</td><td style="text-align:right">{{ q.listen }}</td><td style="text-align:right">{{ q.share }}</td><td style="text-align:right">{{ q.order }}</td></tr>{% endfor %}</table>
 {% else %}<p class="mut">Noch keine Klicks auf Fragen.</p>{% endif %}</div>
 
 <div class="card"><h2 style="margin-top:0">Aktionen</h2>

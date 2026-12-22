@@ -77,7 +77,8 @@
   }, true);
 
   /* Klicks */
-  function qid(el) { var f = el.closest && el.closest("details.faq"); return f && f.id ? f.id.replace(/^f-/, "") : ""; }
+  function qid(el) { var b = el.closest && el.closest("#fb[data-qid]"); if (b) return b.getAttribute("data-qid");
+    var f = el.closest && el.closest("details.faq"); return f && f.id ? f.id.replace(/^f-/, "") : ""; }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var b = t.closest(".probe");
@@ -99,5 +100,6 @@
     if (href.indexOf("tel:") === 0) { send({ k: "click", l: "tel" }); return; }
     try { var u = new URL(href, location.href); if (u.host !== location.host && /^https?:$/.test(u.protocol)) send({ k: "click", l: ("ext:" + u.hostname).slice(0, 110) }); } catch (x) {}
   }, true);
+  document.addEventListener("ps-bestellt", function (e) { send({ k: "click", l: "frage-bestellen:" + (e.detail || "") }); });
   document.addEventListener("submit", function (e) { if (e.target && e.target.id === "chat-form") send({ k: "click", l: "ki-frage" }); }, true);
 })();

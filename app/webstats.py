@@ -307,7 +307,7 @@ def portal_stats(db: Session, days: int = 30) -> dict:
     actions = []
     qcount = defaultdict(lambda: Counter())
     for lab, n in clicks.items():
-        if ":" in lab and lab.split(":")[0] in ("frage-auf", "frage-folge", "frage-probe", "frage-teilen"):
+        if ":" in lab and lab.split(":")[0] in ("frage-auf", "frage-folge", "frage-probe", "frage-teilen", "frage-bestellen"):
             a, qid = lab.split(":", 1)
             qcount[qid][a] += n
         elif lab.startswith("ext:"):

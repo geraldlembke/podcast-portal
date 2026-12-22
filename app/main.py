@@ -68,6 +68,17 @@ def _startup():
     init_db()
     from . import autopilot
     autopilot.start()
+    # Podcast-Bestellungen, die ein Neustart beim Vorbereiten unterbrochen hat: frische neu anstoßen, ältere als gescheitert markieren
+    with SessionLocal() as db:
+        fresh = []
+        for j in db.scalars(select(AudioJob).where(AudioJob.status == "planning")):
+            if j.created > now() - timedelta(hours=1):
+                fresh.append(j.id)
+            else:
+                j.status, j.error = "failed", "Durch einen Neustart unterbrochen."
+        db.commit()
+    for jid in fresh:
+        threading.Thread(target=_audio_prepare, args=(jid,), daemon=True).start()
     # Folgen, die beim Neustart mitten in der Verarbeitung waren, als fehlerhaft markieren
     with SessionLocal() as db:
         for e in db.scalars(select(Episode).where(Episode.proc_status == "processing")):
@@ -464,7 +475,7 @@ def analytics_portal(request: Request, user: User = Depends(current_user), db: S
         q = qs.get(qid)
         if q:
             topq.append({"q": q["q"], "podcast": q["podcast"].title, "opened": c["frage-auf"], "listen": c["frage-folge"],
-                         "probe": c["frage-probe"], "share": c["frage-teilen"], "sum": sum(c.values())})
+                         "probe": c["frage-probe"], "order": c["frage-bestellen"], "share": c["frage-teilen"], "sum": sum(c.values())})
     topq.sort(key=lambda x: -x["sum"])
     return render(request, "analytics_portal.html", s=s, days=days, topq=topq[:15], first=s["first"])
 
