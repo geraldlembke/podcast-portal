@@ -83,7 +83,9 @@ def _seed_profcast_trim():
     """Einmalig: PROFCAST-Folgen, bei denen das alte Intro sicher erkannt wurde (rund 50 s). Es wird beim Neuberechnen weggeschnitten."""
     cuts = {"a05595b6bfc49e3fed62c8f041211d9ef6aa87ae": 51.26, "b5cf1b91b7eed739a43e0c0144c5d4d6": 51.26,
             "c584912dd7baf5e1720180b19d1e27f0a8319e78": 50.52, "99bc10c6fdb6663803517001c8e1785b5401b5e3": 50.04,
-            "b45c227aa5f4441e6d5fbfac39282e1ca03a1e63": 50.06, "1098a2c7fbde44c86f0ec4575e185e59": 50.60}
+            "b45c227aa5f4441e6d5fbfac39282e1ca03a1e63": 50.06, "1098a2c7fbde44c86f0ec4575e185e59": 50.60,
+            "92a83ad8cb849b9c6acc4b44a6bc38c1": 28.24, "974fa2c0037ee9cbeff5b07956640c86": 28.24,
+            "415534bfdacc9199ebb44b14cc93214c": 28.30}
     with engine.begin() as con:
         for g, t in cuts.items():
             con.execute(text("UPDATE episodes SET trim_start=:t WHERE (guid=:g OR source_guid=:g) AND (trim_start IS NULL OR trim_start=0)"), {"t": t, "g": g})
