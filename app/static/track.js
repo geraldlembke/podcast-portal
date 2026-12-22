@@ -77,7 +77,7 @@
   }, true);
 
   /* Klicks */
-  function qid(el) { var b = el.closest && el.closest("#fb[data-qid]"); if (b) return b.getAttribute("data-qid");
+  function qid(el) { var b = el.closest && el.closest("#fb[data-qid],#bestellen[data-qid]"); if (b) return b.getAttribute("data-qid");
     var f = el.closest && el.closest("details.faq"); return f && f.id ? f.id.replace(/^f-/, "") : ""; }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest) return;

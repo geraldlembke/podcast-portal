@@ -31,6 +31,11 @@ def _loop():
             run_once()
         except Exception:
             pass
+        try:
+            from . import autofragen
+            autofragen.run()
+        except Exception:
+            pass
         time.sleep(INTERVAL)
 
 

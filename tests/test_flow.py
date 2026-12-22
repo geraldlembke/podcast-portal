@@ -973,9 +973,50 @@ def test_111_frage_als_podcast_bestellen(c, monkeypatch):
     if not qs:
         assert page.status_code == 404
         return
-    assert 'id="fb"' in page.text and "/static/frage.js" in page.text and f'href="#f-{qs[0]['id']}"' in page.text
+    assert 'id="fb"' in page.text and "/static/frage.js" in page.text and f'href="/mypodcast?frage={qs[0]["id"]}"' in page.text
     q = next((x for x in qs if x["answer"]), None)
     if q:
         one = c.get(f"/fragen/{q['id']}").text
         assert 'id="fb-form"' in one and 'id="fb-mail"' in one and f'data-qid="{q['id']}"' in one
     assert c.get("/static/frage.js").status_code == 200
+
+
+def test_112_frage_auf_mypodcast(c):
+    _enable(c)
+    from app import main, hubs
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        qs = hubs.questions(main.live_podcasts(db))
+    if not qs:
+        return
+    q = qs[0]
+    t = c.get(f"/mypodcast?frage={q['id']}").text
+    assert f'data-qid="{q["id"]}"' in t and "Deine Frage ist schon eingetragen" in t
+    assert t.index('id="mp-form"') < t.index('class="mp-hero"') and t.count('id="mp-form"') == 1
+    other = c.get("/mypodcast?frage=gibtsnicht").text
+    assert "Deine Frage ist schon eingetragen" not in other and other.index('class="mp-hero"') < other.index('id="mp-form"')
+
+
+def test_113_fragen_fuer_neue_folgen_automatisch(c, monkeypatch):
+    _enable(c)
+    import json
+    from datetime import datetime
+    from app import main, hubs, autofragen
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        pods = main.live_podcasts(db)
+        if not pods:
+            return
+        e = pods[0][1][0]
+        e.publish_at, e.transcript_segments, eid = datetime(2026, 12, 10), json.dumps([{"start": 0, "end": 5, "text": "Hallo"}]), e.id
+        db.commit()
+    reply = '[{"zeit":"1:05","frage":"Wie lernt ein Team mit KI zu arbeiten?","antwort":"Mit kleinen Aufgaben aus dem Alltag, die alle gemeinsam ausprobieren."},{"zeit":"x","frage":"Ohne Zeit?","antwort":"nein"}]'
+    monkeypatch.setattr(autofragen, "ask", lambda *a: reply)
+    monkeypatch.setattr(hubs, "_answers", lambda: {})
+    autofragen._tried.clear()
+    assert autofragen.run(limit=50) >= 1
+    with SessionLocal() as db:
+        qs = [q for q in hubs.questions(main.live_podcasts(db)) if q["episode"].id == eid and q["q"].startswith("Wie lernt")]
+    assert len(qs) == 1 and qs[0]["answer"] and qs[0]["t"] == 65
+    assert "beantworten die Fragen der ZuhörerInnen" not in c.get("/fragen").text
+    assert "Wie lernt ein Team" in c.get(f"/mypodcast?frage={qs[0]['id']}").text

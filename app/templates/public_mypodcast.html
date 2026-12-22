@@ -37,8 +37,35 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 .mp-info ul{margin:0 0 12px;padding-left:20px;line-height:1.6}
 .mp-info p{margin:0;font-size:14px;color:#c4caea}
 .mp-search h2{margin-top:0}
+.mp-pre{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid #e3e8f8}
+.mp-pre .probe{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #151d44;background:#fff;color:#151d44;font:inherit;font-weight:700;cursor:pointer}
+.mp-pre .probe.playing{background:#151d44;color:#fff}
+.mp-pre a{color:#2540c8}.mp-pre details{flex:1 0 100%}.mp-pre summary{cursor:pointer;font-weight:600;color:#151d44;min-height:32px}
+.mp-order[data-qid]{margin-top:6px}
 @media(min-width:800px){.mp-hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.mp-hero-img img{max-height:none}.mp-hero-txt{padding:38px 36px}body.pub .mp-hero h1{font-size:42px}.mp-steps{grid-template-columns:repeat(3,1fr)}.mp-order{padding:38px 36px 30px}}
 </style>
+{% set order %}{% if audio_on %}<section class="mp-order" id="bestellen"{% if q %} data-qid="{{ q.id }}"{% endif %} aria-label="MyPodcast bestellen">
+<h2>{% if q %}Deine Antwort als eigener Podcast{% else %}Dein Podcast zu deiner Frage{% endif %}</h2>
+<p>{% if q %}Deine Frage ist schon eingetragen. Gib nur noch deine E-Mail-Adresse an, dann kommt die Antwort kostenlos als Audio in dein Postfach.{% else %}Schreibe auf, was dich beschäftigt. Je genauer die Frage, desto besser passen die Stellen aus den Gesprächen.{% endif %}</p>
+<form id="mp-form" autocomplete="off" novalidate>
+<label class="lbl" for="mp-q">Deine Frage</label>
+<textarea id="mp-q" maxlength="500" placeholder="Zum Beispiel: Wie fange ich im Unternehmen sinnvoll mit KI an?" required>{% if q %}{{ q.q }}{% endif %}</textarea>
+{% if suggestions and not q %}<div class="mp-sug" aria-label="Beispielfragen">{% for s in suggestions %}<button type="button" data-q="{{ s }}">{{ s }}</button>{% endfor %}</div>{% endif %}
+<label class="lbl" for="mp-mail">Deine E-Mail-Adresse</label>
+<input type="email" id="mp-mail" maxlength="200" placeholder="name@beispiel.de" required>
+<input class="mp-trap" type="text" id="mp-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="mp-chk"><input type="checkbox" id="mp-consent" required><span>Ich möchte die Audio-Datei per E-Mail erhalten. Meine Adresse wird dafür gespeichert, wie im <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzhinweis</a> beschrieben (Abschnitt „Audio-Zusammenfassung“).</span></label>
+{% if audio_nl %}<label class="mp-chk"><input type="checkbox" id="mp-nl"><span>Ich möchte zusätzlich alle sechs Wochen über neue Podcasts informiert werden. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.</span></label>{% endif %}
+<button class="mp-send" type="submit" id="mp-send">Meinen Podcast erstellen</button>
+<p class="mp-msg" id="mp-msg" role="status" aria-live="polite"></p>
+<div id="mp-prog" hidden><div class="ps-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p class="ps-lab" id="mp-lab"></p></div>
+</form>
+{% if q %}<div class="mp-pre"><button type="button" class="probe" data-src="/media/{{ q.podcast.slug }}/{{ q.episode.guid }}.mp3" data-t="{{ q.t }}">▶ <span class="lbl">Hörprobe</span></button>
+<a href="{{ link }}">Ganze Folge ab {{ q.time }}</a>
+{% if q.answer %}<details><summary>Kurze Antwort lesen</summary><p>{{ q.answer }}</p></details>{% endif %}</div>{% endif %}
+</section>{% endif %}
+{% endset %}
+{% if q %}{{ order }}{% endif %}
 <section class="mp-hero" aria-label="MyPodcast">
 <div class="mp-hero-img"><img src="/static/gerald-lembke.webp" alt="Prof. Dr. Gerald Lembke" width="600" height="400" fetchpriority="high"></div>
 <div class="mp-hero-txt"><p class="mp-kicker">MyPodcast</p>
@@ -52,23 +79,7 @@ body.pub .mp-info h2{margin:0 0 10px;font-size:22px;color:#fff}
 <div class="mp-step" style="--c:#ff8a00"><b class="n">2</b><h3>Gespräche durchsuchen</h3><p>Die KI sucht in den Transkripten aller Folgen die Stellen, die deine Frage am direktesten beantworten.</p></div>
 <div class="mp-step" style="--c:#00b8a9"><b class="n">3</b><h3>Audio per E-Mail</h3><p>Nach wenigen Minuten liegt dein Podcast im Postfach: erst die gesprochene Zusammenfassung, dann die Originalstellen.</p></div>
 </section>
-{% if audio_on %}<section class="mp-order" id="bestellen" aria-label="MyPodcast bestellen">
-<h2>Dein Podcast zu deiner Frage</h2>
-<p>Schreibe auf, was dich beschäftigt. Je genauer die Frage, desto besser passen die Stellen aus den Gesprächen.</p>
-<form id="mp-form" autocomplete="off" novalidate>
-<label class="lbl" for="mp-q">Deine Frage</label>
-<textarea id="mp-q" maxlength="500" placeholder="Zum Beispiel: Wie fange ich im Unternehmen sinnvoll mit KI an?" required></textarea>
-{% if suggestions %}<div class="mp-sug" aria-label="Beispielfragen">{% for s in suggestions %}<button type="button" data-q="{{ s }}">{{ s }}</button>{% endfor %}</div>{% endif %}
-<label class="lbl" for="mp-mail">Deine E-Mail-Adresse</label>
-<input type="email" id="mp-mail" maxlength="200" placeholder="name@beispiel.de" required>
-<input class="mp-trap" type="text" id="mp-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="mp-chk"><input type="checkbox" id="mp-consent" required><span>Ich möchte die Audio-Datei per E-Mail erhalten. Meine Adresse wird dafür gespeichert, wie im <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzhinweis</a> beschrieben (Abschnitt „Audio-Zusammenfassung“).</span></label>
-{% if audio_nl %}<label class="mp-chk"><input type="checkbox" id="mp-nl"><span>Ich möchte zusätzlich alle sechs Wochen über neue Podcasts informiert werden. Ich bestätige das in einer E-Mail (Double-Opt-in) und kann jederzeit abbestellen.</span></label>{% endif %}
-<button class="mp-send" type="submit" id="mp-send">Meinen Podcast erstellen</button>
-<p class="mp-msg" id="mp-msg" role="status" aria-live="polite"></p>
-<div id="mp-prog" hidden><div class="ps-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p class="ps-lab" id="mp-lab"></p></div>
-</form>
-</section>{% endif %}
+{% if not q %}{{ order }}{% endif %}
 <section class="mp-info" aria-label="Das bekommst du">
 <h2>Das bekommst du</h2>
 <ul><li>Eine kurze Zusammenfassung zu deiner Frage, gesprochen mit einer KI-Stimme, die Geralds Stimme nachbildet.</li>
@@ -95,7 +106,9 @@ if(!c.checked){say("Bitte bestätige den Datenschutzhinweis.",true);return;}
 send.disabled=true;say("Einen Moment …");
 fetch("/api/audio-auftrag",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value.trim(),email:em.value.trim(),consent:c.checked,newsletter:!!(nl&&nl.checked),website:trap.value})})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
-.then(function(x){if(x.ok){say(x.j.message||"Danke.");q.disabled=true;em.disabled=true;follow(x.j.job);}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
+.then(function(x){if(x.ok){say(x.j.message||"Danke.");q.disabled=true;em.disabled=true;follow(x.j.job);{% if q %}document.dispatchEvent(new CustomEvent("ps-bestellt",{detail:"{{ q.id }}"}));{% endif %}}else{say(x.j.error||"Das hat leider nicht geklappt.",true);send.disabled=false;}})
 .catch(function(){say("Die Verbindung hat nicht geklappt. Bitte versuche es noch einmal.",true);send.disabled=false;});
 });})();</script>{% endif %}
+{% if q %}<script src="/static/frage.js" defer></script>
+<script>if(matchMedia("(pointer:fine)").matches){var m=document.getElementById("mp-mail");if(m)m.focus({preventScroll:true});}</script>{% endif %}
 {% endblock %}

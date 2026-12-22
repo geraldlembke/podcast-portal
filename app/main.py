@@ -2136,7 +2136,7 @@ def frage_einzeln(request: Request, qid: str, db: Session = Depends(get_db)):
 
 
 @app.get("/mypodcast", response_class=HTMLResponse)
-def public_mypodcast(request: Request, db: Session = Depends(get_db)):
+def public_mypodcast(request: Request, frage: str = "", db: Session = Depends(get_db)):
     pods = live_podcasts(db)
     cc = chat_config(db)
     if not (cc["enabled"] and pods):
@@ -2151,7 +2151,10 @@ def public_mypodcast(request: Request, db: Session = Depends(get_db)):
     data = {"title": "MyPodcast: Dein persönlicher Podcast aus Geralds Wissen",
             "description": f"Frage stellen, Audio erhalten: MyPodcast fasst die Antwort aus {n_eps} Folgen von Prof. Dr. Gerald Lembke zusammen, gesprochen und mit Originalstellen, per E-Mail.",
             "canonical": page, "jsonld": seo.graph(web, crumbs)}
-    return public_render(request, "public_mypodcast.html", db, data, n_eps=n_eps, n_pods=len(pods), suggestions=cc["suggestions"][:4])
+    # /mypodcast?frage=<id>: Frage von der Startseite oder der Fragenseite ist schon eingetragen
+    q = next((x for x in hubs.questions(pods) if x["id"] == frage), None) if frage else None
+    link = f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}" if q else ""
+    return public_render(request, "public_mypodcast.html", db, data, n_eps=n_eps, n_pods=len(pods), suggestions=cc["suggestions"][:4], q=q, link=link)
 
 
 @app.get("/fragen", response_class=HTMLResponse)

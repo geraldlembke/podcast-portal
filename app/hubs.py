@@ -6,7 +6,10 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from .models import Podcast, Episode
+from sqlalchemy import select
+from sqlalchemy.orm import object_session
+
+from .models import Podcast, Episode, Setting
 
 MIN_TOPIC = 5          # eine Themenseite entsteht erst ab so vielen Folgen (kein dünner Inhalt)
 ARCHIVE_ABOVE = 40     # ab so vielen Folgen zeigt die Podcast-Seite nur die neuesten und verweist auf die Jahresseiten
@@ -89,12 +92,27 @@ def _clock(sec: int) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
+def _auto(pods) -> dict:
+    """Automatisch erzeugte Fragen neuer Folgen (autofragen.py), je Folgen-Nummer."""
+    db = next((object_session(e) for _, eps in pods for e in eps), None)
+    if db is None:
+        return {}
+    out = {}
+    for s in db.scalars(select(Setting).where(Setting.key.like("autofragen:%"))):
+        try:
+            out[int(s.key.split(":", 1)[1])] = json.loads(s.value or "[]")
+        except ValueError:
+            pass
+    return out
+
+
 def questions(pods) -> list[dict]:
     """Kapitelüberschriften, die eine Frage sind. Jede führt an die Stelle in der Folge.
     app/antworten.json kann je Frage eine neu formulierte Frage ("q"), eine Kurzantwort aus dem Transkript ("a"),
     einen Hinweis auf einen passenden Vortrag ("cta") oder "hide" enthalten. "topic" legt das Thema nach dem Inhalt fest, sonst gilt das erste passende Schlagwort der Folge."""
     answers = _answers()
     live = [t for t, _ in live_topics(pods)]
+    auto = _auto(pods)
     out = []
     for p, eps in pods:
         for e in eps:
@@ -102,14 +120,18 @@ def questions(pods) -> list[dict]:
             tags = tagset(e)
             topic = next((t for t in live if tags & set(t["tags"])), None)
             bytopic = {t["slug"]: t for t in live}
-            for c in e.final_chapters or []:
+            extra = {_norm(x["q"]): x for x in auto.get(e.id, [])}
+            chapters = list(e.final_chapters or [])
+            known = {_norm(c.get("title")) for c in chapters}
+            chapters += [{"title": k, "start": x["t"]} for k, x in extra.items() if k not in known]
+            for c in chapters:
                 title = _norm(c.get("title"))
                 if not (title.endswith("?") and len(title) > 12):
                     continue
                 entry = mine.get(title)
                 if isinstance(entry, str):   # alte Form: nur die Antwort
                     entry = {"a": entry}
-                entry = entry or {}
+                entry = entry or ({"a": extra[title]["a"]} if title in extra else {})
                 if entry.get("hide"):
                     continue
                 t = int(float(c.get("start", 0)))
