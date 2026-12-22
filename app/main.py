@@ -998,12 +998,14 @@ def process_episode(eid: int):
             res = audio.build_episode(Path(e.audio_orig), tmp, work, intro=intro, outro=outro, pre=pre, mid=mid,
                                       post=post, normalize=normalize, target=target, bitrate=p.bitrate_kbps,
                                       title=e.title, artist=p.author or p.title, keep_main=keep_main, after_intro=after_intro,
-                                      trim=e.trim_start or 0.0)
+                                      trim=e.trim_start or 0.0, trim_end=e.trim_end or 0.0)
             tmp.replace(out)
             e.audio_final, e.duration, e.final_bytes = str(out), res.duration, out.stat().st_size
             e.timeline = json.dumps([{"orig": q.orig_start, "final": q.final_start} for q in res.parts if q.kind == "main"])
             e.proc_status, e.auto_ad = "done", applied
             embed_chapters(e)
+            if e.trim_end:
+                note += " Altes Outro entfernt."
             e.proc_message = f"Fertig: {fmt_time(res.duration)}, {e.final_bytes / 1e6:.1f} MB.{note}"
         except Exception as ex:  # Fehler sichtbar machen statt still zu scheitern
             e.proc_status, e.proc_message = "done" if live else "error", str(ex)[:1500]
@@ -1047,6 +1049,16 @@ def episode_rebuild(eid: int, bg: BackgroundTasks, back: str = Form("medien"), u
     db.commit()
     bg.add_task(process_episode, e.id)
     return go(f"/episodes/{eid}/{back}", msg="Die Folge wird neu berechnet.")
+
+
+@app.post("/admin/rebuild-ends")
+def rebuild_ends(bg: BackgroundTasks, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Berechnet alle Folgen mit gekürztem Ende nacheinander neu (überspringt fertige). Eine Berechnung läuft immer allein."""
+    todo = [e for e in db.query(Episode).filter(Episode.trim_end > 0).order_by(Episode.id).all()
+            if e.audio_orig and "Altes Outro entfernt" not in (e.proc_message or "") and need_episode(db, user, e.id, "editor")]
+    for e in todo:
+        bg.add_task(process_episode, e.id)
+    return go("/", msg=f"{len(todo)} Folgen werden nacheinander neu berechnet.")
 
 
 @app.post("/episodes/{eid}/audio-insertion")

@@ -86,7 +86,8 @@ class BuildResult:
 def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | None, outro: Path | None,
                   pre: list[Path], mid: list[tuple[Path, float]], post: list[Path],
                   normalize: bool, target: float, bitrate: int, title: str = "", artist: str = "",
-                  keep_main: bool = False, after_intro: list[Path] | None = None, trim: float = 0.0) -> BuildResult:
+                  keep_main: bool = False, after_intro: list[Path] | None = None, trim: float = 0.0,
+                  trim_end: float = 0.0) -> BuildResult:
     workdir.mkdir(parents=True, exist_ok=True)
     main_wav = workdir / "main.wav"
     # keep_main: fertige Folge in ihrer Lautstärke lassen, nur die Zusätze an target anpassen
@@ -97,6 +98,14 @@ def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | Non
         main_wav = trimmed
     else:
         trim = 0.0
+    if trim_end > 0:  # altes Outro und überlange Schlusspause am Ende weglassen
+        full = probe_duration(main_wav)
+        keep = full - trim_end
+        if keep > 5:
+            ended = workdir / "main_end.wav"
+            _run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(main_wav), "-t", f"{keep:.3f}",
+                  "-af", f"afade=t=out:st={max(0.0, keep - 0.12):.3f}:d=0.12", "-c:a", "pcm_s16le", str(ended)])
+            main_wav = ended
     main_len = probe_duration(main_wav)
 
     def prep(src: Path, name: str) -> Path:

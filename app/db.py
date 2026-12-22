@@ -25,6 +25,7 @@ def init_db():
     _add_missing_columns()
     _seed_test_sections()
     _seed_profcast_trim()
+    _seed_trim_end()
     _refresh_legal_copy()
 
 
@@ -33,7 +34,7 @@ def _add_missing_columns():
     insp = inspect(engine)
     wanted = {"downloads": {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"},
               "audio_jobs": {"advice": "TEXT DEFAULT ''", "sections": "TEXT DEFAULT ''"},
-              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''", "auto_ad": "INTEGER DEFAULT 0", "trim_start": "FLOAT DEFAULT 0"},
+              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''", "auto_ad": "INTEGER DEFAULT 0", "trim_start": "FLOAT DEFAULT 0", "trim_end": "FLOAT DEFAULT 0"},
               "podcasts": {**{c: "VARCHAR(500) DEFAULT ''" for c in ("apple_url", "spotify_url", "deezer_url", "amazon_url")},
                            "auto_ad_asset_id": "INTEGER DEFAULT 0", "auto_ad_jingle_id": "INTEGER DEFAULT 0"}}
     for table, add in wanted.items():
@@ -92,3 +93,11 @@ def _seed_profcast_trim():
         # Zweite Runde, nach Prüfung der Originalaufnahmen (Folgen 87 und 94, altes Intro rund 50 s)
         for i, t in {87: 50.16, 94: 52.10}.items():
             con.execute(text("UPDATE episodes SET trim_start=:t WHERE id=:i AND (trim_start IS NULL OR trim_start=0)"), {"t": t, "i": i})
+
+
+def _seed_trim_end():
+    """Einmalig: Das alte Outro (rund 20 s) und überlange Schlusspausen werden beim Neuberechnen am Ende weggeschnitten."""
+    from .trim_end_data import TRIM_END
+    with engine.begin() as con:
+        for g, t in TRIM_END.items():
+            con.execute(text("UPDATE episodes SET trim_end=:t WHERE (guid=:g OR source_guid=:g) AND (trim_end IS NULL OR trim_end=0)"), {"t": t, "g": g})
