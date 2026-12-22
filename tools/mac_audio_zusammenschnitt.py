@@ -74,8 +74,9 @@ def stinger(out, off):
     ff("-ss", str(off), "-t", "5", "-i", str(MUSIK), "-af", "afade=t=in:d=0.4,afade=t=out:st=3.8:d=1.2,volume=0.8", "-ac", "1", "-ar", "44100", str(out))
 
 
-def build(job, tmp: Path) -> bytes:
-    parts, cache = [], {}
+def build(job, tmp: Path):
+    """Gibt (mp3-Bytes, Abschnitte) zurück. Die Abschnitte (Name, Startsekunde) zeichnet die Hörseite als anklickbaren Balken."""
+    parts, cache, labels = [], {}, {}
     intro = tmp / "intro.mp3"
     download(job["intro_url"], intro)
     w = tmp / "p0.wav"
@@ -84,6 +85,7 @@ def build(job, tmp: Path) -> bytes:
     else:
         ff("-i", str(intro), "-ac", "1", "-ar", "44100", str(w))
     parts.append(w)
+    labels[w] = ("summary", "Summary")
     gap = tmp / "gap.wav"
     ff("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.9", str(gap))
     if job.get("ad_url"):  # Werbeclip aus den Portal-Einstellungen, zwischen Management Summary und Originalen
@@ -93,6 +95,7 @@ def build(job, tmp: Path) -> bytes:
             adw = tmp / "werbung.wav"
             ff("-i", str(adsrc), "-ac", "1", "-ar", "44100", str(adw))
             parts += [gap, adw]
+            labels[gap] = labels[adw] = ("ad", "Werbung")
         except Exception as ex:
             print("    Werbeclip übersprungen:", ex, flush=True)
     for i, c in enumerate(job["clips"], 1):
@@ -107,8 +110,12 @@ def build(job, tmp: Path) -> bytes:
             st = tmp / f"st{i}.wav"
             stinger(st, 40 + 9 * (i % 8))
             parts += [st, w]
+            labels[st] = labels[w] = ("clip%d" % i, "Zitat")
         else:
-            parts += [gap, w]
+            g = tmp / f"gap{i}.wav"
+            shutil.copy(gap, g)
+            parts += [g, w]
+            labels[g] = labels[w] = ("clip%d" % i, "Zitat")
     if job.get("outro_url"):  # Handlungsempfehlung, gesprochen; ältere Aufträge haben keinen
         outro = tmp / "outro.mp3"
         download(job["outro_url"], outro)
@@ -117,12 +124,23 @@ def build(job, tmp: Path) -> bytes:
             mit_musik(outro, w, False)
         else:
             ff("-i", str(outro), "-ac", "1", "-ar", "44100", str(w))
-        parts += [gap, w]
+        g = tmp / "gapend.wav"
+        shutil.copy(gap, g)
+        parts += [g, w]
+        labels[g] = labels[w] = ("advice", "Tipp")
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
     out = tmp / "out.mp3"
     ff("-f", "concat", "-safe", "0", "-i", str(lst), "-c:a", "libmp3lame", "-b:a", "128k", str(out))
-    return out.read_bytes()
+    sections, t = [], 0.0
+    for p in parts:  # Die Pause oder der Übergang vor einem Ausschnitt gehört zu ihm
+        kind, label = labels.get(p, (None, None))
+        if kind is None:  # Pause nach der Zusammenfassung ohne Werbung: gehört zur Zusammenfassung
+            kind, label = ("summary", "Summary")
+        if not sections or sections[-1]["id"] != kind:
+            sections.append({"id": kind, "label": label, "start": round(t, 1)})
+        t += dauer(p)
+    return out.read_bytes(), {"sections": sections, "total": round(t, 1)}
 
 
 def main():
@@ -138,7 +156,8 @@ def main():
         print(f"[{time.strftime('%H:%M')}] Auftrag {job['id']}: {len(job['clips'])} Ausschnitte", flush=True)
         try:
             with tempfile.TemporaryDirectory() as t:
-                mp3 = build(job, Path(t))
+                mp3, info = build(job, Path(t))
+            H["X-Sections"] = json.dumps(info)
             print("   ", call(f"/api/audio-jobs/{job['id']}/result", method="POST", raw=mp3, ctype="audio/mpeg"), flush=True)
             done += 1
         except KeyboardInterrupt:

@@ -264,6 +264,7 @@ class AudioJob(Base):
     summary: Mapped[str] = mapped_column(Text, default="")
     advice: Mapped[str] = mapped_column(Text, default="")
     clips: Mapped[str] = mapped_column(Text, default="[]")
+    sections: Mapped[str] = mapped_column(Text, default="")  # JSON {sections:[{id,label,start}], total}; vom Mac beim Hochladen gesetzt
     status: Mapped[str] = mapped_column(String(20), default="planning")  # planning, pending, processing, done, failed, expired
     newsletter: Mapped[bool] = mapped_column(Boolean, default=False)
     visitor: Mapped[str] = mapped_column(String(64), default="")

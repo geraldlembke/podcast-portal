@@ -23,6 +23,14 @@ body.pub .au-box h2{margin:0 0 8px;font-size:21px;color:#151d44}
 .au-who .lg img{width:26px;height:26px}
 .au-who a{font-weight:700}
 @media(max-width:520px){.au-who{align-items:flex-start}}
+.au-bar{display:flex;gap:3px;margin:12px 0 4px}
+.au-seg{position:relative;flex:var(--w) 1 0;min-width:46px;border:0;padding:0;background:rgba(255,255,255,.14);border-radius:8px;height:42px;overflow:hidden;cursor:pointer;color:#fff;font:600 13px/1 inherit;text-align:center}
+.au-seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,138,0,.85);transition:width .25s linear}
+.au-seg span{position:relative;display:block;padding:0 4px}
+.au-seg:hover{background:rgba(255,255,255,.26)}
+.au-seg.on{outline:2px solid #fff}
+.au-seg.ad{background:rgba(255,255,255,.07);color:#cfd6f5;font-weight:500}
+.au-seg small{display:block;font-weight:400;font-size:11px;opacity:.8;margin-top:3px}
 </style>
 <section class="au-card" aria-label="Dein MyPodcast">
 <p class="au-from"><span>Ein Angebot des <a href="/">Podcast Studio</a> · <a href="https://kompetenz-radar.de" rel="noopener">Kompetenz-Radar</a></span><img src="/static/kompetenz-radar.svg" alt="Kompetenz-Radar" width="28" height="28"></p>
@@ -30,6 +38,11 @@ body.pub .au-box h2{margin:0 0 8px;font-size:21px;color:#151d44}
 <h1>Dein persönlicher Podcast</h1>
 <p class="au-q">Deine Frage: „{{ job.question }}“</p>
 <audio controls preload="metadata" src="/audio/{{ job.token }}.mp3">Dein Browser kann die Audio-Datei nicht abspielen.</audio>
+{% if sections %}<div class="au-bar" id="aubar" role="group" aria-label="Aufbau deines MyPodcasts">{% set tot = sections.total or 330 %}{% for x in sections.sections %}{% set nxt = sections.sections[loop.index].start if not loop.last else tot %}<button type="button" class="au-seg{% if x.id == 'ad' %} ad{% endif %}" data-s="{{ x.start }}" data-e="{{ nxt }}" style="--w:{{ [nxt - x.start, 1]|max }}" title="{{ x.label }} ab {{ '%d:%02d'|format((x.start // 60)|int, (x.start % 60)|int) }}"><i></i><span>{{ x.label }}<small>{{ '%d:%02d'|format((x.start // 60)|int, (x.start % 60)|int) }}</small></span></button>{% endfor %}</div>
+<script>(function(){var a=document.querySelector('.au-card audio'),b=document.getElementById('aubar');if(!a||!b)return;var g=[].slice.call(b.children);
+g.forEach(function(x){x.addEventListener('click',function(){a.currentTime=parseFloat(x.dataset.s)+0.05;a.play()})});
+function u(){var t=a.currentTime;g.forEach(function(x){var s=+x.dataset.s,e=+x.dataset.e,p=Math.max(0,Math.min(1,(t-s)/(e-s)));x.firstChild.style.width=(p*100)+'%';x.classList.toggle('on',t>=s&&t<e)})}
+a.addEventListener('timeupdate',u);a.addEventListener('seeked',u);u()})();</script>{% endif %}
 <a class="au-dl" href="/audio/{{ job.token }}.mp3" download>MP3 herunterladen</a>
 </section>
 {% if summary_text %}<section class="au-box" style="--c:#2563ff"><h2>Die Zusammenfassung zum Mitlesen</h2><p>{{ summary_text }}</p></section>{% endif %}

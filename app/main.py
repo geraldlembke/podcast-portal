@@ -1623,6 +1623,14 @@ def audio_download(token: str, db: Session = Depends(get_db)):
                         headers={"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"})
 
 
+def _audio_sections(j):
+    try:
+        d = json.loads(j.sections or "{}")
+        return d if d.get("sections") else None
+    except Exception:
+        return None
+
+
 @app.get("/audio/{token}", response_class=HTMLResponse)
 def audio_page(token: str, request: Request, db: Session = Depends(get_db)):
     """Hörseite zum Link in der Mail: Player, Frage, Text und Handlungsempfehlung. Nicht für Suchmaschinen."""
@@ -1636,7 +1644,7 @@ def audio_page(token: str, request: Request, db: Session = Depends(get_db)):
         if e and e.id not in seen and e.podcast and e.permalink:
             seen.add(e.id)
             srcs.append({"title": e.title, "podcast": e.podcast.title, "url": f"/p/{e.podcast.slug}/{e.permalink}#t={int(c.get('start', 0))}"})
-    r = public_render(request, "public_audio.html", db, data, job=j, srcs=srcs, summary_text=chatmod.clean_summary(j.summary))
+    r = public_render(request, "public_audio.html", db, data, job=j, srcs=srcs, summary_text=chatmod.clean_summary(j.summary), sections=_audio_sections(j))
     r.headers["X-Robots-Tag"] = "noindex"
     r.headers["Cache-Control"] = "private, no-store"
     return r
@@ -1708,6 +1716,12 @@ async def api_audio_result(jid: int, request: Request, db: Session = Depends(get
     if len(data) < 2000 or len(data) > 80 * 1024 * 1024:
         return JSONResponse({"ok": False, "error": "Datei unplausibel"}, status_code=422)
     (AUDIO_DIR / f"{j.token}.mp3").write_bytes(data)
+    try:  # Abschnittszeiten für den Balken auf der Hörseite
+        sec = json.loads(request.headers.get("x-sections") or "{}")
+        if isinstance(sec.get("sections"), list) and sec["sections"]:
+            j.sections = json.dumps({"sections": [{"id": str(x["id"])[:20], "label": str(x["label"])[:20], "start": float(x["start"])} for x in sec["sections"]][:30], "total": float(sec.get("total") or 0)})
+    except Exception:
+        pass
     j.status, j.done_at = "done", now()
     db.commit()
     cfg = audio_config(db)
