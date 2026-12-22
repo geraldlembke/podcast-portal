@@ -913,3 +913,51 @@ def test_101_audio_fortschritt(c):
     d = c.get("/api/audio-status/fortschr").json()
     assert d["status"] == "processing" and 50 <= d["percent"] <= 92 and d["label"]
     assert "email" not in d and c.get("/api/audio-status/gibtsnicht").status_code == 404
+
+
+def test_110_bewertung_und_kommentare(c, monkeypatch):
+    from app.db import SessionLocal
+    from app.models import Episode, EpisodeComment, EpisodeRating, Setting
+    from app import audioshare
+    from sqlalchemy import select
+    with SessionLocal() as db:
+        e = next(x for x in db.scalars(select(Episode)).all() if x.permalink and x.proc_status == "done" and x.audio_final)
+        guid, perma, slug = e.guid, e.permalink, e.podcast.slug
+        for k, v in (("brevo_api_key", "br"), ("brevo_sender_email", "a@b.de")):
+            s = db.get(Setting, k)
+            if s: s.value = v
+            else: db.add(Setting(key=k, value=v))
+        db.commit()
+    page = c.get(f"/p/{slug}/{perma}").text
+    assert 'id="kommentare"' in page and guid in page
+    vid = "v" * 24
+    r = c.get(f"/api/folge/{guid}/reaktionen", params={"vid": vid}).json()
+    assert r["up"] == 0 and r["down"] == 0 and r["comments_on"] is True
+    r = c.post(f"/api/folge/{guid}/bewertung", json={"vid": vid, "value": 1}).json()
+    assert r["up"] == 1 and r["mine"] == 1
+    r = c.post(f"/api/folge/{guid}/bewertung", json={"vid": vid, "value": -1}).json()
+    assert r["up"] == 0 and r["down"] == 1 and r["mine"] == -1
+    r = c.post(f"/api/folge/{guid}/bewertung", json={"vid": vid, "value": 0}).json()
+    assert r["up"] == 0 and r["down"] == 0
+    assert c.post(f"/api/folge/{guid}/bewertung", json={"vid": "kurz", "value": 1}).status_code == 400
+    assert c.get("/api/folge/gibtsnicht/reaktionen").status_code == 404
+
+    sent = []
+    monkeypatch.setattr(audioshare, "send_plain", lambda *a: sent.append(a))
+    ok = {"name": "Anna", "email": "anna@example.de", "body": "Schöne Folge!", "consent": True, "newsletter": False, "website": ""}
+    assert c.post(f"/api/folge/{guid}/kommentar", json={**ok, "consent": False}).status_code == 400
+    assert c.post(f"/api/folge/{guid}/kommentar", json={**ok, "email": "kaputt"}).status_code == 400
+    assert c.post(f"/api/folge/{guid}/kommentar", json={**ok, "body": "http://a.de http://b.de http://c.de"}).status_code == 400
+    assert c.post(f"/api/folge/{guid}/kommentar", json={**ok, "website": "spam"}).json()["ok"] and not sent
+    r = c.post(f"/api/folge/{guid}/kommentar", json=ok)
+    assert r.status_code == 200 and len(sent) == 1 and sent[0][3] == "anna@example.de"
+    assert c.get(f"/api/folge/{guid}/reaktionen").json()["comments"] == []   # noch unbestätigt
+    with SessionLocal() as db:
+        cm = db.scalar(select(EpisodeComment))
+        tok = cm.token
+    assert tok in sent[0][5]
+    r = c.get(f"/kommentar/bestaetigen/{tok}")
+    assert r.status_code == 303 and "kommentar=ok" in r.headers["location"]
+    pub = c.get(f"/api/folge/{guid}/reaktionen").json()["comments"]
+    assert len(pub) == 1 and pub[0]["name"] == "Anna" and "email" not in pub[0]
+    assert c.get("/kommentar/bestaetigen/gibtsnicht").status_code == 404

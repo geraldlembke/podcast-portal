@@ -106,3 +106,14 @@ def send_result(key: str, sender_email: str, sender_name: str, to: str, question
         r = _brevo(key, "POST", "/smtp/email", body)
     if r.status_code >= 400:
         raise AudioError(f"Brevo-Versand: Fehler {r.status_code} {r.text[:200]}")
+
+
+def send_plain(key: str, sender_email: str, sender_name: str, to: str, subject: str, text: str):
+    """Schlichte Mail ohne Vorlage (Bestätigung einer Kommentar-Adresse)."""
+    html = "<p>" + text.replace("&", "&amp;").replace("<", "&lt;").replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+    import re
+    html = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', html)
+    r = _brevo(key, "POST", "/smtp/email", {"sender": {"email": sender_email, "name": sender_name or "Podcast-Studio"}, "to": [{"email": to}],
+                                            "subject": subject, "textContent": text, "htmlContent": html})
+    if r.status_code >= 400:
+        raise AudioError(f"Brevo-Versand: Fehler {r.status_code} {r.text[:200]}")

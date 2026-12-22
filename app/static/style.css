@@ -243,3 +243,5 @@ body.pub.dark #ps-hinweis,html[data-theme=dark] #ps-hinweis{background:#1b2150;c
 .ps-bar{height:14px;border-radius:999px;background:#e3e6f4;overflow:hidden;margin:12px 0 6px}
 .ps-bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2563ff,#ff8a00,#ff2d87);transition:width .8s ease}
 .ps-lab{margin:0;font-size:15px;font-weight:600;color:#151d44}
+
+.react{margin:26px 0}.react-vote .btn{font-size:17px;padding:8px 18px}.react-form{display:grid;gap:10px;max-width:560px;position:relative;margin-top:14px}.react-form label{display:grid;gap:4px;font-size:15px}.react-form label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.react-form label.chk input{margin-top:3px;width:auto}.react-form[hidden],#react-nl[hidden]{display:none}.rc{border-top:1px solid rgba(128,128,160,.3);padding:8px 0}

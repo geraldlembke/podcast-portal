@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from . import legal, config, audio, audioshare, feed, security, tracking, seo, hubs, webstats, chat as chatmod
 from .db import SessionLocal, init_db
 from . import autoad
-from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, AudioJob, now)
+from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, AudioJob, EpisodeRating, EpisodeComment, now)
 
 BASE = Path(__file__).parent
 TZ = ZoneInfo(config.TIMEZONE)
@@ -1651,6 +1651,184 @@ def api_audio_status(token: str, db: Session = Depends(get_db)):
     else:
         pct, label = 100, ""
     return JSONResponse({"status": j.status, "percent": int(pct), "label": label}, headers=h)
+
+
+# ---------------- Bewertung und Kommentare unter den Folgen ----------------
+URL_RE = re.compile(r"https?://|www\.", re.I)
+
+
+def _public_ep_by_guid(db: Session, guid: str) -> Episode:
+    e = db.scalar(select(Episode).where(Episode.guid == guid))
+    if not e or e not in feed.published_episodes(e.podcast):
+        raise HTTPException(404)
+    return e
+
+
+def _mail_ready(db: Session) -> dict | None:
+    key, sender = get_setting(db, "brevo_api_key").strip(), get_setting(db, "brevo_sender_email").strip()
+    if not (key and sender):
+        return None
+    return {"key": key, "sender": sender, "name": get_setting(db, "brevo_sender_name").strip() or "Podcast-Studio"}
+
+
+def _comment_cleanup(db: Session):
+    """Unbestätigte Kommentare verfallen nach 7 Tagen, die Adresse wird dabei mitgelöscht."""
+    old = now() - timedelta(days=7)
+    for c in db.scalars(select(EpisodeComment).where(EpisodeComment.status == "unconfirmed", EpisodeComment.created < old)):
+        db.delete(c)
+    db.commit()
+
+
+@app.get("/api/folge/{guid}/reaktionen")
+def api_reactions(guid: str, vid: str = "", db: Session = Depends(get_db)):
+    e = _public_ep_by_guid(db, guid)
+    up = db.scalar(select(func.count()).select_from(EpisodeRating).where(EpisodeRating.episode_id == e.id, EpisodeRating.value == 1)) or 0
+    down = db.scalar(select(func.count()).select_from(EpisodeRating).where(EpisodeRating.episode_id == e.id, EpisodeRating.value == -1)) or 0
+    mine = 0
+    if vid:
+        r = db.scalar(select(EpisodeRating).where(EpisodeRating.episode_id == e.id, EpisodeRating.vid == vid[:40]))
+        mine = r.value if r else 0
+    cs = db.scalars(select(EpisodeComment).where(EpisodeComment.episode_id == e.id, EpisodeComment.status == "published").order_by(EpisodeComment.created)).all()
+    ok = bool(_mail_ready(db))
+    nl = bool(audio_config(db)["nl_list"] and audio_config(db)["doi"])
+    return JSONResponse({"up": up, "down": down, "mine": mine, "comments_on": ok, "newsletter": nl,
+                         "comments": [{"name": c.name, "body": c.body, "date": c.created.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Europe/Berlin")).strftime("%d.%m.%Y"),
+                                       "reply": c.reply} for c in cs]}, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/folge/{guid}/bewertung")
+async def api_rate(guid: str, request: Request, db: Session = Depends(get_db)):
+    e = _public_ep_by_guid(db, guid)
+    try:
+        body = await request.json()
+        vid, value = str(body.get("vid", ""))[:40], int(body.get("value", 0))
+    except Exception:
+        return JSONResponse({"error": "Ungültige Anfrage."}, status_code=400)
+    if len(vid) < 16 or value not in (-1, 0, 1):
+        return JSONResponse({"error": "Ungültige Anfrage."}, status_code=400)
+    r = db.scalar(select(EpisodeRating).where(EpisodeRating.episode_id == e.id, EpisodeRating.vid == vid))
+    if r is None and value != 0:
+        # Bremse gegen Massenstimmen: höchstens 30 neue Bewertungen je Gerät und Tag
+        vis = tracking.visitor_hash(client_ip(request), request.headers.get("user-agent", ""), datetime.now(timezone.utc).date())
+        key = f"rate_{vis}"
+        day = now().strftime("%Y%m%d")
+        cnt = get_setting(db, key)
+        n = int(cnt.split(":")[1]) if cnt.startswith(day + ":") and cnt.split(":")[1].isdigit() else 0
+        if n >= 30:
+            return JSONResponse({"error": "Für heute reicht es. Morgen geht es weiter."}, status_code=429)
+        set_setting(db, key, f"{day}:{n + 1}")
+        db.add(EpisodeRating(episode_id=e.id, vid=vid, value=value))
+    elif r is not None:
+        if value == 0:
+            db.delete(r)
+        else:
+            r.value = value
+    db.commit()
+    return api_reactions(guid, vid, db)
+
+
+@app.post("/api/folge/{guid}/kommentar")
+async def api_comment(guid: str, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
+    e = _public_ep_by_guid(db, guid)
+    mail = _mail_ready(db)
+    if not mail:
+        return JSONResponse({"error": "Kommentare sind gerade nicht möglich."}, status_code=503)
+    try:
+        body = await request.json()
+        name, email, text = str(body.get("name", "")).strip()[:80], str(body.get("email", "")).strip()[:200], str(body.get("body", "")).strip()[:2000]
+        consent, newsletter, trap = bool(body.get("consent")), bool(body.get("newsletter")), str(body.get("website", "")).strip()
+    except Exception:
+        return JSONResponse({"error": "Ungültige Anfrage."}, status_code=400)
+    if trap:
+        return JSONResponse({"ok": True, "message": "Danke."})
+    if len(name) < 2:
+        return JSONResponse({"error": "Bitte gib deinen Namen oder einen Vornamen an."}, status_code=400)
+    if not EMAIL_RE.match(email):
+        return JSONResponse({"error": "Bitte gib eine gültige E-Mail-Adresse ein. Sie wird nicht veröffentlicht."}, status_code=400)
+    if len(text) < 3:
+        return JSONResponse({"error": "Bitte schreibe einen Kommentar."}, status_code=400)
+    if len(URL_RE.findall(text)) > 2:
+        return JSONResponse({"error": "Bitte nicht mehr als zwei Links im Kommentar."}, status_code=400)
+    if not consent:
+        return JSONResponse({"error": "Bitte bestätige den Datenschutzhinweis."}, status_code=400)
+    vis = tracking.visitor_hash(client_ip(request), request.headers.get("user-agent", ""), datetime.now(timezone.utc).date())
+    day = now().replace(hour=0, minute=0, second=0, microsecond=0)
+    if db.scalar(select(func.count()).select_from(EpisodeComment).where(EpisodeComment.created >= day, EpisodeComment.visitor == vis)) >= 5 or \
+       db.scalar(select(func.count()).select_from(EpisodeComment).where(EpisodeComment.created >= day, EpisodeComment.email == email)) >= 5:
+        return JSONResponse({"error": "Für heute sind das genug Kommentare. Morgen geht es weiter."}, status_code=429)
+    import secrets
+    c = EpisodeComment(episode_id=e.id, token=secrets.token_urlsafe(24), name=name, email=email, body=text,
+                       newsletter=newsletter and bool(audio_config(db)["nl_list"] and audio_config(db)["doi"]), visitor=vis)
+    db.add(c)
+    db.commit()
+    _comment_cleanup(db)
+    link = f"{config.BASE_URL}/kommentar/bestaetigen/{c.token}"
+    msg = (f"Guten Tag {name},\n\nvielen Dank für Ihren Kommentar zur Folge „{e.title}“ im Podcast {e.podcast.title}.\n\n"
+           f"Damit er erscheint, bestätigen Sie bitte Ihre E-Mail-Adresse mit einem Klick:\n{link}\n\n"
+           "Ihre Adresse wird nicht veröffentlicht. Wenn Sie nichts geschrieben haben, ignorieren Sie diese Mail einfach. "
+           "Der Kommentar wird dann nach 7 Tagen samt Adresse gelöscht.\n\nViele Grüße\nProf. Dr. Gerald Lembke\n")
+    try:
+        audioshare.send_plain(mail["key"], mail["sender"], mail["name"], email, "Bitte bestätigen Sie Ihren Kommentar", msg)
+    except Exception as ex:
+        db.delete(c)
+        db.commit()
+        print(f"[kommentar] Mail nicht gesendet: {ex}", flush=True)
+        return JSONResponse({"error": "Die Bestätigungsmail konnte nicht gesendet werden. Bitte versuche es später noch einmal."}, status_code=502)
+    return JSONResponse({"ok": True, "message": "Danke. Wir haben dir eine E-Mail geschickt. Mit dem Klick auf den Link darin erscheint dein Kommentar."},
+                        headers={"Cache-Control": "no-store"})
+
+
+@app.get("/kommentar/bestaetigen/{token}")
+def comment_confirm(token: str, db: Session = Depends(get_db)):
+    c = db.scalar(select(EpisodeComment).where(EpisodeComment.token == token))
+    if not c:
+        raise HTTPException(404)
+    e = c.episode
+    target = feed.page_url(e.podcast, e) + "?kommentar=ok#kommentare"
+    if c.status == "unconfirmed":
+        c.status, c.confirmed_at = "published", now()
+        db.commit()
+        cfg = audio_config(db)
+        mail = _mail_ready(db)
+        if mail:
+            try:
+                audioshare.add_contact(mail["key"], c.email, cfg["list"])
+                if c.newsletter and cfg["nl_list"] and cfg["doi"]:
+                    audioshare.newsletter_optin(mail["key"], c.email, cfg["nl_list"], cfg["doi"], feed.page_url(e.podcast, e))
+            except Exception as ex:
+                print(f"[kommentar] Brevo: {ex}", flush=True)
+    return RedirectResponse(target, status_code=303)
+
+
+@app.get("/kommentare", response_class=HTMLResponse)
+def comments_admin(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    cs = db.scalars(select(EpisodeComment).where(EpisodeComment.status != "unconfirmed").order_by(EpisodeComment.created.desc()).limit(200)).all()
+    pending = db.scalar(select(func.count()).select_from(EpisodeComment).where(EpisodeComment.status == "unconfirmed")) or 0
+    rows = db.execute(select(Episode.id, Episode.title, EpisodeRating.value, func.count()).join(EpisodeRating, EpisodeRating.episode_id == Episode.id)
+                      .group_by(Episode.id, Episode.title, EpisodeRating.value)).all()
+    rat: dict = {}
+    for eid, title, val, n in rows:
+        d = rat.setdefault(eid, {"title": title, "up": 0, "down": 0})
+        d["up" if val == 1 else "down"] += n
+    ratings = sorted(rat.items(), key=lambda kv: kv[1]["up"] + kv[1]["down"], reverse=True)[:30]
+    return render(request, "comments.html", comments=cs, pending=pending, ratings=ratings, page_url=feed.page_url)
+
+
+@app.post("/kommentare/{cid}")
+def comment_action(cid: int, action: str = Form(...), reply: str = Form(""), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    c = db.get(EpisodeComment, cid)
+    if not c:
+        raise HTTPException(404)
+    if action == "delete":
+        db.delete(c)
+    elif action == "hide":
+        c.status = "hidden"
+    elif action == "show":
+        c.status = "published"
+    elif action == "reply":
+        c.reply, c.reply_at = reply.strip()[:2000], now() if reply.strip() else None
+    db.commit()
+    return go("/kommentare", msg="Gespeichert.")
 
 
 @app.get("/audio/{token}.mp3")

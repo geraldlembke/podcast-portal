@@ -5,7 +5,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/static/kompetenz-radar.svg"><link rel="icon" type="image/png" sizes="48x48" href="/static/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png"><link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <div class="top"><a class="brand" href="/">Podcast-Portal</a>
-{% if user %}<nav><a href="/">Podcasts</a><a href="/analytics">Analytics</a><a href="/analytics/portal">Portal-Auswertung</a><a href="/einstellungen">Einstellungen</a></nav>
+{% if user %}<nav><a href="/">Podcasts</a><a href="/analytics">Analytics</a><a href="/analytics/portal">Portal-Auswertung</a><a href="/kommentare">Kommentare</a><a href="/einstellungen">Einstellungen</a></nav>
 <span>{{ user.name or user.email }}</span>
 <form method="post" action="/logout"><button class="btn small">Abmelden</button></form>{% endif %}</div>
 {% block crumb %}{% endblock %}

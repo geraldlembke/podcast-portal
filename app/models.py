@@ -276,3 +276,33 @@ class AudioJob(Base):
     claimed: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     done_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     mailed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class EpisodeRating(Base):
+    """Daumen hoch (1) oder runter (-1) zu einer Folge. Die Kennung stammt aus dem Browser (Zufallswert), nicht aus Personendaten."""
+    __tablename__ = "episode_ratings"
+    __table_args__ = (UniqueConstraint("episode_id", "vid"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    episode_id: Mapped[int] = mapped_column(ForeignKey("episodes.id", ondelete="CASCADE"), index=True)
+    vid: Mapped[str] = mapped_column(String(40))
+    value: Mapped[int] = mapped_column(Integer, default=0)
+    created: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class EpisodeComment(Base):
+    """Kommentar unter einer Folge. Sichtbar wird er erst, wenn die Adresse per Link bestätigt wurde."""
+    __tablename__ = "episode_comments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    episode_id: Mapped[int] = mapped_column(ForeignKey("episodes.id", ondelete="CASCADE"), index=True)
+    token: Mapped[str] = mapped_column(String(60), unique=True)
+    name: Mapped[str] = mapped_column(String(80), default="")
+    email: Mapped[str] = mapped_column(String(200), default="")
+    body: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="unconfirmed")  # unconfirmed, published, hidden
+    newsletter: Mapped[bool] = mapped_column(Boolean, default=False)
+    reply: Mapped[str] = mapped_column(Text, default="")
+    reply_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    visitor: Mapped[str] = mapped_column(String(64), default="")
+    created: Mapped[datetime] = mapped_column(DateTime, default=now)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    episode: Mapped["Episode"] = relationship()

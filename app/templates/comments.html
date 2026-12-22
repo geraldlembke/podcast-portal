@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block content %}
+<h1>Kommentare und Bewertungen</h1>
+<p class="hint">Kommentare erscheinen erst, wenn die Leserin oder der Leser die E-Mail-Adresse per Link bestätigt hat. Unbestätigte Einträge ({{ pending }}) werden nach 7 Tagen samt Adresse gelöscht. Die Adressen sieht nur diese Seite.</p>
+{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+{% for c in comments %}
+<div class="card" style="margin-bottom:12px">
+<div><b>{{ c.name }}</b> <span class="mut">· {{ c.email }}{% if c.newsletter %} · Newsletter gewünscht{% endif %} · {{ c.created|berlin('%d.%m.%Y %H:%M') }} · {{ 'sichtbar' if c.status == 'published' else 'ausgeblendet' }}</span></div>
+<div class="mut small">Folge: <a href="{{ page_url(c.episode.podcast, c.episode) }}#kommentare">{{ c.episode.title }}</a></div>
+<p style="white-space:pre-wrap">{{ c.body }}</p>
+{% if c.reply %}<p class="mut" style="white-space:pre-wrap"><b>Deine Antwort:</b> {{ c.reply }}</p>{% endif %}
+<form method="post" action="/kommentare/{{ c.id }}" style="margin-top:8px">
+<textarea name="reply" rows="2" placeholder="Antwort (erscheint unter dem Kommentar)">{{ c.reply }}</textarea>
+<div class="btns" style="margin-top:6px">
+<button class="btn primary small" name="action" value="reply">Antwort speichern</button>
+{% if c.status == 'published' %}<button class="btn small" name="action" value="hide">Ausblenden</button>{% else %}<button class="btn small" name="action" value="show">Wieder zeigen</button>{% endif %}
+<button class="btn danger small" name="action" value="delete" onclick="return confirm('Kommentar samt Adresse endgültig löschen?')">Löschen</button>
+</div></form></div>
+{% else %}<p class="mut">Noch keine bestätigten Kommentare.</p>{% endfor %}
+<h2>Bewertungen nach Folge</h2>
+{% if ratings %}<table><tr><th>Folge</th><th>Daumen hoch</th><th>Daumen runter</th></tr>
+{% for eid, r in ratings %}<tr><td>{{ r.title }}</td><td>{{ r.up }}</td><td>{{ r.down }}</td></tr>{% endfor %}</table>
+{% else %}<p class="mut">Noch keine Bewertungen.</p>{% endif %}
+{% endblock %}

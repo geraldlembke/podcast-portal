@@ -26,7 +26,7 @@ Die Inhalte dieser Seiten, auch Texte, Audio und Transkripte, unterliegen dem de
 """
 
 DATENSCHUTZ = """Datenschutzerklärung
-Stand: 21. Dezember 2026
+Stand: 22. Dezember 2026
 
 1. Verantwortlicher
 Prof. Dr. Gerald Lembke, Johannisbeerweg 13, 69469 Weinheim, E-Mail: Gerald.Lembke@learnact.eu.
@@ -69,6 +69,12 @@ Die Adresse wird in unserem Newsletter- und Versandsystem Brevo in einer Liste m
 Der Zusammenfassungstext wird für die Sprachausgabe an ElevenLabs (ElevenLabs, Inc., USA, mit Standardvertragsklauseln) übermittelt. Das Zusammenschneiden der Audio-Dateien geschieht auf unseren eigenen Rechnern. Der Text der Zusammenfassung enthält keine Angaben zu Ihrer Person.
 Für Newsletter und andere Werbe-E-Mails nutzen wir Ihre Adresse nur, wenn Sie dem mit einem gesonderten Häkchen zugestimmt haben (Art. 6 Abs. 1 lit. a DSGVO, Bestätigung per Link in einer E-Mail, sogenanntes Double-Opt-in). Ohne dieses Häkchen verwenden wir die Adresse nicht für Werbung.
 Sie können Ihre Einwilligung jederzeit widerrufen, per E-Mail an die oben genannte Adresse oder über den Abmeldelink in jeder E-Mail. Wir löschen Ihre Adresse dann aus der Liste. Die Audio-Datei löschen wir 30 Tage nach dem Versand. Die Adresse bleibt bis zu Ihrem Widerruf in der Liste gespeichert.
+
+6b. Bewertung und Kommentare unter den Folgen
+Unter jeder Folge können Sie mit Daumen hoch oder runter bewerten. Dafür speichert Ihr Browser einen zufälligen Wert (Local Storage, Eintrag „ps-vid“), damit Sie eine Folge nur einmal bewerten und Ihre Stimme ändern können. Der Wert enthält keine Angaben zu Ihrer Person und wird nur zusammen mit Ihrer Stimme auf unserem Server gespeichert. Zur Begrenzung von Massenstimmen zählen wir pro Gerät und Tag die Anzahl der Bewertungen mit dem täglich wechselnden Zufallswert aus Abschnitt 3a.
+Wenn Sie einen Kommentar schreiben, speichern wir Name, E-Mail-Adresse und Text (Art. 6 Abs. 1 lit. a DSGVO, Einwilligung durch das Häkchen im Formular). Name und Text werden nach der Bestätigung Ihrer E-Mail-Adresse öffentlich unter der Folge angezeigt. Die Adresse wird nicht veröffentlicht. Sie dient dazu, Ihnen einen Bestätigungslink zu senden. Die Mail verschicken wir über Brevo (siehe Abschnitt 6a). Bleibt der Link ungeklickt, löschen wir den Kommentar samt Adresse nach 7 Tagen.
+Nach der Bestätigung speichern wir Ihre Adresse in der Brevo-Liste „Podcast“. Für den Newsletter nutzen wir sie nur, wenn Sie das gesonderte Häkchen gesetzt und den Link in der zweiten Mail bestätigt haben (Double-Opt-in).
+Sie können Ihren Kommentar und Ihre Einwilligung jederzeit widerrufen, per E-Mail an die oben genannte Adresse. Wir löschen den Kommentar und die Adresse dann.
 
 7. Kontaktaufnahme
 Wenn Sie uns schreiben, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten (Art. 6 Abs. 1 lit. b oder f DSGVO). Wir löschen sie, sobald der Zweck entfällt und keine Aufbewahrungsfristen entgegenstehen.

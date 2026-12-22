@@ -18,6 +18,56 @@
 
 {% if paras %}<section id="transkript"><h2>Transkript</h2>{% for s in paras %}<p><a href="#t={{ s.start|int }}" class="seek mut" data-t="{{ s.start }}">{{ s.start|mmss }}</a> {{ s.text }}</p>{% endfor %}
 <p class="mut small">Download: <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.vtt">VTT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/transcript.srt">SRT</a> · <a href="/p/{{ podcast.slug }}/{{ episode.permalink }}/episode.md">Text (Markdown)</a></p></section>{% endif %}
+<section id="kommentare" class="react" data-guid="{{ episode.guid }}" aria-labelledby="react-h">
+<h2 id="react-h">Wie fandest du die Folge?</h2>
+<p class="react-vote"><button type="button" class="btn" data-v="1" aria-pressed="false" aria-label="Daumen hoch">👍 <span data-n="up">0</span></button> <button type="button" class="btn" data-v="-1" aria-pressed="false" aria-label="Daumen runter">👎 <span data-n="down">0</span></button> <span class="mut small" id="react-msg" role="status"></span></p>
+<div id="react-list"></div>
+<form id="react-form" class="react-form" hidden>
+<h3>Kommentar schreiben</h3>
+<label>Name oder Vorname<input type="text" name="name" maxlength="80" autocomplete="given-name" required></label>
+<label>E-Mail-Adresse (wird nicht veröffentlicht)<input type="email" name="email" maxlength="200" autocomplete="email" required></label>
+<label>Dein Kommentar<textarea name="body" maxlength="2000" rows="4" required></textarea></label>
+<div class="hp" style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" name="consent" required> Ich willige ein, dass mein Name und mein Kommentar veröffentlicht werden und meine E-Mail-Adresse zur Bestätigung gespeichert wird. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.</label>
+<label class="chk" id="react-nl" hidden><input type="checkbox" name="newsletter"> Ich möchte zusätzlich den Newsletter bekommen. Dafür erhalte ich eine zweite E-Mail zur Bestätigung.</label>
+<p><button class="btn primary" type="submit">Kommentar abschicken</button> <span class="mut small" id="react-fmsg" role="status"></span></p>
+</form>
+</section>
+<script>
+(function(){
+  var sec=document.getElementById("kommentare"); if(!sec) return;
+  var guid=sec.dataset.guid, vid=null, msg=document.getElementById("react-msg");
+  try{ vid=localStorage.getItem("ps-vid"); if(!vid||vid.length<16){ vid=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Date.now()))+"xxxxxxxx"; localStorage.setItem("ps-vid",vid); } }catch(e){ vid=null; }
+  var api="/api/folge/"+guid;
+  function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+  function show(d){
+    sec.querySelector('[data-n="up"]').textContent=d.up; sec.querySelector('[data-n="down"]').textContent=d.down;
+    [].forEach.call(sec.querySelectorAll("[data-v]"),function(b){ b.setAttribute("aria-pressed",String(parseInt(b.dataset.v,10)===d.mine)); b.classList.toggle("primary",parseInt(b.dataset.v,10)===d.mine); });
+    var l=document.getElementById("react-list"), h="";
+    if(d.comments.length){ h="<h3>Kommentare ("+d.comments.length+")</h3>"; d.comments.forEach(function(c){ h+='<div class="rc"><b>'+esc(c.name)+'</b> <span class="mut small">'+esc(c.date)+'</span><p style="white-space:pre-wrap">'+esc(c.body)+'</p>'+(c.reply?'<p class="mut" style="white-space:pre-wrap"><b>Antwort:</b> '+esc(c.reply)+'</p>':'')+'</div>'; }); }
+    l.innerHTML=h;
+    document.getElementById("react-form").hidden=!d.comments_on;
+    document.getElementById("react-nl").hidden=!d.newsletter;
+  }
+  function load(){ fetch(api+"/reaktionen"+(vid?"?vid="+encodeURIComponent(vid):""),{cache:"no-store"}).then(function(r){return r.json();}).then(show).catch(function(){}); }
+  sec.addEventListener("click",function(e){
+    var b=e.target.closest("[data-v]"); if(!b||!vid){ if(b&&!vid) msg.textContent="Bewerten geht nur, wenn dein Browser Einstellungen speichern darf."; return; }
+    var v=parseInt(b.dataset.v,10), cur=b.getAttribute("aria-pressed")==="true";
+    fetch(api+"/bewertung",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vid:vid,value:cur?0:v})}).then(function(r){return r.json().then(function(j){return [r.ok,j];});}).then(function(x){ if(x[0]){ show(x[1]); msg.textContent=cur?"":"Danke für deine Bewertung."; } else msg.textContent=x[1].error||"Das hat nicht geklappt."; }).catch(function(){ msg.textContent="Das hat nicht geklappt."; });
+  });
+  document.getElementById("react-form").addEventListener("submit",function(e){
+    e.preventDefault(); var f=e.target, m=document.getElementById("react-fmsg"), btn=f.querySelector("button[type=submit]");
+    var body={name:f.name.value,email:f.email.value,body:f.body.value,website:f.website.value,consent:f.consent.checked,newsletter:f.newsletter.checked};
+    btn.disabled=true; m.textContent="Einen Moment …";
+    fetch(api+"/kommentar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return [r.ok,j];});}).then(function(x){
+      btn.disabled=false;
+      if(x[0]){ m.textContent=x[1].message||"Danke."; f.reset(); } else m.textContent=x[1].error||"Das hat nicht geklappt.";
+    }).catch(function(){ btn.disabled=false; m.textContent="Das hat nicht geklappt."; });
+  });
+  if(/kommentar=ok/.test(location.search)){ msg.textContent="Deine Adresse ist bestätigt. Dein Kommentar ist jetzt sichtbar."; }
+  load();
+})();
+</script>
 </article>
 {% if topics %}<section><h2>Themen dieser Folge</h2><ul class="eplist">{% for t in topics %}<li><a href="/themen/{{ t.slug }}">{{ t.title }}</a></li>{% endfor %}</ul></section>{% endif %}
 {% if more %}<section><h2>Weitere Folgen</h2><ul class="eplist">{% for e in more %}<li><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></li>{% endfor %}</ul></section>{% endif %}
