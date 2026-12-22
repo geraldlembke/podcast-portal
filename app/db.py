@@ -89,3 +89,6 @@ def _seed_profcast_trim():
     with engine.begin() as con:
         for g, t in cuts.items():
             con.execute(text("UPDATE episodes SET trim_start=:t WHERE (guid=:g OR source_guid=:g) AND (trim_start IS NULL OR trim_start=0)"), {"t": t, "g": g})
+        # Zweite Runde, nach Prüfung der Originalaufnahmen (Folgen 87 und 94, altes Intro rund 50 s)
+        for i, t in {87: 50.16, 94: 52.10}.items():
+            con.execute(text("UPDATE episodes SET trim_start=:t WHERE id=:i AND (trim_start IS NULL OR trim_start=0)"), {"t": t, "i": i})
