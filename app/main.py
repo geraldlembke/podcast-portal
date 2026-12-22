@@ -442,7 +442,7 @@ async def api_event(request: Request, db: Session = Depends(get_db)):
     """Ereignisse aus dem Browser (Aufruf, Wiedergabe, Klick). Kein Cookie, keine IP-Speicherung; DNT und GPC werden beachtet."""
     if request.headers.get("dnt") == "1" or request.headers.get("sec-gpc") == "1":
         return Response(status_code=204)
-    if security.read_cookie(request.cookies.get(security.COOKIE)):  # eigene Besuche als angemeldeter Nutzer zählen nicht
+    if is_own_visit(request, db):  # eigene Besuche (angemeldet oder eigene IP) zählen nicht
         return Response(status_code=204)
     try:
         body = json.loads((await request.body())[:2000] or b"{}")
@@ -1210,6 +1210,30 @@ def client_ip(request: Request) -> str:
     return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "")
 
 
+def _ip_key(ip: str) -> str:
+    """IPv6-Adressen wechseln hinten ständig (Datenschutz-Adressen), darum zählt nur die vordere Hälfte (/64)."""
+    ip = (ip or "").strip().lower()
+    if ":" in ip:
+        try:
+            import ipaddress
+            return str(ipaddress.ip_network(ip + "/64", strict=False).network_address)
+        except ValueError:
+            return ip
+    return ip
+
+
+def own_ip_keys(db: Session) -> set[str]:
+    return {_ip_key(x) for x in re.split(r"[\s,;]+", get_setting(db, "stats_own_ips")) if x.strip()}
+
+
+def is_own_visit(request: Request, db: Session, cookie: bool = True) -> bool:
+    """Eigene Besuche (angemeldet oder von einer eingetragenen IP) bleiben aus allen Zahlen heraus."""
+    if cookie and security.read_cookie(request.cookies.get(security.COOKIE)):
+        return True
+    keys = own_ip_keys(db)
+    return bool(keys) and _ip_key(client_ip(request)) in keys
+
+
 def public_podcast(db: Session, slug: str) -> Podcast:
     p = db.scalar(select(Podcast).where(Podcast.slug == slug))
     if not p:
@@ -1252,7 +1276,8 @@ class CountingFileResponse(FileResponse):
 @app.get("/feed/{slug}.xml")
 def public_feed(request: Request, slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    tracking.record_feed(db, podcast_id=p.id, ip=client_ip(request), ua=request.headers.get("user-agent", ""))
+    if not is_own_visit(request, db, cookie=False):
+        tracking.record_feed(db, podcast_id=p.id, ip=client_ip(request), ua=request.headers.get("user-agent", ""))
     return Response(feed.build_feed(p, moved=get_setting(db, f"pod_{p.id}_moved") == "1",
                                     op3=get_setting(db, f"pod_{p.id}_op3") == "1"), media_type="application/rss+xml; charset=utf-8")
 
@@ -1266,6 +1291,8 @@ def public_media(request: Request, slug: str, guid: str, db: Session = Depends(g
     if request.method != "GET":
         return FileResponse(e.audio_final, media_type="audio/mpeg", filename=f"{e.permalink}.mp3",
                             content_disposition_type="inline")
+    if is_own_visit(request, db, cookie=False):  # Abrufe von der eigenen IP werden nicht gezählt
+        return FileResponse(e.audio_final, media_type="audio/mpeg", filename=f"{e.permalink}.mp3", content_disposition_type="inline")
     did = tracking.begin_audio(db, podcast_id=p.id, episode_id=e.id, ip=client_ip(request),
                                ua=request.headers.get("user-agent", ""))
     return CountingFileResponse(e.audio_final, did, tracking.parse_range_start(request.headers.get("range")),
@@ -2157,7 +2184,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", base_url=config.BASE_URL, orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiojobs=list(db.scalars(select(AudioJob).order_by(AudioJob.id.desc()).limit(8))), audiocfg={**audio_config(db), "ad": audio_ad(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", base_url=config.BASE_URL, own_ips=get_setting(db, "stats_own_ips"), my_ip=client_ip(request), orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiojobs=list(db.scalars(select(AudioJob).order_by(AudioJob.id.desc()).limit(8))), audiocfg={**audio_config(db), "ad": audio_ad(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -2171,6 +2198,18 @@ def settings_save(api_key: str = Form(""), model: str = Form(""), user: User = D
     if model.strip():
         set_setting(db, "ai_model", model.strip())
     return go("/einstellungen", msg="Gespeichert.")
+
+
+@app.post("/einstellungen/eigene-ips")
+def settings_own_ips(request: Request, ips: str = Form(""), add_current: str = Form(""), user: User = Depends(current_user),
+                     db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    items = [x for x in re.split(r"[\s,;]+", ips) if x.strip()]
+    if add_current and client_ip(request) and client_ip(request) not in items:
+        items.append(client_ip(request))
+    set_setting(db, "stats_own_ips", "\n".join(dict.fromkeys(items)))
+    return go("/einstellungen", msg="Eigene IP-Adressen gespeichert. Ihre Aufrufe zählen ab jetzt nicht mehr.")
 
 
 @app.post("/einstellungen/website")

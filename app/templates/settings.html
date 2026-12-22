@@ -31,6 +31,12 @@
 <div class="card"><h2>Upload-Schlüssel für Plattformzahlen</h2>
 <p>Mit dem Schlüssel kann ein Programm CSV-Dateien von Spotify, Apple oder Amazon ins Portal laden, ohne sich anzumelden. Er erlaubt nur diesen Upload. Ein neuer Schlüssel macht den alten ungültig.</p>
 <form method="post" action="/einstellungen/upload-schluessel"><button class="btn">Neuen Schlüssel erzeugen</button></form></div>{% endif %}
+{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Eigene Aufrufe aus den Zahlen heraushalten</h2>
+<p>Aufrufe von diesen IP-Adressen zählen weder in der Portal-Auswertung noch in den Analytics, auch nicht bei Feed- und Audio-Abrufen. Angemeldet zählen Sie ohnehin nicht mit. Die IP-Adresse wird nur hier gespeichert, nicht in den Zahlen.</p>
+<p>Ihre aktuelle Adresse: <strong>{{ my_ip or "unbekannt" }}</strong></p>
+<form method="post" action="/einstellungen/eigene-ips"><label>Ausgeschlossene IP-Adressen (eine pro Zeile)<textarea name="ips" rows="4">{{ own_ips }}</textarea></label>
+<div class="btns"><button class="btn primary">Speichern</button> <button class="btn" name="add_current" value="1">Aktuelle Adresse ergänzen und speichern</button></div>
+<div class="hint">Bei IPv6 zählt die vordere Hälfte der Adresse, weil sich der hintere Teil ständig ändert. Wechselt Ihre Adresse, tragen Sie die neue hier ein. Frühere Aufrufe lassen sich nicht herausrechnen, weil die IP nie in den Zahlen gespeichert wurde.</div></form></div>{% endif %}
 {% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Öffentliche Website und Suchmaschinen</h2>
 <p>Die Startseite, die Podcast- und Folgenseiten mit Transkripten sind öffentlich. Sitemap, robots.txt, llms.txt und strukturierte Daten entstehen automatisch.</p>
 <form method="post" action="/einstellungen/website">

@@ -10,4 +10,21 @@
 <form method="post" action="/logout"><button class="btn small">Abmelden</button></form>{% endif %}</div>
 {% block crumb %}{% endblock %}
 <div class="wrap">{{ flash(msg, err) }}{% block content %}{% endblock %}</div>
+<style>th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover{text-decoration:underline}th.srt .ar{opacity:.35;font-size:11px;margin-left:4px}th.srt.on .ar{opacity:1}</style>
+<script>(function(){
+function num(t){t=t.replace(/\u00a0/g,' ').trim();if(!t||/^[—–-]$/.test(t))return null;
+var m=t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)).getTime()/1000;
+m=t.match(/^(\d+):(\d{2})(?::(\d{2}))?\b/);if(m)return m[3]?(+m[1]*3600+ +m[2]*60+ +m[3]):(+m[1]*60+ +m[2]);
+m=t.match(/^[-+]?\d[\d.]*(?:,\d+)?/);if(!m)return null;var r=m[0].replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');var v=parseFloat(r);return isNaN(v)?null:v}
+function init(tb){var rows=[].slice.call(tb.rows),hr=rows.filter(function(r){return r.cells.length&&[].every.call(r.cells,function(c){return c.tagName==='TH'})})[0];
+if(!hr||tb.classList.contains('nosort'))return;var data=rows.filter(function(r){return r!==hr&&r.cells.length&&r.cells[0].tagName==='TD'&&![].some.call(r.cells,function(c){return c.colSpan>1})});
+if(data.length<2||data.some(function(r){return r.parentNode!==data[0].parentNode}))return;var par=data[0].parentNode;
+[].forEach.call(hr.cells,function(th,i){if(/^\s*Aktion\s*$/i.test(th.textContent))return;th.classList.add('srt');th.title='Zum Sortieren klicken';var a=document.createElement('span');a.className='ar';a.textContent='\u21C5';th.appendChild(a);
+th.addEventListener('click',function(){var vals=data.map(function(r){var c=r.cells[i];return c?(c.getAttribute('data-v')||c.textContent):''}),nums=vals.map(num),k=nums.filter(function(x){return x!==null}).length,isn=k>=vals.filter(function(v){return v.trim()}).length*0.6&&k>0;
+var dir=th.dataset.dir?(th.dataset.dir==='desc'?'asc':'desc'):(isn?'desc':'asc');[].forEach.call(hr.cells,function(h){delete h.dataset.dir;h.classList.remove('on');if(h.lastChild&&h.lastChild.className==='ar')h.lastChild.textContent='\u21C5'});
+th.dataset.dir=dir;th.classList.add('on');a.textContent=dir==='desc'?'\u25BC':'\u25B2';
+var idx=data.map(function(_,j){return j});idx.sort(function(x,y){var p=nums[x],q=nums[y];if(isn){if(p===null&&q===null)return x-y;if(p===null)return 1;if(q===null)return -1;return dir==='desc'?q-p||x-y:p-q||x-y}
+var r=vals[x].trim().localeCompare(vals[y].trim(),'de',{numeric:true,sensitivity:'base'});return dir==='desc'?-r||x-y:r||x-y});
+var ref=data[data.length-1].nextSibling;idx.forEach(function(j){par.insertBefore(data[j],ref)})})})}
+document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('.wrap table'),init)})})();</script>
 </body></html>
