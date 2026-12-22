@@ -12,7 +12,7 @@ class AudioError(RuntimeError):
 
 
 def _run(cmd: list[str]) -> subprocess.CompletedProcess:
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     if p.returncode != 0:
         raise AudioError(f"{cmd[0]} fehlgeschlagen: {p.stderr[-800:]}")
     return p
@@ -30,7 +30,7 @@ def measure_loudness(src: Path, target: float) -> dict:
     p = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(src), "-af",
          f"loudnorm=I={target}:TP=-1.5:LRA=11:print_format=json", "-vn", "-f", "null", "-"],
-        capture_output=True, text=True)
+        capture_output=True, text=True, errors="replace")
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p.stderr, re.S)
     if p.returncode != 0 or not m:
         raise AudioError("Lautstärke konnte nicht gemessen werden: " + p.stderr[-400:])
