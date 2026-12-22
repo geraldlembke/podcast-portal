@@ -65,6 +65,10 @@
       var t = $("top"); if (t) t.scrollIntoView({ block: "start" });
     });
     fromHash();
+    /* Der Browser springt nach dem Laden selbst zur Frage in der Liste: danach wieder an den Kasten */
+    var up = function () { if (!box.hidden) box.scrollIntoView({ block: "start" }); };
+    window.addEventListener("load", function () { setTimeout(up, 60); setTimeout(up, 400); });
+    if (document.readyState === "complete") setTimeout(up, 60);
   }
 
   if (!form) return;

@@ -24,7 +24,7 @@ body.pub .fb .fb-h{margin:0 0 6px;font-size:21px;color:#151d44}
 .fb-msg{margin:12px 0 0;font-weight:600}.fb-msg:empty{display:none}.fb-msg.err{color:#b3123a}
 .fb-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .fb-all{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-size:15px}
-@media(max-width:700px){.fb-ans.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.fb textarea{min-height:68px}.fb{border-radius:16px}.fb-top{padding:16px}.fb-body{padding:16px}body.pub .fb .fb-title{font-size:21px}}
+@media(max-width:700px){.fb-ans.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fb textarea{min-height:68px}.fb{border-radius:16px}.fb-top{padding:16px}.fb-body{padding:16px}body.pub .fb .fb-title{font-size:21px}}
 @media(prefers-color-scheme:dark){body.pub .fb{background:#171b3a;border-color:#2a3060}body.pub .fb .fb-h{color:#eef0ff}body.pub .fb-lead{color:#d6daf0}body.pub .fb-note{color:#a3abd0}body.pub .fb-send{background:#9db4ff;color:#0f1226}body.pub .fb-msg.err{color:#ff8aa5}body.pub .fb input[type=email],body.pub .fb textarea{background:#1d2247;color:#e4e7f5;border-color:#3a4080}}
 </style>
 <section class="fb" id="fb" aria-labelledby="fb-title"{% if q %} data-qid="{{ q.id }}"{% else %} hidden{% endif %}>
