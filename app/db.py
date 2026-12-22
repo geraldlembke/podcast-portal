@@ -24,6 +24,7 @@ def init_db():
     Base.metadata.create_all(engine)
     _add_missing_columns()
     _seed_test_sections()
+    _seed_profcast_trim()
     _refresh_legal_copy()
 
 
@@ -32,7 +33,7 @@ def _add_missing_columns():
     insp = inspect(engine)
     wanted = {"downloads": {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"},
               "audio_jobs": {"advice": "TEXT DEFAULT ''", "sections": "TEXT DEFAULT ''"},
-              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''", "auto_ad": "INTEGER DEFAULT 0"},
+              "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''", "auto_ad": "INTEGER DEFAULT 0", "trim_start": "FLOAT DEFAULT 0"},
               "podcasts": {**{c: "VARCHAR(500) DEFAULT ''" for c in ("apple_url", "spotify_url", "deezer_url", "amazon_url")},
                            "auto_ad_asset_id": "INTEGER DEFAULT 0", "auto_ad_jingle_id": "INTEGER DEFAULT 0"}}
     for table, add in wanted.items():
@@ -76,3 +77,13 @@ def _seed_test_sections():
     with engine.begin() as con:
         con.execute(text("UPDATE audio_jobs SET sections=:s WHERE token=:t AND (sections IS NULL OR sections='')"),
                     {"s": json.dumps({"sections": [{"id": a, "label": b, "start": c} for a, b, c in secs], "total": 330.3}), "t": tok})
+
+
+def _seed_profcast_trim():
+    """Einmalig: PROFCAST-Folgen, bei denen das alte Intro sicher erkannt wurde (rund 50 s). Es wird beim Neuberechnen weggeschnitten."""
+    cuts = {"a05595b6bfc49e3fed62c8f041211d9ef6aa87ae": 51.26, "b5cf1b91b7eed739a43e0c0144c5d4d6": 51.26,
+            "c584912dd7baf5e1720180b19d1e27f0a8319e78": 50.52, "99bc10c6fdb6663803517001c8e1785b5401b5e3": 50.04,
+            "b45c227aa5f4441e6d5fbfac39282e1ca03a1e63": 50.06, "1098a2c7fbde44c86f0ec4575e185e59": 50.60}
+    with engine.begin() as con:
+        for g, t in cuts.items():
+            con.execute(text("UPDATE episodes SET trim_start=:t WHERE (guid=:g OR source_guid=:g) AND (trim_start IS NULL OR trim_start=0)"), {"t": t, "g": g})

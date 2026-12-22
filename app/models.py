@@ -140,6 +140,7 @@ class Episode(Base):
     created: Mapped[datetime] = mapped_column(DateTime, default=now)
     # Medien
     audio_orig: Mapped[str] = mapped_column(String(300), default="")
+    trim_start: Mapped[float] = mapped_column(Float, default=0)  # Sekunden am Anfang der Originalaufnahme, die weggeschnitten werden (altes Intro)
     audio_final: Mapped[str] = mapped_column(String(300), default="")
     duration: Mapped[float] = mapped_column(Float, default=0)
     final_bytes: Mapped[int] = mapped_column(Integer, default=0)

@@ -86,11 +86,17 @@ class BuildResult:
 def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | None, outro: Path | None,
                   pre: list[Path], mid: list[tuple[Path, float]], post: list[Path],
                   normalize: bool, target: float, bitrate: int, title: str = "", artist: str = "",
-                  keep_main: bool = False, after_intro: list[Path] | None = None) -> BuildResult:
+                  keep_main: bool = False, after_intro: list[Path] | None = None, trim: float = 0.0) -> BuildResult:
     workdir.mkdir(parents=True, exist_ok=True)
     main_wav = workdir / "main.wav"
     # keep_main: fertige Folge in ihrer Lautstärke lassen, nur die Zusätze an target anpassen
     to_wav(orig, main_wav, normalize and not keep_main, target)
+    if trim > 0:  # altes Intro am Anfang der Aufnahme weglassen
+        trimmed = workdir / "main_trim.wav"
+        cut_wav(main_wav, trimmed, trim, None)
+        main_wav = trimmed
+    else:
+        trim = 0.0
     main_len = probe_duration(main_wav)
 
     def prep(src: Path, name: str) -> Path:
@@ -106,17 +112,17 @@ def build_episode(orig: Path, out_mp3: Path, workdir: Path, *, intro: Path | Non
     for i, s in enumerate(after_intro or []):
         parts.append(Part("pre", prep(s, f"after{i}")))
 
-    cuts = sorted([(max(0.0, min(t, main_len)), s) for s, t in mid], key=lambda x: x[0])
+    cuts = sorted([(max(0.0, min(t - trim, main_len)), s) for s, t in mid], key=lambda x: x[0])
     pos = 0.0
     for i, (t, spot) in enumerate(cuts):
         seg = workdir / f"main{i}.wav"
         cut_wav(main_wav, seg, pos, t)
-        parts.append(Part("main", seg, orig_start=pos))
+        parts.append(Part("main", seg, orig_start=pos + trim))
         parts.append(Part("mid", prep(spot, f"mid{i}")))
         pos = t
     seg = workdir / f"main{len(cuts)}.wav"
     cut_wav(main_wav, seg, pos, None)
-    parts.append(Part("main", seg, orig_start=pos))
+    parts.append(Part("main", seg, orig_start=pos + trim))
 
     if outro:
         parts.append(Part("outro", prep(outro, "outro")))

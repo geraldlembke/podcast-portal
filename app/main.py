@@ -997,7 +997,8 @@ def process_episode(eid: int):
                         keep_main, target = True, max(-30.0, min(-9.0, loud))
             res = audio.build_episode(Path(e.audio_orig), tmp, work, intro=intro, outro=outro, pre=pre, mid=mid,
                                       post=post, normalize=normalize, target=target, bitrate=p.bitrate_kbps,
-                                      title=e.title, artist=p.author or p.title, keep_main=keep_main, after_intro=after_intro)
+                                      title=e.title, artist=p.author or p.title, keep_main=keep_main, after_intro=after_intro,
+                                      trim=e.trim_start or 0.0)
             tmp.replace(out)
             e.audio_final, e.duration, e.final_bytes = str(out), res.duration, out.stat().st_size
             e.timeline = json.dumps([{"orig": q.orig_start, "final": q.final_start} for q in res.parts if q.kind == "main"])
