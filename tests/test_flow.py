@@ -1020,3 +1020,16 @@ def test_113_fragen_fuer_neue_folgen_automatisch(c, monkeypatch):
     assert len(qs) == 1 and qs[0]["answer"] and qs[0]["t"] == 65
     assert "beantworten die Fragen der ZuhörerInnen" not in c.get("/fragen").text
     assert "Wie lernt ein Team" in c.get(f"/mypodcast?frage={qs[0]['id']}").text
+
+
+def test_114_feed_und_cover_antworten_auf_head(c):
+    _enable(c)
+    from app import main
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        pods = main.live_podcasts(db)
+        if not pods:
+            return
+        slug = pods[0][0].slug
+    assert c.head(f"/feed/{slug}.xml").status_code == 200
+    assert c.head(f"/cover/{slug}.jpg").status_code == c.get(f"/cover/{slug}.jpg").status_code

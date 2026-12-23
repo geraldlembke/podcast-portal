@@ -1297,10 +1297,11 @@ class CountingFileResponse(FileResponse):
                 pass
 
 
-@app.get("/feed/{slug}.xml")
+@app.api_route("/feed/{slug}.xml", methods=["GET", "HEAD"])
 def public_feed(request: Request, slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
-    if not is_own_visit(request, db, cookie=False):
+    # HEAD: Verzeichnisse wie RTL+ prüfen so die Erreichbarkeit; das zählt nicht als Feed-Abruf
+    if request.method == "GET" and not is_own_visit(request, db, cookie=False):
         tracking.record_feed(db, podcast_id=p.id, ip=client_ip(request), ua=request.headers.get("user-agent", ""))
     return Response(feed.build_feed(p, moved=get_setting(db, f"pod_{p.id}_moved") == "1",
                                     op3=get_setting(db, f"pod_{p.id}_op3") == "1"), media_type="application/rss+xml; charset=utf-8")
@@ -1323,7 +1324,7 @@ def public_media(request: Request, slug: str, guid: str, db: Session = Depends(g
                                 media_type="audio/mpeg", filename=f"{e.permalink}.mp3", content_disposition_type="inline")
 
 
-@app.get("/cover/{slug}.jpg")
+@app.api_route("/cover/{slug}.jpg", methods=["GET", "HEAD"])
 def public_cover(slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
     if not p.cover_path or not Path(p.cover_path).exists():
@@ -1331,7 +1332,7 @@ def public_cover(slug: str, db: Session = Depends(get_db)):
     return FileResponse(p.cover_path, media_type="image/jpeg")
 
 
-@app.get("/cover/{slug}/{guid}.jpg")
+@app.api_route("/cover/{slug}/{guid}.jpg", methods=["GET", "HEAD"])
 def public_ep_cover(slug: str, guid: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
     e = db.scalar(select(Episode).where(Episode.guid == guid, Episode.podcast_id == p.id))
