@@ -1033,3 +1033,43 @@ def test_114_feed_und_cover_antworten_auf_head(c):
         slug = pods[0][0].slug
     assert c.head(f"/feed/{slug}.xml").status_code == 200
     assert c.head(f"/cover/{slug}.jpg").status_code == c.get(f"/cover/{slug}.jpg").status_code
+
+
+def test_115_berichte_per_mail(c, monkeypatch):
+    _enable(c)
+    from datetime import date, datetime
+    from app import berichte
+    from app.db import SessionLocal
+    from app.main import set_setting
+    from app.models import Event, Podcast
+    from sqlalchemy import select
+
+    def t(s):
+        return datetime.fromisoformat(s).replace(tzinfo=berichte.BERLIN)
+
+    assert berichte.faellig(t("2026-12-24T06:00")) == {}
+    assert berichte.faellig(t("2026-12-24T18:00")) == {"vier": date(2026, 12, 24), "ideen": date(2026, 12, 24)}
+    assert berichte.faellig(t("2026-12-28T07:01")) == {"vier": date(2026, 12, 28), "ideen": date(2026, 12, 28)}
+    assert berichte.faellig(t("2027-01-01T08:00")) == {"vier": date(2027, 1, 1), "ideen": date(2026, 12, 28), "monat": date(2027, 1, 1)}
+    with SessionLocal() as db:
+        p = db.scalars(select(Podcast)).first()
+        e = p.episodes[0]
+        for k in ("view", "view", "play"):
+            db.add(Event(ts=datetime(2026, 12, 22, 12), kind=k, podcast_id=p.id, episode_id=e.id, path="/p/x/y", visitor="v1"))
+        db.commit()
+        for k, v in (("brevo_api_key", "k"), ("brevo_sender_email", "a@example.org"), ("anthropic_api_key", "k")):
+            set_setting(db, k, v)
+        titel = e.title
+    post = []
+    monkeypatch.setattr(berichte.audioshare, "_brevo", lambda key, m, path, body=None: post.append(body) or type("R", (), {"status_code": 201, "text": ""})())
+    idee = {"bereich": "GEO", "titel": "Testidee", "idee": "<b>x</b>", "warum": "y", "schritte": ["z"], "aufwand": "klein", "quelle": "https://erfunden.example"}
+    monkeypatch.setattr(berichte, "ideen_fragen", lambda *a: ([idee], {"https://echt.example"}))
+    assert berichte.run(t("2026-12-24T18:00")) == ["vier", "ideen"]
+    assert berichte.run(t("2026-12-24T19:00")) == []  # nichts doppelt
+    vier, ideen = post
+    assert titel.split()[0] in vier["htmlContent"] and "20.12. bis 23.12.2026" in vier["subject"]
+    assert vier["to"][0]["email"] == berichte.EMPFAENGER
+    assert "&lt;b&gt;x" in ideen["htmlContent"] and "erfunden.example" not in ideen["htmlContent"]
+    assert berichte.parse_ideen('Text [1] dann [{"titel":"a","idee":"b [x]"}] Ende')[0]["titel"] == "a"
+    assert c.get("/analytics/bericht?art=monat").status_code == 200
+    assert c.get("/analytics/bericht").status_code == 200

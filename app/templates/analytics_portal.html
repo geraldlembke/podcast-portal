@@ -6,6 +6,8 @@
 <p>
 {% for d in (7, 30, 90, 365) %}<a class="pill" href="?tage={{ d }}"{% if d == days %} style="background:#2a3670;color:#fff"{% endif %}>{{ d }} Tage</a>{% endfor %}
 <a class="pill" href="/analytics/portal.csv?tage={{ days }}">CSV-Export Folgen</a>
+<a class="pill" href="/analytics/bericht" target="_blank">Vorschau 4-Tage-Mail</a>
+<a class="pill" href="/analytics/bericht?art=monat" target="_blank">Vorschau Monatsmail</a>
 </p>
 {% if not s.has_data %}
 <div class="card"><b>Noch keine Daten.</b> Die Zählung läuft ab jetzt. Sobald die ersten Besucher die Seiten öffnen, füllt sich diese Übersicht{% if first %} (erste Messung: {{ first|berlin('%d.%m.%Y %H:%M') }}){% endif %}.</div>

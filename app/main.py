@@ -68,6 +68,8 @@ def _startup():
     init_db()
     from . import autopilot
     autopilot.start()
+    from . import berichte
+    berichte.start()
     # Podcast-Bestellungen, die ein Neustart beim Vorbereiten unterbrochen hat: frische neu anstoßen, ältere als gescheitert markieren
     with SessionLocal() as db:
         fresh = []
@@ -478,6 +480,18 @@ def analytics_portal(request: Request, user: User = Depends(current_user), db: S
                          "probe": c["frage-probe"], "order": c["frage-bestellen"], "share": c["frage-teilen"], "sum": sum(c.values())})
     topq.sort(key=lambda x: -x["sum"])
     return render(request, "analytics_portal.html", s=s, days=days, topq=topq[:15], first=s["first"])
+
+
+@app.get("/analytics/bericht", response_class=HTMLResponse)
+def bericht_vorschau(art: str = "vier", user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Vorschau der E-Mail-Berichte im Browser (ohne Versand)."""
+    if not user.is_admin:
+        raise HTTPException(403)
+    from . import berichte
+    heute = datetime.now(berichte.BERLIN).date()
+    if art == "monat":
+        return HTMLResponse(berichte.bericht_monat(db, (heute.replace(day=28) + timedelta(days=4)).replace(day=1))[1])
+    return HTMLResponse(berichte.bericht_vier(db, heute + timedelta(days=1))[1])
 
 
 @app.get("/analytics/portal.csv")
