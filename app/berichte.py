@@ -24,8 +24,6 @@ BERLIN = ZoneInfo("Europe/Berlin")
 ANKER = date(2026, 12, 24)
 UHR = 7
 EMPFAENGER = "hallo@gerald-lembke.de"
-# Eigener Absender: Geralds Mailserver weist Mails von außen ab, die @gerald-lembke.de als Absender tragen.
-ABSENDER = "office@ki-toolparty.de"
 MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 MAX_ZEILEN = 150  # danach würde Gmail die Mail abschneiden
 
@@ -262,8 +260,8 @@ def faellig(jetzt: datetime) -> dict:
 
 def senden(db, to: str, betreff: str, inhalt: str):
     from .main import get_setting
-    key, sender = get_setting(db, "brevo_api_key").strip(), get_setting(db, "bericht_absender").strip() or ABSENDER
-    if not key:
+    key, sender = get_setting(db, "brevo_api_key").strip(), get_setting(db, "brevo_sender_email").strip()
+    if not (key and sender):
         raise RuntimeError("Brevo ist nicht eingerichtet")
     r = audioshare._brevo(key, "POST", "/smtp/email", {"sender": {"email": sender, "name": "Podcast-Studio"}, "to": [{"email": to}],
                                                       "subject": betreff, "htmlContent": inhalt, "tags": ["studio-bericht"]})
@@ -283,8 +281,7 @@ def run(jetzt: datetime | None = None) -> list[str]:
     for art, stichtag in faellig(jetzt).items():
         with SessionLocal() as db:
             to = get_setting(db, "bericht_email").strip() or EMPFAENGER
-            von = get_setting(db, "bericht_absender").strip() or ABSENDER
-            k = f"bericht:stand:{art}:{to.lower()}:{von.lower()}"  # neue Adresse oder neuer Absender: aktuelle Ausgabe noch einmal
+            k = f"bericht:stand:{art}:{to.lower()}"  # neue Adresse bekommt die aktuelle Ausgabe noch einmal
             if get_setting(db, k) >= stichtag.isoformat() or _versuche[(art, stichtag)] >= 3:
                 continue
             _versuche[(art, stichtag)] += 1
