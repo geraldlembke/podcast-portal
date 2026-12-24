@@ -63,7 +63,7 @@
 
 <div class="card"><h2 style="margin-top:0">Geräte und Tageszeit</h2>
 <p>{% for a, n in s.devices %}<span class="pill">{{ a }}: {{ n }}</span>{% endfor %} {% for a, n in s.browsers %}<span class="pill">{{ a }}: {{ n }}</span>{% endfor %}</p>
-<b>Aufrufe nach Uhrzeit (Berlin)</b>{% set hm = (s.hours|max) or 1 %}<div style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0">{% for n in s.hours %}<div title="{{ loop.index0 }} Uhr: {{ n }}" style="flex:1;background:#2a3670;height:{{ (80 * n / hm)|round|int + 2 }}px"></div>{% endfor %}</div><div class="hint" style="display:flex;justify-content:space-between"><span>0 Uhr</span><span>12 Uhr</span><span>23 Uhr</span></div>
+<b>Aufrufe nach Uhrzeit (Berlin)</b>{% set hm = (s.hours|max) or 1 %}<div style="display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0">{% for n in s.hours %}<div class="col" data-tip="{{ loop.index0 }} bis {{ loop.index0 + 1 }} Uhr&#10;Aufrufe: {{ n }}" style="flex:1;height:100%;display:flex;align-items:flex-end"><div class="bar" style="width:100%;background:#2a3670;height:{{ (80 * n / hm)|round|int + 2 }}px"></div></div>{% endfor %}</div><div class="hint" style="display:flex;justify-content:space-between"><span>0 Uhr</span><span>12 Uhr</span><span>23 Uhr</span></div>
 <p class="hint">Wochentage Mo bis So: {{ s.weekdays|join(' · ') }}</p></div>
 
 <div class="card"><h2 style="margin-top:0">KI- und Such-Crawler</h2>

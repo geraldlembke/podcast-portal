@@ -16,7 +16,10 @@
 <svg viewBox="0 0 720 170" width="100%" role="img" aria-label="{{ label }} pro Tag">
   {% for i in range(n) %}
     {% set h = 130 * series[i] / mx %}
-    <rect x="{{ i * bw + 1 }}" y="{{ 140 - h }}" width="{{ bw - 2 }}" height="{{ h }}" fill="{{ color }}"><title>{{ days[i].strftime('%d.%m.') }}: {{ series[i] }} {{ label }}</title></rect>
+    <g class="col" data-tip="{{ ['Mo','Di','Mi','Do','Fr','Sa','So'][days[i].weekday()] }}, {{ days[i].strftime('%d.%m.%Y') }}&#10;{{ label }}: {{ series[i] }}">
+      <rect x="{{ i * bw }}" y="10" width="{{ bw }}" height="130" fill="transparent"/>
+      <rect class="bar" x="{{ i * bw + 1 }}" y="{{ 140 - h }}" width="{{ bw - 2 if bw > 3 else bw }}" height="{{ h }}" fill="{{ color }}"/>
+    </g>
   {% endfor %}
   <line x1="0" x2="720" y1="140" y2="140" stroke="#bbb"/>
   <text x="0" y="160" font-size="12" fill="#6b6f8a">{{ days[0].strftime('%d.%m.') }}</text>

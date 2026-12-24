@@ -27,4 +27,16 @@ var idx=data.map(function(_,j){return j});idx.sort(function(x,y){var p=nums[x],q
 var r=vals[x].trim().localeCompare(vals[y].trim(),'de',{numeric:true,sensitivity:'base'});return dir==='desc'?-r||x-y:r||x-y});
 var ref=data[data.length-1].nextSibling;idx.forEach(function(j){par.insertBefore(data[j],ref)})})})}
 document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('.wrap table'),init)})})();</script>
+<style>[data-tip]{cursor:crosshair}.col:hover .bar{filter:brightness(1.45)}.col:hover>rect:first-child{fill:rgba(31,42,90,.07)}
+#tip{position:fixed;z-index:99;pointer-events:none;background:#151d44;color:#fff;font-size:14px;line-height:1.45;padding:8px 12px;border-radius:8px;white-space:pre;box-shadow:0 6px 18px rgba(0,0,0,.25)}</style>
+<div id="tip" role="tooltip" hidden></div>
+<script>(function(){var t=document.getElementById('tip');
+/* Zahlen direkt am Mauszeiger (auf dem Handy: Balken antippen) */
+function move(e){var el=e.target.closest&&e.target.closest('[data-tip]');if(!el){t.hidden=true;return}
+t.textContent=el.getAttribute('data-tip');t.hidden=false;
+var w=t.offsetWidth,h=t.offsetHeight,x=e.clientX+14,y=e.clientY+14;
+if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;
+t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'}
+document.addEventListener('pointermove',move);document.addEventListener('pointerdown',move);
+document.addEventListener('mouseleave',function(){t.hidden=true});addEventListener('scroll',function(){t.hidden=true},{passive:true})})();</script>
 </body></html>
