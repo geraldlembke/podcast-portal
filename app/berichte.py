@@ -23,7 +23,7 @@ log = logging.getLogger("berichte")
 BERLIN = ZoneInfo("Europe/Berlin")
 ANKER = date(2026, 12, 24)
 UHR = 7
-EMPFAENGER = "Gerald.Lembke@learnact.eu"
+EMPFAENGER = "hallo@gerald-lembke.de"
 MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 MAX_ZEILEN = 150  # danach würde Gmail die Mail abschneiden
 
@@ -279,12 +279,12 @@ def run(jetzt: datetime | None = None) -> list[str]:
     jetzt = jetzt or datetime.now(BERLIN)
     raus = []
     for art, stichtag in faellig(jetzt).items():
-        k = f"bericht:stand:{art}"
         with SessionLocal() as db:
+            to = get_setting(db, "bericht_email").strip() or EMPFAENGER
+            k = f"bericht:stand:{art}:{to.lower()}"  # neue Adresse bekommt die aktuelle Ausgabe noch einmal
             if get_setting(db, k) >= stichtag.isoformat() or _versuche[(art, stichtag)] >= 3:
                 continue
             _versuche[(art, stichtag)] += 1
-            to = get_setting(db, "bericht_email").strip() or EMPFAENGER
             try:
                 neu = []
                 if art == "vier":
