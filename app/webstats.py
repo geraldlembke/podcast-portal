@@ -53,8 +53,16 @@ def device_of(ua: str) -> tuple[str, str]:
     return dev, br
 
 
+def ki_host(host: str) -> bool:
+    return any(host == a or host.endswith("." + a) for a in AI)
+
+
 def classify_ref(ref: str, own_host: str, utm: str = "") -> tuple[str, str]:
     if utm:
+        # ChatGPT hängt an seine Links utm_source=chatgpt.com an: das ist ein Besuch aus der KI, keine Kampagne.
+        quelle = utm.lower().removeprefix("www.")
+        if ki_host(quelle):
+            return "ki", quelle[:80]
         return "kampagne", utm[:80]
     try:
         host = (urlparse(ref).hostname or "").lower().removeprefix("www.")
@@ -144,9 +152,11 @@ def ingest(db: Session, body: dict, ip: str, ua: str, own_host: str) -> bool:
     return True
 
 
-def record_bot(db: Session, path: str, name: str) -> None:
+def record_bot(db: Session, path: str, name: str, status: int = 200) -> None:
+    """Erfolgreiche Abrufe als „bot“, Fehlercodes getrennt als „boterr“ (Code in value)."""
     pid, eid = resolve(db, path)
-    db.add(Event(ts=now(), kind="bot", path=path[:200], podcast_id=pid, episode_id=eid, label=name[:120]))
+    db.add(Event(ts=now(), kind="bot" if status < 400 else "boterr", path=path[:200], podcast_id=pid, episode_id=eid,
+                 label=name[:120], value=status))
     db.commit()
 
 

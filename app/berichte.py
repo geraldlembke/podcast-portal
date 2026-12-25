@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from sqlalchemy import select
 
-from . import ai, audioshare, config
+from . import ai, audioshare, config, webstats
 from .models import Download, Episode, Event, Podcast
 
 log = logging.getLogger("berichte")
@@ -142,6 +142,91 @@ def bericht_vier(db, ende: date) -> tuple[str, str]:
             _rahmen("Deine Aufrufe der letzten 4 Tage", zeit, _kacheln(z["gesamt"], vor) + _tabellen(z["podcasts"])))
 
 
+# Klassische Suchmaschinen stehen nicht im KI-Abschnitt.
+KEINE_KI = ("Googlebot", "Bingbot", "Applebot", "DuckDuckBot", "YandexBot")
+KI_IMMER = ("GPTBot (OpenAI, Training)", "OAI-SearchBot (ChatGPT-Suche)", "ChatGPT-User (Nutzerfrage)",
+            "ClaudeBot (Anthropic)", "PerplexityBot")
+
+
+def ki_zahlen(db, von: date, bis: date) -> dict:
+    """Was KI-Bots abgerufen haben, welche Fehler sie bekamen und wer aus einer KI-Antwort kam."""
+    a, b = _utc(von), _utc(bis + timedelta(days=1))
+    bots, seiten, fehler, folgen, besuche = Counter({n: 0 for n in KI_IMMER}), Counter(), Counter(), defaultdict(Counter), Counter()
+    ziele = Counter()
+    for kind, path, eid, label, value, ref, host in db.execute(
+            select(Event.kind, Event.path, Event.episode_id, Event.label, Event.value, Event.ref_kind, Event.ref_host)
+            .where(Event.ts >= a, Event.ts < b, Event.kind.in_(("bot", "boterr", "view")))):
+        if kind == "view":
+            if ref in ("ki", "kampagne") and webstats.ki_host((host or "").lower()):
+                besuche[host.lower()] += 1
+                ziele[path] += 1
+        elif label not in KEINE_KI:
+            if kind == "boterr":
+                fehler[(value, path, label)] += 1
+            else:
+                bots[label] += 1
+                seiten[path] += 1
+                if eid:
+                    folgen[eid][label] += 1
+    namen = {f"/p/{p.slug}": p.title for p in db.scalars(select(Podcast))}
+    liste = []
+    for e in db.scalars(select(Episode).where(Episode.id.in_(list(folgen)))) if folgen else []:
+        pfad = f"/p/{e.podcast.slug}/{e.permalink}"
+        namen[pfad] = e.title
+        liste.append({"titel": e.title, "url": config.BASE_URL + pfad, "bots": folgen[e.id].most_common()})
+    liste.sort(key=lambda x: (-sum(n for _, n in x["bots"]), x["titel"]))
+    return {"bots": bots.most_common(), "top": [(namen.get(p, p), p, n) for p, n in seiten.most_common(10)],
+            "folgen": liste, "fehler": fehler.most_common(), "besuche": besuche,
+            "ziele": [(namen.get(p, p), p, n) for p, n in ziele.most_common(5)]}
+
+
+MAX_KI_FOLGEN, MAX_FEHLER = 25, 20
+
+
+def _kurz(name: str) -> str:
+    return name.split(" (")[0]
+
+
+def _ki_block(k: dict, von: date) -> str:
+    h = '<div style="margin-top:28px;font-size:18px;font-weight:700;color:#1f2a5a;border-left:5px solid #ffb400;padding-left:10px">{}</div>'
+    u = '<div style="margin-top:16px;font-size:15px;font-weight:700;color:#1f2a5a">{}</div>'
+    leer = '<p style="font-size:13px;color:#6b6f8a">{}</p>'
+    tab = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{}</table>'
+    zahl = lambda links, n: f'<tr><td {_Z};word-break:break-word">{links}</td><td align="right" width="48" {_Z};font-weight:700">{n}</td></tr>'
+    link = lambda t, p: f'<a href="{_e(config.BASE_URL + p)}" style="color:#1c2140;text-decoration:none">{_e(t)}</a>'
+    out = h.format("Was KI-Systeme lesen")
+    out += u.format("Abrufe je KI-Bot") + tab.format("".join(zahl(_e(b), n) for b, n in k["bots"]))
+    out += u.format("Die 10 meistabgerufenen Seiten")
+    out += tab.format("".join(zahl(link(t, p), n) for t, p, n in k["top"])) if k["top"] else leer.format("Keine Abrufe.")
+    out += u.format("Welche Bots welche Folge gelesen haben")
+    if k["folgen"]:
+        out += tab.format("".join(
+            zahl(f'<a href="{_e(f["url"])}" style="color:#1c2140;text-decoration:none">{_e(f["titel"])}</a><br>'
+                 f'<span style="color:#6b6f8a;font-size:12px">{_e(", ".join(f"{_kurz(b)} {n}" for b, n in f["bots"]))}</span>',
+                 sum(n for _, n in f["bots"])) for f in k["folgen"][:MAX_KI_FOLGEN]))
+        if len(k["folgen"]) > MAX_KI_FOLGEN:
+            out += leer.format(f"und {len(k['folgen']) - MAX_KI_FOLGEN} weitere Folgen")
+    else:
+        out += leer.format("Keine Folge wurde abgerufen.")
+    out += u.format("Besucher aus KI-Antworten")
+    alle = Counter({"chatgpt.com": 0, "perplexity.ai": 0})
+    alle.update(k["besuche"])
+    out += tab.format("".join(zahl(_e(q), n) for q, n in alle.most_common()))
+    if k["ziele"]:
+        out += leer.format("Gelandet auf: " + ", ".join(f"{link(t, p)} ({n})" for t, p, n in k["ziele"]))
+    out += u.format("Fehlercodes für KI-Bots (zum Beispiel 403 oder 404)")
+    if k["fehler"]:
+        out += tab.format("".join(zahl(f"<b>{code}</b> {_e(p)}<br><span style=\"color:#6b6f8a;font-size:12px\">{_e(_kurz(b))}</span>", n)
+                                  for (code, p, b), n in k["fehler"][:MAX_FEHLER]))
+        if len(k["fehler"]) > MAX_FEHLER:
+            out += leer.format(f"und {len(k['fehler']) - MAX_FEHLER} weitere Fehlerzeilen")
+    else:
+        out += leer.format("Keine Fehler.")
+    if von == date(2026, 12, 1):
+        out += leer.format("Fehlercodes werden erst seit dem 25.12.2026 erfasst.")
+    return out
+
+
 def bericht_monat(db, erster: date) -> tuple[str, str]:
     """Der Monat vor `erster`."""
     bis = erster.replace(day=1) - timedelta(days=1)
@@ -159,7 +244,7 @@ def bericht_monat(db, erster: date) -> tuple[str, str]:
     if von == date(2026, 12, 1):
         extra += '<p style="font-size:12px;color:#6b6f8a">Die Zählung läuft seit der zweiten Dezemberhälfte, der Monat ist deshalb nicht vollständig.</p>'
     return (f"Podcast-Studio: Monatsbericht {name}",
-            _rahmen(f"Monatsbericht {name}", f"{von:%d.%m.} bis {bis:%d.%m.%Y}", _kacheln(z["gesamt"], vor) + extra + _tabellen(z["podcasts"])))
+            _rahmen(f"Monatsbericht {name}", f"{von:%d.%m.} bis {bis:%d.%m.%Y}", _kacheln(z["gesamt"], vor) + extra + _ki_block(ki_zahlen(db, von, bis), von) + _tabellen(z["podcasts"])))
 
 
 # ---------- Wochen-Ideen ----------
