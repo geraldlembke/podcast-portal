@@ -31,20 +31,21 @@ def init_db():
 
 
 def _seed_kurzantworten():
-    """Einmalig je Folge: die ersten „Kurz gesagt“-Texte. Danach gilt, was im Portal steht (auch ein geleertes Feld)."""
+    """Einmalig je Folge: Frage und Antwort für „Kurz gefragt“. Im Portal geänderte oder geleerte Texte bleiben."""
     import json
     from pathlib import Path
     from .models import Episode, Podcast, Setting
     data = json.loads((Path(__file__).parent / "kurzantworten.json").read_text(encoding="utf-8"))
     with SessionLocal() as db:
-        for key, text_ in data.items():
+        for key, t in data.items():
             slug, perma = key.split("/", 1)
             e = db.query(Episode).join(Podcast).filter(Podcast.slug == slug, Episode.permalink == perma).first()
-            if not e or db.get(Setting, f"kurz_seed:{e.id}"):
+            if not e or db.get(Setting, f"kurz_v2:{e.id}"):
                 continue
-            if not e.kurzantwort:
-                e.kurzantwort, e.kurz_stand = text_, "2026-12-25"
-            db.add(Setting(key=f"kurz_seed:{e.id}", value="1"))
+            neu_hier = not db.get(Setting, f"kurz_seed:{e.id}") and not e.kurzantwort
+            if neu_hier or e.kurzantwort == t["vorher"]:
+                e.kurzfrage, e.kurzantwort, e.kurz_stand = t["frage"], t["antwort"], "2026-12-25"
+            db.add(Setting(key=f"kurz_v2:{e.id}", value="1"))
         db.commit()
 
 
@@ -54,7 +55,7 @@ def _add_missing_columns():
     wanted = {"downloads": {"bytes_sent": "INTEGER DEFAULT 0", "reason": "VARCHAR(20) DEFAULT ''"},
               "audio_jobs": {"advice": "TEXT DEFAULT ''", "sections": "TEXT DEFAULT ''"},
               "episodes": {"source_guid": "VARCHAR(500) DEFAULT ''", "auto_ad": "INTEGER DEFAULT 0", "trim_start": "FLOAT DEFAULT 0", "trim_end": "FLOAT DEFAULT 0",
-                           "kurzantwort": "TEXT DEFAULT ''", "kurz_stand": "VARCHAR(10) DEFAULT ''"},
+                           "kurzfrage": "VARCHAR(200) DEFAULT ''", "kurzantwort": "TEXT DEFAULT ''", "kurz_stand": "VARCHAR(10) DEFAULT ''"},
               "podcasts": {**{c: "VARCHAR(500) DEFAULT ''" for c in ("apple_url", "spotify_url", "deezer_url", "amazon_url")},
                            "auto_ad_asset_id": "INTEGER DEFAULT 0", "auto_ad_jingle_id": "INTEGER DEFAULT 0"}}
     for table, add in wanted.items():
