@@ -1,13 +1,57 @@
 {
- "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/52-openai-hat-skydive-vorgestellt": "Skydive ist eine Funktion von OpenAI in ChatGPT, mit der du deinen Computer per Sprache steuerst. Die KI verfolgt den Bildschirm dabei laufend und arbeitet deshalb deutlich schneller als mit einzelnen Bildschirmfotos. Das wird viele Arbeitsplätze verändern, entscheiden muss weiterhin der Mensch.",
- "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/51-kooperationsmarketing-mit-ki-01": "KI hilft kleinen und mittleren Unternehmen, passende Kooperationspartner zu finden und Angebote für sie vorzubereiten. Eine einfache Analyse zeigt zum Beispiel, wo sich zwei Firmen sinnvoll ergänzen. Ob daraus eine Zusammenarbeit wird, hängt am persönlichen Kontakt und an der Umsetzung.",
- "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/macht-ki-produktiver-oder-einfach-nur-muede": "KI beschleunigt viele Aufgaben und schafft zugleich neue Arbeit, vor allem beim Prüfen der Ergebnisse. Mehrere parallele Aufträge und verlorene Pausen machen müde. Es helfen klare Aufträge, geschützte Pausen und Zeit ohne Bildschirm.",
- "profcast-die-digitalitaets-werkstatt/201-88-prozent-aller-kaufentscheidungen-werden-aus-schmerz-getroffen": "Nach Erfahrung des Vertriebsexperten Michael Silberberger entstehen die meisten Kaufentscheidungen aus einem Problem, das weh tut. Wer verkaufen will, muss dieses Problem zuerst verstehen und im Angebot darauf antworten. Vertrauen, Nähe und echte Hilfe zählen dabei mehr als der schnelle Abschluss.",
- "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/50-ki-news-talk-folge-42-notebooklm-oder-gemini-notebook": "NotebookLM von Google beantwortet Fragen auf Grundlage deiner eigenen Quellen, etwa Bücher, Studien oder Protokolle. Daraus entstehen in wenigen Minuten Zusammenfassungen, Audiogespräche oder Infografiken, und der Einstieg ist kostenlos möglich. Sensible Daten solltest du vor dem Hochladen anonymisieren.",
- "profcast-die-digitalitaets-werkstatt/200-die-72-prozent-falle-warum-deutsche-unternehmen-an-ki-scheitern": "KI-Projekte in deutschen Unternehmen scheitern selten an der Technik. Meist fehlen ein klares Ziel, realistische Erwartungen und die Beteiligung der Mitarbeitenden. Besser ist es, mit einem echten Problem aus dem Alltag zu beginnen, den Erfolg vorher messbar festzulegen und klein zu testen.",
- "tuerspalt/1-das-perfekte-weihnachten-gibt-es-nur-im-ruckblick": "Weihnachten enttäuscht oft, weil die Erwartungen an Familie und Glück sehr hoch sind. Glück zeigt sich meist in kleinen Momenten und lässt sich nicht erzwingen. Es hilft, die Ansprüche zu senken, selbst aktiv zu werden und sich auch für das Alleinsein etwas vorzunehmen.",
- "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/48-ki-news-talk-folge-41-ki-agenten-auf-freigang": "KI-Agenten führen Aufgaben selbstständig aus und können sich untereinander austauschen. Das spart Arbeit, birgt aber das Risiko, die Kontrolle zu verlieren. Ein Mensch sollte deshalb wichtige Schritte prüfen und jederzeit stoppen können.",
- "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/47-zukunft-der-arbeit": "KI führt nach den besprochenen Studien eher zu veränderten Aufgaben als zu massenhaftem Jobverlust. Unternehmen müssen ihre Mitarbeitenden schnell weiterbilden. Wichtiger werden kritisches und kreatives Denken, Empathie und Führung.",
- "profcast-die-digitalitaets-werkstatt/199-hilfe-die-digitale-gesellschaft-verlernt-das-denken": "Gerald Lembke sieht Lesekompetenz, Konzentration und echte Bildung in Gefahr. Er warnt vor zwei Klassen: persönliche Begleitung für wenige und Lernen allein mit digitalen Angeboten für viele. Er stellt diese These zur Diskussion und sammelt Gegenargumente für ein neues Buch.",
- "profcast-die-digitalitaets-werkstatt/3-kompetenzen-die-ueber-deine-digitale-zukunft-entscheiden": "Über deine digitale Zukunft entscheiden drei Dinge: Wissen, Haltung und Motivation. Digitale Fitness lässt sich in jedem Alter trainieren, wenn du Neues ausprobierst und KI-Ergebnisse kritisch prüfst. Unternehmen lernen am schnellsten in kleinen Gruppen und mit Pilotprojekten."
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/52-openai-hat-skydive-vorgestellt": {
+  "frage": "Kann ChatGPT meinen Computer steuern?",
+  "antwort": "Ja, mit der Funktion Skydive von OpenAI steuerst du deinen Computer per Sprache über ChatGPT. Die KI verfolgt den Bildschirm dabei laufend und arbeitet deshalb viel schneller als mit einzelnen Bildschirmfotos. In der EU war Skydive beim Erscheinen der Folge noch nicht verfügbar.",
+  "vorher": "Skydive ist eine Funktion von OpenAI in ChatGPT, mit der du deinen Computer per Sprache steuerst. Die KI verfolgt den Bildschirm dabei laufend und arbeitet deshalb deutlich schneller als mit einzelnen Bildschirmfotos. Das wird viele Arbeitsplätze verändern, entscheiden muss weiterhin der Mensch."
+ },
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/51-kooperationsmarketing-mit-ki-01": {
+  "frage": "Wie finde ich Kooperationspartner mit KI?",
+  "antwort": "Beschreibe der KI dein Angebot und deine Zielgruppe und frage, welche Firmen dieselbe Zielgruppe ohne Konkurrenz ansprechen. Eine Analyse zweier Firmen zeigt danach, wo sie sich sinnvoll ergänzen. Ob daraus eine Zusammenarbeit wird, hängt am persönlichen Gespräch und am Vertrauen.",
+  "vorher": "KI hilft kleinen und mittleren Unternehmen, passende Kooperationspartner zu finden und Angebote für sie vorzubereiten. Eine einfache Analyse zeigt zum Beispiel, wo sich zwei Firmen sinnvoll ergänzen. Ob daraus eine Zusammenarbeit wird, hängt am persönlichen Kontakt und an der Umsetzung."
+ },
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/macht-ki-produktiver-oder-einfach-nur-muede": {
+  "frage": "Macht KI wirklich produktiver?",
+  "antwort": "KI beschleunigt viele Aufgaben und schafft zugleich neue Arbeit, vor allem beim Prüfen der Ergebnisse. Mehrere parallele Aufträge und verlorene Pausen machen müde. Produktiver wirst du mit klaren Aufträgen, geschützten Pausen und Zeit ohne Bildschirm.",
+  "vorher": "KI beschleunigt viele Aufgaben und schafft zugleich neue Arbeit, vor allem beim Prüfen der Ergebnisse. Mehrere parallele Aufträge und verlorene Pausen machen müde. Es helfen klare Aufträge, geschützte Pausen und Zeit ohne Bildschirm."
+ },
+ "profcast-die-digitalitaets-werkstatt/201-88-prozent-aller-kaufentscheidungen-werden-aus-schmerz-getroffen": {
+  "frage": "Was beeinflusst die Kaufentscheidung am stärksten?",
+  "antwort": "Nach Erfahrung des Vertriebsexperten Michael Silberberger ist es meist ein Problem, das dem Kunden weh tut. Wer verkaufen will, muss dieses Problem zuerst verstehen und im Angebot darauf antworten. Vertrauen, Nähe und echte Hilfe zählen dabei mehr als der schnelle Abschluss.",
+  "vorher": "Nach Erfahrung des Vertriebsexperten Michael Silberberger entstehen die meisten Kaufentscheidungen aus einem Problem, das weh tut. Wer verkaufen will, muss dieses Problem zuerst verstehen und im Angebot darauf antworten. Vertrauen, Nähe und echte Hilfe zählen dabei mehr als der schnelle Abschluss."
+ },
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/50-ki-news-talk-folge-42-notebooklm-oder-gemini-notebook": {
+  "frage": "Was kann NotebookLM, und ist es kostenlos?",
+  "antwort": "NotebookLM von Google beantwortet Fragen auf Grundlage deiner eigenen Quellen, etwa Bücher, Studien oder Protokolle. Daraus entstehen in wenigen Minuten Zusammenfassungen, Audiogespräche oder Infografiken. Der Einstieg ist kostenlos, sensible Daten solltest du vor dem Hochladen anonymisieren.",
+  "vorher": "NotebookLM von Google beantwortet Fragen auf Grundlage deiner eigenen Quellen, etwa Bücher, Studien oder Protokolle. Daraus entstehen in wenigen Minuten Zusammenfassungen, Audiogespräche oder Infografiken, und der Einstieg ist kostenlos möglich. Sensible Daten solltest du vor dem Hochladen anonymisieren."
+ },
+ "profcast-die-digitalitaets-werkstatt/200-die-72-prozent-falle-warum-deutsche-unternehmen-an-ki-scheitern": {
+  "frage": "Warum scheitern so viele KI-Projekte?",
+  "antwort": "KI-Projekte scheitern selten an der Technik. Meist fehlen ein klares Ziel, realistische Erwartungen und die Beteiligung der Mitarbeitenden. Beginne mit einem echten Problem aus dem Alltag, lege den Erfolg vorher messbar fest und teste klein.",
+  "vorher": "KI-Projekte in deutschen Unternehmen scheitern selten an der Technik. Meist fehlen ein klares Ziel, realistische Erwartungen und die Beteiligung der Mitarbeitenden. Besser ist es, mit einem echten Problem aus dem Alltag zu beginnen, den Erfolg vorher messbar festzulegen und klein zu testen."
+ },
+ "tuerspalt/1-das-perfekte-weihnachten-gibt-es-nur-im-ruckblick": {
+  "frage": "Warum ist Weihnachten so stressig?",
+  "antwort": "Weihnachten ist oft stressig, weil die Erwartungen an Familie und Glück sehr hoch sind und viele Menschen eng aufeinander sitzen. Glück zeigt sich meist in kleinen Momenten und lässt sich nicht erzwingen. Senke die Ansprüche, werde selbst aktiv und nimm dir auch für ein Fest allein etwas vor.",
+  "vorher": "Weihnachten enttäuscht oft, weil die Erwartungen an Familie und Glück sehr hoch sind. Glück zeigt sich meist in kleinen Momenten und lässt sich nicht erzwingen. Es hilft, die Ansprüche zu senken, selbst aktiv zu werden und sich auch für das Alleinsein etwas vorzunehmen."
+ },
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/48-ki-news-talk-folge-41-ki-agenten-auf-freigang": {
+  "frage": "Was sind KI-Agenten?",
+  "antwort": "KI-Agenten sind Programme mit künstlicher Intelligenz, die Aufgaben selbstständig ausführen und sich untereinander austauschen können. Das spart Arbeit, birgt aber das Risiko, die Kontrolle zu verlieren. Ein Mensch sollte deshalb wichtige Schritte prüfen und jederzeit stoppen können.",
+  "vorher": "KI-Agenten führen Aufgaben selbstständig aus und können sich untereinander austauschen. Das spart Arbeit, birgt aber das Risiko, die Kontrolle zu verlieren. Ein Mensch sollte deshalb wichtige Schritte prüfen und jederzeit stoppen können."
+ },
+ "jeder-kann-ki-der-ki-news-talk-mit-gerald-und-christopher/47-zukunft-der-arbeit": {
+  "frage": "Kann KI Arbeitsplätze ersetzen?",
+  "antwort": "Die in der Folge besprochenen Studien erwarten vor allem veränderte Aufgaben und keinen massenhaften Jobverlust. Unternehmen müssen ihre Mitarbeitenden dafür schnell weiterbilden. Wichtiger werden kritisches und kreatives Denken, Empathie und Führung.",
+  "vorher": "KI führt nach den besprochenen Studien eher zu veränderten Aufgaben als zu massenhaftem Jobverlust. Unternehmen müssen ihre Mitarbeitenden schnell weiterbilden. Wichtiger werden kritisches und kreatives Denken, Empathie und Führung."
+ },
+ "profcast-die-digitalitaets-werkstatt/199-hilfe-die-digitale-gesellschaft-verlernt-das-denken": {
+  "frage": "Verlernen wir durch digitale Medien das Denken?",
+  "antwort": "Gerald Lembke sieht Lesekompetenz, Konzentration und echte Bildung in Gefahr. Er warnt vor zwei Klassen: persönliche Begleitung für wenige und Lernen allein mit digitalen Angeboten für viele. Er stellt diese These zur Diskussion und sammelt Gegenargumente für ein neues Buch.",
+  "vorher": "Gerald Lembke sieht Lesekompetenz, Konzentration und echte Bildung in Gefahr. Er warnt vor zwei Klassen: persönliche Begleitung für wenige und Lernen allein mit digitalen Angeboten für viele. Er stellt diese These zur Diskussion und sammelt Gegenargumente für ein neues Buch."
+ },
+ "profcast-die-digitalitaets-werkstatt/3-kompetenzen-die-ueber-deine-digitale-zukunft-entscheiden": {
+  "frage": "Was sind digitale Kompetenzen?",
+  "antwort": "Digitale Kompetenzen sind Fähigkeiten wie KI-Ergebnisse prüfen, kreativ Lösungen finden und beweglich auf Neues reagieren. Über deine digitale Zukunft entscheiden dabei Wissen, Haltung und Motivation. Trainieren kannst du das in jedem Alter, am besten in kleinen Gruppen und mit Pilotprojekten.",
+  "vorher": "Über deine digitale Zukunft entscheiden drei Dinge: Wissen, Haltung und Motivation. Digitale Fitness lässt sich in jedem Alter trainieren, wenn du Neues ausprobierst und KI-Ergebnisse kritisch prüfst. Unternehmen lernen am schnellsten in kleinen Gruppen und mit Pilotprojekten."
+ }
 }
