@@ -44,7 +44,7 @@ def _seed_kurzantworten():
                 continue
             stand_v2 = db.get(Setting, f"kurz_v2:{e.id}")
             neu_hier = not stand_v2 and not db.get(Setting, f"kurz_seed:{e.id}") and not e.kurzantwort
-            unveraendert = e.kurzantwort == t["vorher"] if not stand_v2 else (
+            unveraendert = e.kurzantwort == t.get("vorher") if not stand_v2 else (
                 "davor" in t and e.kurzantwort == t["davor"] and e.kurzfrage == t["davor_frage"])
             if neu_hier or unveraendert:
                 e.kurzfrage, e.kurzantwort, e.kurz_stand = t["frage"], t["antwort"], "2026-12-25"
