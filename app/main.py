@@ -213,21 +213,37 @@ def go(url: str, msg: str = "", err: str = "") -> RedirectResponse:
     return RedirectResponse(url + q, status_code=303)
 
 
+def _bot_protokoll(request: Request, status: int, typ: str) -> None:
+    """Hält fest, was Suchmaschinen und KI-Dienste abrufen (ohne IP-Adresse)."""
+    path = request.url.path
+    if request.method != "GET" or path.startswith(seo.ADMIN_PREFIXES):
+        return
+    name = webstats.bot_name(request.headers.get("user-agent", ""))
+    if not name:
+        return
+    seite = status == 200 and path != "/robots.txt" and typ.startswith(("text/html", "text/markdown", "text/plain", "text/vtt"))
+    if not seite and status < 400:
+        return
+    try:
+        with SessionLocal() as bdb:
+            webstats.record_bot(bdb, path, name, status)
+    except Exception:
+        pass
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if request.method == "POST" and not security.csrf_ok(request):
         return PlainTextResponse("Anfrage von fremder Seite abgelehnt.", status_code=403)
-    resp = await call_next(request)
+    try:
+        resp = await call_next(request)
+    except Exception:
+        _bot_protokoll(request, 500, "")
+        raise
     if request.url.path.startswith(seo.ADMIN_PREFIXES):
         resp.headers["X-Robots-Tag"] = "noindex, nofollow"
-    elif request.method == "GET" and resp.status_code == 200 and "text/html" in resp.headers.get("content-type", ""):
-        name = webstats.bot_name(request.headers.get("user-agent", ""))
-        if name:
-            try:
-                with SessionLocal() as bdb:
-                    webstats.record_bot(bdb, request.url.path, name)
-            except Exception:
-                pass
+    else:
+        _bot_protokoll(request, resp.status_code, resp.headers.get("content-type", ""))
     return resp
 
 
