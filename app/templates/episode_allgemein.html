@@ -9,7 +9,7 @@
 <form method="post" action="/episodes/{{ episode.id }}/allgemein" enctype="multipart/form-data"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
 <div class="row"><label>Titel *</label><input type="text" name="title" value="{{ draft.title if draft is defined and draft.title else episode.title }}" required></div>
 <div class="row"><label>Kurz gefragt: Frage</label><input type="text" name="kurzfrage" maxlength="200" value="{{ episode.kurzfrage or '' }}"></div>
-<div class="row"><label>Kurz gefragt: Antwort</label><div><textarea name="kurzantwort" rows="4">{{ episode.kurzantwort or '' }}</textarea><div class="hint">Steht ganz oben auf der Folgenseite: die Hauptfrage der Folge in drei kurzen Sätzen beantwortet. Leer lassen blendet den Kasten aus.</div></div></div>
+<div class="row"><label>Kurz gefragt: Antwort</label><div><textarea name="kurzantwort" rows="4">{{ episode.kurzantwort or '' }}</textarea><div class="hint">Steht ganz oben auf der Folgenseite: die Hauptfrage der Folge in drei kurzen Sätzen beantwortet. Neue Folgen füllt die KI selbst, sobald das Transkript da ist. Leer lassen blendet den Kasten aus.</div></div></div>
 <div class="row"><label>Untertitel</label><input type="text" name="subtitle" value="{{ draft.untertitel if draft is defined and draft.untertitel else episode.subtitle }}"></div>
 <div class="row"><label>Beschreibung</label><textarea name="description" rows="9">{{ draft.beschreibung if draft is defined and draft.beschreibung else episode.description }}</textarea></div>
 <div class="row"><label>Shownotes (kurz)</label><textarea name="summary" rows="3">{{ episode.summary }}</textarea></div>
