@@ -40,12 +40,17 @@ def _seed_kurzantworten():
         for key, t in data.items():
             slug, perma = key.split("/", 1)
             e = db.query(Episode).join(Podcast).filter(Podcast.slug == slug, Episode.permalink == perma).first()
-            if not e or db.get(Setting, f"kurz_v2:{e.id}"):
+            if not e or db.get(Setting, f"kurz_v3:{e.id}"):
                 continue
-            neu_hier = not db.get(Setting, f"kurz_seed:{e.id}") and not e.kurzantwort
-            if neu_hier or e.kurzantwort == t["vorher"]:
+            stand_v2 = db.get(Setting, f"kurz_v2:{e.id}")
+            neu_hier = not stand_v2 and not db.get(Setting, f"kurz_seed:{e.id}") and not e.kurzantwort
+            unveraendert = e.kurzantwort == t["vorher"] if not stand_v2 else (
+                "davor" in t and e.kurzantwort == t["davor"] and e.kurzfrage == t["davor_frage"])
+            if neu_hier or unveraendert:
                 e.kurzfrage, e.kurzantwort, e.kurz_stand = t["frage"], t["antwort"], "2026-12-25"
-            db.add(Setting(key=f"kurz_v2:{e.id}", value="1"))
+            for k in ("kurz_v2", "kurz_v3"):
+                if not db.get(Setting, f"{k}:{e.id}"):
+                    db.add(Setting(key=f"{k}:{e.id}", value="1"))
         db.commit()
 
 
