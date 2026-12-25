@@ -26,8 +26,28 @@ def init_db():
     _seed_test_sections()
     _seed_profcast_trim()
     _seed_trim_end()
+    _rename_neue_episode()
     _seed_kurzantworten()
     _refresh_legal_copy()
+
+
+def _rename_neue_episode():
+    """Adressen wie „198-neue-episode“ bekommen den Titel. Die alte Adresse wird gemerkt und leitet weiter."""
+    import re
+    from .models import Episode, Setting
+    with SessionLocal() as db:
+        from .main import slugify
+        for e in db.query(Episode).filter(Episode.permalink.like("%neue-episode%")).all():
+            m = re.fullmatch(r"(\d+-)?neue-episode(-\d+)?", e.permalink)
+            titel = slugify(e.title or "")
+            if not m or titel in ("folge", "neue-episode"):
+                continue
+            neu = ((m.group(1) or "") + titel)[:80].strip("-")
+            if db.query(Episode).filter(Episode.podcast_id == e.podcast_id, Episode.permalink == neu).first():
+                continue
+            db.merge(Setting(key=f"alt:{e.podcast_id}:{e.permalink}"[:100], value=str(e.id)))
+            e.permalink = neu
+        db.commit()
 
 
 def _seed_kurzantworten():
