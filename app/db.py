@@ -37,10 +37,10 @@ def _rename_neue_episode():
     from .models import Episode, Setting
     with SessionLocal() as db:
         from .main import slugify
-        for e in db.query(Episode).filter(Episode.permalink.like("%neue-episode%")).all():
-            m = re.fullmatch(r"(\d+-)?neue-episode(-\d+)?", e.permalink)
+        for e in db.query(Episode).filter(Episode.permalink.like("%new%episode%") | Episode.permalink.like("%neue-episode%")).all():
+            m = re.fullmatch(r"(\d+-)?(neue|new)-episode(-\d+)?", e.permalink)
             titel = slugify(e.title or "")
-            if not m or titel in ("folge", "neue-episode"):
+            if not m or titel in ("folge", "neue-episode", "new-episode"):
                 continue
             neu = ((m.group(1) or "") + titel)[:80].strip("-")
             if db.query(Episode).filter(Episode.podcast_id == e.podcast_id, Episode.permalink == neu).first():
