@@ -23,7 +23,7 @@ log = logging.getLogger("berichte")
 BERLIN = ZoneInfo("Europe/Berlin")
 ANKER = date(2026, 12, 24)
 UHR = 7
-EMPFAENGER = "hallo@gerald-lembke.de"
+EMPFAENGER = "gerald.lembke@dhbw.de"
 MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 MAX_ZEILEN = 150  # danach würde Gmail die Mail abschneiden
 
