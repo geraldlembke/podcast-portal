@@ -7,7 +7,7 @@ from app.seo import episode_markdown
 
 def test_texte_haben_drei_saetze_und_keine_emojis():
     data = json.loads((Path(__file__).parent.parent / "app" / "kurzantworten.json").read_text(encoding="utf-8"))
-    assert len(data) == 11
+    assert len(data) == 14
     for key, v in data.items():
         assert v["frage"].endswith("?"), key
         assert v["antwort"].count(". ") == 2 and v["antwort"].endswith("."), key
