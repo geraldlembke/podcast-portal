@@ -156,6 +156,8 @@ class Episode(Base):
     social_text: Mapped[str] = mapped_column(Text, default="")
     seo_title: Mapped[str] = mapped_column(String(300), default="")
     seo_description: Mapped[str] = mapped_column(String(500), default="")
+    kurzantwort: Mapped[str] = mapped_column(Text, default="")  # „Kurz gesagt“: drei Sätze ganz oben auf der Folgenseite
+    kurz_stand: Mapped[str] = mapped_column(String(10), default="")  # Tag der letzten Änderung, JJJJ-MM-TT
 
     podcast: Mapped[Podcast] = relationship(back_populates="episodes")
     insertions: Mapped[list["AdInsertion"]] = relationship(back_populates="episode", cascade="all, delete-orphan",
