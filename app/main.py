@@ -231,6 +231,23 @@ def _bot_protokoll(request: Request, status: int, typ: str) -> None:
         pass
 
 
+def _alte_adresse(path: str) -> str | None:
+    """Neue Adresse einer umbenannten Folge, sonst None."""
+    teile = path.split("/")  # ["", "p", podcast, folge, ...]
+    if len(teile) < 4:
+        return None
+    with SessionLocal() as db:
+        p = db.scalar(select(Podcast).where(Podcast.slug == teile[2]))
+        if not p:
+            return None
+        s = db.get(Setting, f"alt:{p.id}:{teile[3]}"[:100])
+        e = db.get(Episode, int(s.value)) if s and s.value.isdigit() else None
+        if not e or e.podcast_id != p.id or e.permalink == teile[3]:
+            return None
+        teile[3] = e.permalink
+        return "/".join(teile)
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if request.method == "POST" and not security.csrf_ok(request):
@@ -240,6 +257,11 @@ async def guard(request: Request, call_next):
     except Exception:
         _bot_protokoll(request, 500, "")
         raise
+    if resp.status_code == 404 and request.method in ("GET", "HEAD") and request.url.path.startswith("/p/"):
+        neu = _alte_adresse(request.url.path)
+        if neu:
+            q = f"?{request.url.query}" if request.url.query else ""
+            resp = RedirectResponse(neu + q, status_code=301)
     if request.url.path.startswith(seo.ADMIN_PREFIXES):
         resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     else:
@@ -961,6 +983,8 @@ def episode_save(eid: int, title: str = Form(...), subtitle: str = Form(""), des
         if clash:
             db.rollback()
             return go(f"/episodes/{eid}/allgemein", err="Dieser Permalink ist schon vergeben.")
+        if e.status in ("published", "scheduled"):
+            set_setting(db, f"alt:{e.podcast_id}:{e.permalink}"[:100], str(e.id))
         e.permalink = perma
     if cover and cover.filename:
         dest = config.DATA_DIR / "covers" / f"{e.guid}.jpg"
@@ -1390,7 +1414,7 @@ def org_public(db: Session, o: Organization) -> dict:
             "text": get_setting(db, f"org_{o.id}_text")}
 
 
-DEFAULT_TITLE = "Podcasts von Prof. Dr. Gerald Lembke: KI, Digitale Transformation, Glück"
+DEFAULT_TITLE = "Podcasts von Gerald Lembke: KI, Digitalisierung und Glück"
 DEFAULT_INTRO = "Lerne aus mehr als 12 Jahren Podcasts zu: Digitale Transformation, KI, Lernen und Glücks- und Beziehungsforschung für Jung und Alt"
 
 
@@ -2079,7 +2103,7 @@ def public_page(request: Request, slug: str, db: Session = Depends(get_db)):
     p = public_podcast(db, slug)
     eps = feed.published_episodes(p)
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p))])
-    data = {"title": f"{p.title} – Podcast" + (f": {p.subtitle}" if p.subtitle else ""),
+    data = {"title": seo.page_title(seo.page_title(seo.kurzname(p.title), "Podcast von Gerald Lembke", " – "), p.subtitle or "", ": "),
             "description": seo.short(p.description or p.subtitle or p.title), "canonical": feed.page_url(p),
             "image": feed.cover_url(p), "jsonld": seo.graph(seo.podcast_ld(p, eps), seo.person_ld(), seo.org_ld(site_info(db)["name"]), crumbs),
             "markdown": feed.page_url(p) + "/podcast.md", "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}
@@ -2097,7 +2121,7 @@ def public_archive(request: Request, slug: str, year: int, db: Session = Depends
     page = f"{feed.page_url(p)}/archiv/{year}"
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p)), (f"Folgen {year}", page)])
     coll = seo.collection_ld(f"{p.title}: Folgen aus {year}", page, [(e.title, feed.page_url(p, e)) for e in eps])
-    data = {"title": f"{p.title}: {len(eps)} Folgen aus {year}",
+    data = {"title": f"{seo.kurzname(p.title)}: {len(eps)} Folgen aus {year}",
             "description": seo.short(f"Alle {len(eps)} Folgen von {p.title} aus dem Jahr {year} mit Beschreibung, Kapiteln und Transkript. " + (p.subtitle or "")),
             "canonical": page, "jsonld": seo.graph(coll, crumbs)}
     return public_render(request, "public_archive.html", db, data, lang=p.language, podcast=p, episodes=eps, year=year,
@@ -2111,7 +2135,7 @@ def public_topics(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(404)
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Themen", seo.url("/themen"))])
     coll = seo.collection_ld("Themen der Podcasts", seo.url("/themen"), [(t["title"], seo.url("/themen/" + t["slug"])) for t, _ in live])
-    data = {"title": "Themen der Podcasts von Prof. Dr. Gerald Lembke: KI, Digitale Transformation, Führung",
+    data = {"title": "Podcast-Themen: KI, Digitale Transformation, Führung",
             "description": "Alle Themen im Überblick: " + ", ".join(t["title"] for t, _ in live) + ". Jedes Thema führt zu den passenden Podcast-Folgen.",
             "canonical": seo.url("/themen"), "jsonld": seo.graph(coll, crumbs)}
     hidden = {"marketing", "lernen-und-bildung", "digitale-fitness"}
@@ -2135,7 +2159,7 @@ def public_topic(request: Request, slug: str, db: Session = Depends(get_db)):
     page = seo.url("/themen/" + slug)
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), ("Themen", seo.url("/themen")), (t["title"], page)])
     coll = seo.collection_ld(f"{t['title']}: Podcast-Folgen", page, [(e.title, feed.page_url(p, e)) for p, e in items])
-    data = {"title": f"{t['title']}: {len(items)} Podcast-Folgen von Prof. Dr. Gerald Lembke",
+    data = {"title": seo.page_title(f"{t['title']}: {len(items)} Podcast-Folgen", "Gerald Lembke"),
             "description": seo.short(t["intro"] + f" {len(items)} Folgen mit Transkript."), "canonical": page,
             "jsonld": seo.graph(coll, crumbs)}
     others = [x for x, _ in hubs.live_topics(pods) if x["slug"] != slug]
@@ -2167,7 +2191,7 @@ def frage_einzeln(request: Request, qid: str, db: Session = Depends(get_db)):
     if not q:
         raise HTTPException(404)
     page = seo.url(f"/fragen/{qid}")
-    data = {"title": q["q"] + " | Podcast Studio", "description": seo.short(q["answer"], 200), "canonical": page,
+    data = {"title": seo.page_title(q["q"], "Podcast Studio"), "description": seo.short(q["answer"], 200), "canonical": page,
             "image": seo.url(f"/fragen/{qid}/karte.png"), "robots": "noindex,follow", "jsonld": ""}
     return public_render(request, "public_question.html", db, data, q=q, link=f"{feed.page_url(q['podcast'], q['episode'])}#t={q['t']}")
 
@@ -2221,7 +2245,7 @@ def public_questions(request: Request, db: Session = Depends(get_db)):
     nodes = [coll, crumbs]
     if answered:
         nodes.append(seo.faq_ld(page, [(q["q"], q["answer"], link(q)) for q in answered]))
-    data = {"title": "Fragen aus den Podcasts von Prof. Dr. Gerald Lembke: KI, Digitalisierung, Lernen",
+    data = {"title": "Fragen zu KI, Digitalisierung und Lernen | Podcast Studio",
             "description": f"{len(answered)} Fragen zu KI, Digitalisierung und Lernen mit kurzer Antwort von Prof. Dr. Gerald Lembke und Team. Jede Antwort führt an die Stelle im Podcast.",
             "canonical": page, "jsonld": seo.graph(*nodes)}
     return public_render(request, "public_questions.html", db, data, groups=groups, open_qs=open_qs, pod_list=pod_list,
@@ -2242,8 +2266,8 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
     page = feed.page_url(p, e)
     crumbs = seo.breadcrumb_ld([(site_info(db)["name"], seo.url("/")), (p.title, feed.page_url(p)), (e.title, page)])
     chapters = e.final_chapters
-    data = {"title": (e.seo_title or e.title) + f" | {p.title}", "canonical": page, "og_type": "article",
-            "description": seo.short(e.seo_description or e.description or e.summary or e.title),
+    data = {"title": seo.page_title(e.seo_title or e.title, seo.kurzname(p.title)), "canonical": page, "og_type": "article",
+            "description": seo.meta_description(p, e),
             "image": feed.cover_url(p, e) or feed.cover_url(p), "published": seo.iso(e.publish_at),
             "jsonld": seo.graph(seo.episode_ld(p, e), seo.person_ld(), crumbs), "markdown": page + "/episode.md",
             "feeds": [(seo.url(f"/feed/{p.slug}.xml"), p.title)]}

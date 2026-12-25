@@ -40,6 +40,41 @@ def short(text: str, n: int = 160) -> str:
     return cut + "…"
 
 
+TITEL_MAX = 65
+
+
+def kurzname(titel: str) -> str:
+    """„PROFCAST (Über Digitale Transformation)“ -> „PROFCAST“, „Der KI-News-Talk (…)“ -> „KI-News-Talk“."""
+    t = re.sub(r"\s*\([^)]*\)", "", titel or "")
+    t = re.split(r"\s+[–—]\s+", t)[0]
+    return re.sub(r"^(Der|Die|Das)\s+", "", t).strip(" .–—-") or (titel or "")
+
+
+def page_title(haupt: str, zusatz: str = "", trenner: str = " | ") -> str:
+    """Hängt den Zusatz nur an, wenn der Titel dann noch in die Trefferliste passt und er nicht schon drinsteht."""
+    haupt = (haupt or "").strip()
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    if not zusatz or norm(zusatz) in norm(haupt) or len(haupt) + len(trenner) + len(zusatz) > TITEL_MAX:
+        return haupt
+    return haupt + trenner + zusatz
+
+
+def meta_description(p: Podcast, e: Episode) -> str:
+    """Eigene Angabe, sonst die Kurzantwort, sonst die Beschreibung. Sehr knappe Texte werden ergänzt."""
+    if e.seo_description:
+        return short(e.seo_description)
+    if e.kurzantwort:
+        return short(e.kurzantwort)
+    texte = [short(t) for t in (e.description, e.summary, e.shownotes) if t]
+    text = next((t for t in texte if len(t) >= 70), max(texte, key=len, default=""))
+    if len(text) >= 70:
+        return text
+    basis = text or e.title.strip()
+    if basis[-1] not in ".!?…":
+        basis += "."
+    return short(f"{basis} Folge aus dem Podcast {kurzname(p.title)} mit Gerald Lembke, mit Transkript zum Nachlesen.")
+
+
 def iso(dt) -> str:
     return dt.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if dt else ""
 
@@ -130,6 +165,11 @@ def episode_ld(p: Podcast, e: Episode, full: bool = True) -> dict:
     if e.tags:
         d["keywords"] = e.tags
     if full:
+        if e.kurzfrage and e.kurzantwort:
+            d["abstract"] = e.kurzantwort
+            d["mainEntity"] = {"@type": "Question", "@id": page + "#kurz", "name": e.kurzfrage, "answerCount": 1,
+                               "acceptedAnswer": {"@type": "Answer", "text": e.kurzantwort, "url": page + "#kurz-h",
+                                                  "author": {"@id": url("/#person")}}}
         a = author_ld(e.authors or p.author)
         if a:
             d["author"] = a
@@ -316,6 +356,12 @@ def llms_txt(site: str, intro: str, pods: list[tuple[Podcast, list[Episode]]], a
         lines += [f"- [{t['title']}]({url('/themen/' + t['slug'])}): {len(items)} Folgen" for t, items in live]
         if hubs.questions(pods):
             lines.append(f"- [Fragen aus den Podcasts]({url('/fragen')}): Fragen, die in den Folgen beantwortet werden, mit Sprung zur Stelle")
+        lines.append("")
+    kurz = sorted((x for p, eps in pods for x in ((p, e) for e in eps) if x[1].kurzfrage and x[1].kurzantwort),
+                  key=lambda x: x[1].publish_at, reverse=True)[:40]
+    if kurz:
+        lines += ["## Kurz gefragt", ""]
+        lines += [f"- [{e.kurzfrage}]({feed.page_url(p, e)}/episode.md): {e.kurzantwort}" for p, e in kurz]
         lines.append("")
     lines += ["## MyPodcast", "", f"- [MyPodcast]({url('/mypodcast')}): Persönliche Audio-Zusammenfassung zu einer eigenen Frage, erstellt aus den Gesprächen aller Podcasts, mit Originalstellen", ""]
     lines += ["## Podcasts", ""]
