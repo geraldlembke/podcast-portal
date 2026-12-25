@@ -32,3 +32,31 @@ def test_seed_setzt_neue_texte_und_laesst_eigene_stehen():
         assert (a.kurzfrage, a.kurzantwort) == (v1["frage"], v1["antwort"])
         assert b.kurzantwort == "Mein eigener Text." and not b.kurzfrage
         db.delete(p); db.flush(); db.delete(o); db.commit()
+
+
+def test_seed_ersetzt_unveraenderte_zweite_fassung():
+    from app.db import SessionLocal
+    from app.models import Episode, Organization, Podcast, Setting
+    data = json.loads((Path(__file__).parent.parent / "app" / "kurzantworten.json").read_text(encoding="utf-8"))
+    k, v = next((k, v) for k, v in data.items() if "davor" in v and k.startswith("tuerspalt"))
+    slug, perma = k.split("/")
+    with SessionLocal() as db:
+        p = db.query(Podcast).filter_by(slug=slug).first()
+        o = Organization(name="Kurztest3")
+        db.add(o); db.flush()
+        neu = p is None
+        if neu:
+            p = Podcast(org_id=o.id, title="T", slug=slug)
+            db.add(p); db.flush()
+        e = Episode(podcast_id=p.id, title="W", permalink=perma, kurzfrage=v["davor_frage"], kurzantwort=v["davor"])
+        db.add(e); db.flush()
+        # SQLite vergibt Nummern neu: Merker aus früheren Tests entfernen
+        db.query(Setting).filter(Setting.key.in_([f"kurz_v2:{e.id}", f"kurz_v3:{e.id}", f"kurz_seed:{e.id}"])).delete()
+        db.add(Setting(key=f"kurz_v2:{e.id}", value="1")); db.commit()
+        _seed_kurzantworten()
+        db.refresh(e)
+        assert (e.kurzfrage, e.kurzantwort) == (v["frage"], v["antwort"])
+        db.delete(e)
+        if neu:
+            db.delete(p)
+        db.flush(); db.delete(o); db.commit()
