@@ -203,6 +203,9 @@ def episode_markdown(p: Podcast, e: Episode) -> str:
         lines.append(f"Mit: {feed.full_name(e.authors or p.author)}")
     if e.tags:
         lines.append(f"Themen: {e.tags}")
+    if e.kurzantwort:
+        stand = f", Stand: {e.kurz_stand[8:10]}.{e.kurz_stand[5:7]}.{e.kurz_stand[:4]}" if e.kurz_stand else ""
+        lines += ["", "## Kurz gesagt", "", e.kurzantwort.strip(), "", f"Prof. Dr. Gerald Lembke{stand}"]
     lines += ["", "## Worum geht es und was lerne ich", "", (e.description or e.summary or "").strip()]
     if e.shownotes:
         lines += ["", "## Shownotes", "", e.shownotes.strip()]

@@ -3,6 +3,10 @@
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a> › {{ episode.title }}</nav>
 <article>
 <h1>{{ episode.title }}</h1>
+{% if episode.kurzantwort %}<section aria-labelledby="kurz-h" style="border-left:5px solid var(--accent);padding:4px 0 4px 14px;margin:8px 0 16px">
+<h2 id="kurz-h" style="margin:0 0 6px">Kurz gesagt</h2>
+<p class="lead" style="margin:0 0 8px">{{ episode.kurzantwort }}</p>
+<p class="mut small" style="margin:0">Prof. Dr. Gerald Lembke · Folge vom {{ episode.publish_at|berlin('%d.%m.%Y') }}{% if episode.kurz_stand %} · Stand: {{ episode.kurz_stand[8:10] }}.{{ episode.kurz_stand[5:7] }}.{{ episode.kurz_stand[:4] }}{% endif %}</p></section>{% endif %}
 <div class="mut"><time datetime="{{ episode.publish_at.strftime('%Y-%m-%d') }}">{{ episode.publish_at|berlin('%d.%m.%Y') }}</time>{% if is_new(episode.publish_at) %}<span class="badge-new">Neu</span>{% endif %} · {{ episode.duration|mmss }} Min.{% if episode.episode_type == 'full' %} · Folge {{ episode.number }}{% endif %} · <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a></div>
 <audio id="player" controls preload="metadata" src="/media/{{ podcast.slug }}/{{ episode.guid }}.mp3" style="margin:14px 0"{% if next_ep %} data-next="/p/{{ podcast.slug }}/{{ next_ep.permalink }}" data-next-title="{{ next_ep.title }}"{% endif %}></audio>
 {% if chapters and episode.duration %}<div class="ctl" id="ctl" role="group" aria-label="Kapitel dieser Folge">{% for c in chapters %}{% set e0 = chapters[loop.index0 + 1].start if not loop.last else episode.duration %}<a href="#t={{ c.start|int }}" class="seek cseg" data-t="{{ c.start }}" data-end="{{ e0 }}" data-title="{{ c.title }}" data-time="{{ c.start|mmss }}" style="flex-grow:{{ [e0 - c.start, 1]|max }}" title="{{ c.start|mmss }}  {{ c.title }}"><span class="sr">{{ c.title }}</span></a>{% endfor %}</div>

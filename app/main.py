@@ -941,8 +941,11 @@ def episode_save(eid: int, title: str = Form(...), subtitle: str = Form(""), des
                  summary: str = Form(""), shownotes: str = Form(""), episode_type: str = Form("full"),
                  number: int = Form(1), season: str = Form(""), permalink: str = Form(""), tags: str = Form(""),
                  authors: str = Form(""), explicit: str = Form(""), cover: UploadFile | None = File(None),
+                 kurzantwort: str | None = Form(None),
                  user: User = Depends(current_user), db: Session = Depends(get_db)):
     e = need_episode(db, user, eid, "editor")
+    if kurzantwort is not None and kurzantwort.strip() != (e.kurzantwort or ""):
+        e.kurzantwort, e.kurz_stand = kurzantwort.strip(), datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d")
     e.title, e.subtitle, e.description = title.strip(), subtitle.strip(), description.strip()
     e.summary, e.shownotes = summary.strip(), shownotes.strip()
     e.episode_type = episode_type if episode_type in ("full", "trailer", "bonus") else "full"
