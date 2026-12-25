@@ -1414,7 +1414,7 @@ def org_public(db: Session, o: Organization) -> dict:
             "text": get_setting(db, f"org_{o.id}_text")}
 
 
-DEFAULT_TITLE = "Lernen von Prof. Dr. Gerald Lembke - Berater und Keynote Speaker Künstliche Intelligenz"
+DEFAULT_TITLE = "Prof. Dr. Gerald Lembke: Keynote Speaker und Berater für KI"
 DEFAULT_INTRO = "Lerne aus mehr als 12 Jahren Podcasts zu: Digitale Transformation, KI, Lernen und Glücks- und Beziehungsforschung für Jung und Alt"
 
 
