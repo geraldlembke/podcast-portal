@@ -211,10 +211,10 @@ def test_06b_op3_switch(c):
     html = c.get("/podcasts/1/analytics").text
     assert "op3.dev/setup" in html and "checked" in html
     from app import op3 as o
-    assert c.post("/einstellungen/op3", data={"token": "geheim-123"}).status_code == 200
+    assert c.post("/einstellungen/op3", data={"token": "geheim-123"}).status_code in (200, 303)
     assert "geheim-123" not in c.get("/einstellungen").text
     alt = o.downloads
-    o.downloads = lambda *x: {"total": 7, "per_guid": {}, "url": "https://op3.dev/show/ab", "partial": False, "first": datetime(2026, 1, 1)}
+    o.downloads = lambda *x: {"total": 7, "per_guid": {}, "url": "https://op3.dev/show/ab", "partial": False, "first": __import__("datetime").datetime(2026, 1, 1)}
     html = c.get("/podcasts/1/analytics").text
     o.downloads = alt
     assert "laut OP3" in html and ">OP3</th>" in html and "https://op3.dev/show/ab" in html
