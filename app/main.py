@@ -49,6 +49,8 @@ def _verlinke_namen(text: str):
 templates.env.filters["verlinke"] = _verlinke_namen
 templates.env.globals["topic_color"] = hubs.color
 templates.env.globals["pod_color"] = hubs.pod_color
+# Versionsanhang, damit Browser nach einem Update die neuen Stile und Skripte laden
+templates.env.globals["asset_v"] = str(int(max((BASE / "static" / f).stat().st_mtime for f in ("style.css", "track.js", "chat.js"))))
 
 
 def _is_new(dt) -> bool:

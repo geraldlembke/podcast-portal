@@ -10,7 +10,7 @@
     if (!force && choice()) return;
     var old = document.getElementById("ps-hinweis"); if (old) old.remove();
     var b = document.createElement("div"); b.id = "ps-hinweis"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Hinweis zu Cookies und Reichweitenmessung");
-    b.innerHTML = '<p><b>Keine Cookies.</b> Diese Seite setzt keine Cookies. Zur Verbesserung der Inhalte zählen wir Aufrufe und Wiedergaben anonym, ohne Cookies und ohne Speicherung Ihrer IP-Adresse. Mehr dazu im <a href="/datenschutz">Datenschutz</a>.</p><div><button type="button" class="ok">Okay</button><button type="button" class="no">Nicht zählen</button></div>';
+    b.innerHTML = '<p><b>Keine Cookies.</b> <span class="lang">Diese Seite setzt keine Cookies. Zur Verbesserung der Inhalte zählen</span><span class="kurz"> Wir zählen</span><span class="lang"> wir</span> Aufrufe und Wiedergaben anonym<span class="lang">, ohne Cookies und</span> ohne Speicherung Ihrer IP-Adresse. Mehr dazu im <a href="/datenschutz">Datenschutz</a>.</p><div><button type="button" class="ok">Okay</button><button type="button" class="no">Nicht zählen</button></div>';
     document.body.appendChild(b);
     b.querySelector(".ok").onclick = function () { setChoice("ja"); b.remove(); };
     b.querySelector(".no").onclick = function () { setChoice("nein"); b.remove(); };

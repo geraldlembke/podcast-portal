@@ -245,3 +245,101 @@ body.pub.dark #ps-hinweis,html[data-theme=dark] #ps-hinweis{background:#1b2150;c
 .ps-lab{margin:0;font-size:15px;font-weight:600;color:#151d44}
 
 .react{margin:26px 0}.react-vote .btn{font-size:17px;padding:8px 18px}.react-form{display:grid;gap:10px;max-width:560px;position:relative;margin-top:14px}.react-form label{display:grid;gap:4px;font-size:15px}.react-form label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.react-form label.chk input{margin-top:3px;width:auto}.react-form[hidden],#react-nl[hidden]{display:none}.rc{border-top:1px solid rgba(128,128,160,.3);padding:8px 0}
+
+
+/* ---------- Smartphone: Lesbarkeit, Tippflächen, Kopfbereich ---------- */
+body.pub main.public{overflow-wrap:break-word}
+body.pub main.public a{overflow-wrap:anywhere}
+.fold>summary{cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fold>summary h2::after{content:"+";font-size:26px;line-height:1;font-weight:400}
+.fold[open]>summary h2::after{content:"−"}
+.more-btn{display:none}
+.playerbar{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.playerbar button{min-height:44px;min-width:88px;border-radius:999px;border:1px solid #c9cfe8;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#mini{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#151d44;color:#fff;box-shadow:0 -4px 16px rgba(21,29,68,.25)}
+#mini[hidden]{display:none}
+#mini button{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#mini button.pp{background:#ffb400;border-color:#ffb400;color:#151d44;font-size:18px}
+#mini .t{flex:1;min-width:0;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .t b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+@media(min-width:701px){#mini{left:auto;right:14px;bottom:110px;width:420px;border-radius:16px}}
+@media(max-width:700px){
+/* Kopf: Name in einer Zeile, Menü mit fünf gleichen Zielen bleibt beim Scrollen oben stehen */
+.pubtop{position:sticky;top:-44px;z-index:40;padding:0;gap:0}
+.pubtop .brandbox{height:44px;flex-wrap:nowrap;justify-content:center;gap:10px;padding:0 10px;white-space:nowrap;overflow:hidden}
+.pubtop .brand{font-size:18px}
+.pubtop .projekt{margin:0;font-size:0;gap:0}
+.pubtop .projekt-link{font-size:13px;min-height:44px}
+.pubtop .projekt img{width:22px;height:22px}
+.topmenu{justify-content:space-between;overflow:visible;gap:0;padding:0 4px;border-top:1px solid rgba(255,255,255,.14)}
+.topmenu a{flex:1 1 auto;justify-content:center;min-height:46px;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:14px;padding:0 2px}
+.topmenu a[aria-current=page]{border-bottom-color:#ffb400}
+.topmenu a:hover{background:transparent;color:#fff}
+body.pub [id]{scroll-margin-top:56px}
+body.pub .fq-side{top:46px}
+/* Eingaben ab 16px, sonst zoomt das iPhone beim Antippen */
+body.pub input:not([type=checkbox]):not([type=radio]),body.pub select,body.pub textarea{font-size:16px}
+body.pub input[type=checkbox],body.pub input[type=radio]{width:22px;height:22px;flex:0 0 auto}
+/* Tippflächen */
+body.pub .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+body.pub .subs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.pub .subs .btn{flex:1 1 140px;margin:0}
+body.pub .share .btn{flex:1 1 96px}
+body.pub .crumbs a,body.pub .label a{display:inline-block;padding:6px 0}
+body.pub .pubfoot{display:flex;flex-wrap:wrap;column-gap:18px;font-size:0;margin:20px 0 0}
+body.pub .pubfoot a{font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+body.pub .public ul.eplist:not(:has(.tpill)){list-style:none;padding-left:0}
+body.pub .public ul.eplist:not(:has(.tpill)) li{border-bottom:1px solid var(--line)}
+body.pub .public ul.eplist:not(:has(.tpill)) li a{display:inline-block;padding:11px 0}
+body.pub .public ol.chapters{list-style-position:outside;padding-left:30px}
+body.pub .public ol.chapters li{margin:0;border-bottom:1px solid var(--line)}
+body.pub .public ol.chapters li a{display:block;padding:11px 0;min-height:44px}
+body.pub .tpill{min-height:44px;display:inline-flex;align-items:center}
+/* Karten kompakter, Anrisstexte auf drei Zeilen */
+body.pub .public .ep{padding:14px}
+body.pub article.ep h3 a,body.pub article.ep h2 a{display:block;padding:4px 0;text-decoration:none}
+body.pub article.ep h3+div,body.pub article.ep h2+div{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+body.pub article.ep audio{margin-top:10px}
+body.pub article.ep a.small{display:inline-flex;align-items:center;min-height:40px}
+body.pub .desc.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+body.pub .desc+.more-btn:not([hidden]){display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--navy);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+/* Chat: Eingabe über die ganze Breite */
+body.pub #chat-form{flex-wrap:wrap}
+body.pub #chat-form input{flex:1 1 100%;min-width:0}
+body.pub #chat-form button{flex:1;min-height:48px}
+body.pub .chat-note{font-size:13px}
+/* Themen: Bild klein neben den Text */
+body.pub .topicgrid{gap:14px}
+body.pub .tcard{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:14px;align-content:start}
+body.pub .tcard .tcover{grid-row:1/3}
+body.pub .tcard .ttitle{margin:0;font-size:18px}
+body.pub .tcard .tintro,body.pub .tcard .tnewest{grid-column:1/-1}
+body.pub .tnewest a{padding:6px 0}
+body.pub .tnewest .badge-new{align-self:flex-start;margin:0}
+/* Kontaktleiste verschwindet, solange getippt wird */
+body.pub:has(input:not([type=checkbox]):focus,textarea:focus) .pubdock{display:none}
+body.pub.mini-on .pubdock{display:none}
+#ps-hinweis{left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 12px;font-size:14px;line-height:1.4}
+#ps-hinweis p{margin:0 0 8px}#ps-hinweis .lang{display:none}
+#ps-hinweis div{flex-wrap:nowrap}#ps-hinweis button{flex:1;min-height:44px}
+}
+@media(max-width:700px) and (prefers-color-scheme:dark){body.pub .desc+.more-btn:not([hidden]){color:#9db4ff}body.pub .playerbar button{border-color:#3a4080}}
+@media(max-width:700px){.ph-hide2{display:none}.strip .lab{gap:0}body.pub .strip .lab span{font-size:11px}}
+#ps-hinweis .kurz{display:none}
+@media(max-width:700px){#ps-hinweis .kurz{display:inline}}
+body.pub .btn[hidden]{display:none!important}
+@media(max-width:700px){body.pub .ctl{height:32px}body.pub .badge-new{font-size:12px}}
+@media(max-width:700px){
+body.pub .public ul.eplist:not(:has(.tpill)) li a{display:block;padding:12px 0;line-height:1.4;min-height:44px}
+body.pub .public summary{min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.pub details.fold>summary{display:block}
+body.pub .tcard .ttitle a{display:inline-block;padding:8px 0}
+body.pub .crumbs a{min-height:32px}
+.pubtop .brand{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:700px){
+body.pub .pubfoot{display:grid;grid-template-columns:1fr 1fr}
+body.pub #chat-form .micbtn{flex:0 0 56px}
+}
