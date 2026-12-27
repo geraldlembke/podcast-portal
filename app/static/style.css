@@ -343,3 +343,106 @@ body.pub .crumbs a{min-height:32px}
 body.pub .pubfoot{display:grid;grid-template-columns:1fr 1fr}
 body.pub #chat-form .micbtn{flex:0 0 56px}
 }
+
+/* Verwaltung (angemeldeter Bereich): body.adm, die öffentlichen Seiten bleiben unberührt */
+.adm .top nav a{padding:6px 10px;border-radius:6px}
+.adm .top nav a[aria-current]{background:rgba(255,255,255,.16);font-weight:600}
+.adm .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.adm .card,.adm .panel,.adm .wrap p{overflow-wrap:anywhere}
+.adm .tabs{flex-wrap:wrap}
+.adm .pop{position:absolute;z-index:5;width:320px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px #0003}
+.adm .pop label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.adm .grow320{width:320px}
+.adm .cols.zwei{grid-template-columns:1fr 1fr}
+.adm .sprung{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px}
+.adm [id]{scroll-margin-top:12px}
+.adm input[type=file]{max-width:100%}
+.adm summary{cursor:pointer}
+.adm .row>*{min-width:0}
+@media(max-width:800px){
+.adm .top{flex-wrap:wrap;gap:6px 12px;padding:8px 12px}
+.adm .top .brand{flex:1;font-size:18px}
+.adm .top .who{display:none}
+.adm .top nav{order:3;width:100%;flex:none;flex-wrap:wrap;gap:4px}
+.adm .top nav a{white-space:nowrap;flex:1 0 auto;justify-content:center;min-height:40px;display:inline-flex;align-items:center;font-size:14px;background:rgba(255,255,255,.07)}
+.adm .top nav a[aria-current]{background:rgba(255,255,255,.24)}
+.adm fieldset{min-width:0}
+.adm .crumb{padding:8px 14px;font-size:14px}
+.adm .wrap{padding:14px 12px 48px}
+.adm h1{font-size:26px;margin:4px 0 12px}
+.adm h2{font-size:19px}
+.adm .card{padding:16px;margin-bottom:14px}
+.adm .panel{padding:16px 14px 20px}
+.adm .row{grid-template-columns:minmax(0,1fr);gap:4px;margin:14px 0}
+.adm .row>label{padding-top:0;font-weight:600}
+.adm .row>label:empty{display:none}
+.adm .btn,.adm .btn.small{min-height:42px;padding:8px 14px;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.adm .pill{min-height:40px;display:inline-flex;align-items:center;padding:4px 14px;margin:0}
+.adm button.pill{font-family:inherit}
+.adm .side .pill{margin:0 4px 6px 0}
+.adm summary{min-height:40px;display:flex;align-items:center;gap:8px}
+.adm summary.btn{display:inline-flex}
+.adm summary:not(.btn)::before{content:"▸";flex:none}
+.adm details[open]>summary:not(.btn)::before{content:"▾"}
+.adm input[type=checkbox],.adm input[type=radio]{width:20px;height:20px;flex:none}
+.adm input,.adm select,.adm textarea{font-size:16px}
+.adm input:not([type=checkbox]):not([type=radio]),.adm select{min-height:44px;max-width:100%}
+.adm input[type=file]{padding:8px 0}
+.adm .btns>input[type=text],.adm .btns>form,.adm .grow320{width:100%;max-width:100%!important}
+.adm .head{flex-wrap:wrap;gap:12px}
+.adm .head img,.adm .head .nocover{width:64px;height:64px}
+.adm .head .grow{min-width:0;flex:1 1 180px}
+.adm .head .title{font-size:19px;line-height:1.3}
+.adm .head>.btn,.adm .head>.btns{width:100%}
+.adm .head>.btns>*{flex:1}
+.adm .head>.btns .btn{width:100%}
+.adm .head>.btns>details[open]{flex:1 1 100%}
+.adm .pop{position:static;width:100%;max-width:100%;margin:8px 0 0}
+.adm .tabs{gap:4px;padding:6px;background:#fff;border-radius:8px;border-bottom:0;margin-bottom:10px}
+.adm .tabs a{padding:0 12px;min-height:42px;display:inline-flex;align-items:center;border-radius:6px;background:#f1f1f6;font-size:15px}
+.adm .tabs a.on{background:var(--navy);color:#fff;border-radius:6px}
+.adm .panel{border-radius:8px}
+.adm .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adm .tile{padding:12px}
+.adm .tile b{font-size:24px}
+.adm .cols,.adm .cols.zwei{grid-template-columns:minmax(0,1fr)!important}
+.adm .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adm .grid .pc{padding:10px;margin:0}
+.adm .grid .pc .title{font-size:16px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto}
+.adm .grid{margin-bottom:14px}
+.adm .auth{margin:24px auto}
+.adm th,.adm td{padding:8px 6px;font-size:15px}
+.adm td audio{min-width:170px}
+.adm .tscroll{background:linear-gradient(to left,#fff 30%,#fff0) right/32px 100% no-repeat local,radial-gradient(farthest-side at 100% 50%,#0003,#0000) right/14px 100% no-repeat scroll}
+.adm .tscroll table:not(.karten) td:first-child{min-width:130px}
+.adm td .btn.small{min-height:40px}
+.adm svg.verlauf text{font-size:24px}
+.adm .btn,.adm table,.adm .pill{overflow-wrap:normal}
+.adm td a,.adm td.mono{overflow-wrap:anywhere}
+.adm .head>.btns>*{flex:1 1 auto}
+.adm .head>.btns .btn{white-space:nowrap;padding:8px 10px}
+.adm .tscroll table:not(.karten):not(.stapel) th:first-child,.adm .tscroll table:not(.karten):not(.stapel) td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+/* Spots und Intros als Karten mit Beschriftung */
+.adm table.stapel,.adm table.stapel tbody,.adm table.stapel tr,.adm table.stapel td{display:block}
+.adm table.stapel tr:first-child{display:none}
+.adm table.stapel tr{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.adm table.stapel td{border:0;padding:5px 0;overflow-wrap:anywhere}
+.adm table.stapel td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:13px}
+.adm table.stapel select{width:100%;margin-top:2px}
+.adm table.stapel input[type=text]{width:100%!important}
+.adm table.stapel audio{width:100%;display:block}
+.adm table.stapel input[type=checkbox]{vertical-align:middle;margin-left:6px}
+.adm table.stapel form{margin:0}
+/* Folgenliste als Karten */
+.adm table.karten,.adm table.karten tbody,.adm table.karten tr,.adm table.karten td{display:block}
+.adm table.karten tr:first-child{display:none}
+.adm table.karten tr{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.adm table.karten td{border:0;padding:3px 0}
+.adm table.karten td:first-child{font-size:13px;color:var(--mut)}
+.adm table.karten td:first-child:not(:empty)::before{content:"Folge "}
+.adm table.karten td:nth-child(2) a{font-weight:600;display:block;padding:4px 0}
+.adm table.karten td.btns{display:flex;margin-top:6px}
+.adm table.karten td.btns .btn{flex:1}
+.adm table.karten td[colspan]::before{content:none}
+}
+@media(min-width:801px){.adm .cols .tabs a{padding:13px 13px;font-size:15px}.adm td select{min-width:165px}}

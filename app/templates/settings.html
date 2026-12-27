@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block content %}
 <h1>Einstellungen</h1>
+<nav class="sprung" aria-label="Abschnitte" hidden></nav>
 <div class="card"><h2 style="margin-top:0">KI-Texte (Anthropic)</h2>
 <p>Für Vorschläge zu Titel, Beschreibung, Shownotes, Kapiteln und Beitragstexten. Die Abrechnung läuft nach Verbrauch im Anthropic-Konto, getrennt vom Claude-Abo.</p>
 <form method="post" {{ 'onsubmit="return false"' if not user.is_admin }}>
@@ -84,4 +85,5 @@
 {% if audiojobs %}<h3>Letzte Audio-Aufträge</h3><div style="overflow-x:auto"><table><tr><th>Nr.</th><th>Zeit</th><th>Status</th><th>E-Mail</th><th>Frage</th><th>Fehler</th></tr>
 {% for j in audiojobs %}<tr><td>{{ j.id }}</td><td>{{ j.created.strftime('%d.%m. %H:%M') }}</td><td>{{ j.status }}</td><td>{% if j.email %}{{ j.email }}{% if not j.mailed_at %}<div class="hint">noch nicht versendet</div>{% endif %}{% elif j.status == 'expired' %}<span class="hint">nach 30 Tagen gelöscht</span>{% endif %}</td><td>{{ j.question[:60] }}</td><td>{{ (j.error or j.mail_error)[:200] }}</td></tr>{% endfor %}</table></div>{% endif %}</div>{% endif %}
 <div class="card"><h2 style="margin-top:0">Transkription</h2><p>Läuft auf diesem Server mit Whisper (Modell „{{ whisper }}“). Es entstehen keine zusätzlichen Kosten. Beim ersten Mal lädt der Server das Modell herunter.</p></div>
+<script>(function(){var n=document.querySelector('.sprung'),i=0;[].forEach.call(document.querySelectorAll('.wrap > .card h2'),function(h){var c=h.closest('.card');c.id=c.id||'abschnitt'+(++i);var a=document.createElement('a');a.className='pill';a.href='#'+c.id;a.textContent=h.textContent;a.addEventListener('click',function(){var d=h.closest('details');if(d)d.open=true});n.appendChild(a)});n.hidden=n.children.length<3})();</script>
 {% endblock %}

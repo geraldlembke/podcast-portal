@@ -3,14 +3,20 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}Podcast-Portal{% endblock %}</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/static/kompetenz-radar.svg"><link rel="icon" type="image/png" sizes="48x48" href="/static/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png"><link rel="stylesheet" href="/static/style.css?v={{ asset_v }}"></head>
-<body>
+<body class="adm">
 <div class="top"><a class="brand" href="/">Podcast-Portal</a>
-{% if user %}<nav><a href="/">Podcasts</a><a href="/analytics">Analytics</a><a href="/analytics/portal">Portal-Auswertung</a><a href="/kommentare">Kommentare</a><a href="/einstellungen">Einstellungen</a></nav>
-<span>{{ user.name or user.email }}</span>
+{% if user %}<nav aria-label="Hauptmenü">{% set here = request.url.path %}{% for href, label in [('/','Podcasts'),('/analytics','Analytics'),('/analytics/portal','Portal-Auswertung'),('/kommentare','Kommentare'),('/einstellungen','Einstellungen')] %}{% set on = (href == '/' and (here == '/' or here.startswith('/podcasts') or here.startswith('/episodes'))) or (href == '/analytics' and here == '/analytics') or (href not in ('/','/analytics') and here.startswith(href)) %}<a href="{{ href }}"{% if on %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<span class="who">{{ user.name or user.email }}</span>
 <form method="post" action="/logout"><button class="btn small">Abmelden</button></form>{% endif %}</div>
 {% block crumb %}{% endblock %}
 <div class="wrap">{{ flash(msg, err) }}{% block content %}{% endblock %}</div>
 <style>th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover{text-decoration:underline}th.srt .ar{opacity:.35;font-size:11px;margin-left:4px}th.srt.on .ar{opacity:1}</style>
+<script>document.addEventListener('DOMContentLoaded',function(){
+[].forEach.call(document.querySelectorAll('.wrap table'),function(t){var d=document.createElement('div');d.className='tscroll';t.parentNode.insertBefore(d,t);d.appendChild(t)});
+[].forEach.call(document.querySelectorAll('table.stapel'),function(t){var h=[].map.call(t.rows[0].cells,function(c){return c.textContent.replace(/[\u21C5\u25B2\u25BC]/g,'').trim()});[].forEach.call(t.rows,function(r){[].forEach.call(r.cells,function(c,i){if(c.tagName==='TD'&&c.colSpan===1&&h[i])c.setAttribute('data-l',h[i])})})});
+[].forEach.call(document.querySelectorAll('.tabs a.on, .top nav a[aria-current]'),function(a){var p=a.parentNode;if(p.scrollWidth>p.clientWidth)p.scrollLeft=a.offsetLeft-p.offsetLeft-(p.clientWidth-a.offsetWidth)/2});
+document.addEventListener('click',function(ev){[].forEach.call(document.querySelectorAll('.head details[open]'),function(d){if(!d.contains(ev.target))d.open=false})});
+});</script>
 <script>(function(){
 function num(t){t=t.replace(/\u00a0/g,' ').trim();if(!t||/^[—–-]$/.test(t))return null;
 var m=t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)).getTime()/1000;

@@ -3,7 +3,7 @@
 {% else %}
 <p>Wähle die Spots für diese Folge. Sie werden fest in die Audiodatei eingebaut, mit gleicher Lautstärke wie die Folge. Die Originalaufnahme bleibt unverändert.</p>
 <form method="post" action="/episodes/{{ episode.id }}/audio-insertion"><fieldset {{ '' if can_edit else 'disabled' }} style="border:0;padding:0">
-<table><tr><th>Einbauen</th><th>Spot</th><th>Länge</th><th>Position</th><th>Zeit (nur Mitte)</th></tr>
+<table class="stapel"><tr><th>Einbauen</th><th>Spot</th><th>Länge</th><th>Position</th><th>Zeit (nur Mitte)</th></tr>
 {% for a in ads %}{% set i = ins.get(a.id) %}<tr>
 <td><input type="checkbox" name="use_{{ a.id }}" {{ 'checked' if i }}></td><td>{{ a.name }}</td><td>{{ a.duration|mmss }}</td>
 <td><select name="pos_{{ a.id }}">{% for v,l in (('pre','Vor der Folge'),('mid','In der Mitte'),('post','Nach der Folge')) %}<option value="{{ v }}" {{ 'selected' if i and i.position==v }}>{{ l }}</option>{% endfor %}</select></td>

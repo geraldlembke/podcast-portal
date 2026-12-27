@@ -1,7 +1,7 @@
 {% extends "podcast_base.html" %}{% block panel %}
 {% macro list(kind, label) %}
 <h2>{{ label }}</h2>
-<table><tr><th>Name</th><th>Länge</th><th>Vorhören</th><th></th></tr>
+<table class="stapel"><tr><th>Name</th><th>Länge</th><th>Vorhören</th><th></th></tr>
 {% for a in assets[kind] %}<tr><td>{{ a.name }}</td><td>{{ a.duration|mmss }}</td><td><audio controls preload="none" src="/assets/{{ a.id }}/preview" style="height:32px"></audio></td>
 <td>{% if can_edit %}<form method="post" action="/podcasts/{{ podcast.id }}/assets/{{ a.id }}/delete" onsubmit="return confirm('Wirklich löschen?')"><button class="btn small danger">Löschen</button></form>{% endif %}</td></tr>
 {% else %}<tr><td colspan="4" class="mut">Noch nichts hochgeladen.</td></tr>{% endfor %}</table>

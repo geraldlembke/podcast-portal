@@ -11,7 +11,7 @@
 {% if stats.feed_visitors is defined %}<div class="tile"><b>{{ stats.feed_visitors }}</b><span>Feed-Abonnenten-Geräte (ohne Bots)</span></div>{% endif %}
 </div>
 <div class="card" style="padding:14px">{{ chart(stats.days, stats.series) }}</div>
-<div class="cols" style="grid-template-columns:1fr 1fr">
+<div class="cols zwei">
 <div><h2>Nach App</h2><table>{% for a, n in stats.apps %}<tr><td>{{ a }}</td><td style="text-align:right">{{ n }}</td></tr>{% else %}<tr><td class="mut">Noch keine Downloads.</td></tr>{% endfor %}</table></div>
 <div><h2>Was herausgefiltert wurde</h2><table>
 <tr><td>Abrufe der Audio-Datei</td><td style="text-align:right">{{ f.requests }}</td></tr>
