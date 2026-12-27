@@ -18,6 +18,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from . import legal, config, audio, audioshare, feed, security, tracking, seo, hubs, webstats, chat as chatmod
+from . import op3 as op3_api
 from .db import SessionLocal, init_db
 from . import autoad
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, AudioJob, EpisodeRating, EpisodeComment, now)
@@ -570,6 +571,16 @@ def podcast_tab(request: Request, pid: int, tab: str, user: User = Depends(curre
         days = int(request.query_params.get("tage", "30"))
         ctx.update(stats=tracking.podcast_stats(db, p.id, days), days=days,
                    op3=get_setting(db, f"pod_{p.id}_op3") == "1")
+        token = get_setting(db, "op3_token")
+        ctx["has_op3_token"] = bool(token)
+        if ctx["op3"] and token:
+            since = ctx["stats"]["days"][0]
+            data = op3_api.downloads(token, p.guid, since)
+            if data.get("first"):
+                # Fairer Vergleich: die eigene Zahl ab dem Tag, ab dem OP3 Daten hat
+                ab = data["first"].date()
+                data = {**data, "own_since": sum(n for d, n in zip(ctx["stats"]["days"], ctx["stats"]["series"]) if d >= ab)}
+            ctx["op3data"] = data
     return render(request, f"podcast_{tab.replace('-', '_')}.html", **ctx)
 
 
@@ -2452,7 +2463,7 @@ def ai_suggest(request: Request, eid: int, what: str = Form(...), user: User = D
 def settings_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     key = get_setting(db, "anthropic_api_key")
     orgs = [(o, len(o.podcasts)) for o in db.scalars(select(Organization).order_by(Organization.name))] if user.is_admin else []
-    return render(request, "settings.html", base_url=config.BASE_URL, own_ips=get_setting(db, "stats_own_ips"), my_ip=client_ip(request), orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiojobs=list(db.scalars(select(AudioJob).order_by(AudioJob.id.desc()).limit(8))), audiocfg={**audio_config(db), "ad": audio_ad(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
+    return render(request, "settings.html", base_url=config.BASE_URL, own_ips=get_setting(db, "stats_own_ips"), my_ip=client_ip(request), has_op3_token=bool(get_setting(db, "op3_token")), orgs=orgs, orgpub={o.id: org_public(db, o) for o, _ in orgs}, web={**{k: get_setting(db, k) for k in ("site_name","site_intro","site_meta","google_verify","bing_verify","impressum","datenschutz")}, "site_about": get_setting(db, "site_about") or DEFAULT_ABOUT}, audiojobs=list(db.scalars(select(AudioJob).order_by(AudioJob.id.desc()).limit(8))), audiocfg={**audio_config(db), "ad": audio_ad(db), "has_eleven": bool(get_setting(db, "elevenlabs_api_key")), "has_brevo": bool(get_setting(db, "brevo_api_key")), "on": get_setting(db, "audio_enabled", "1") != "0", "sender": get_setting(db, "brevo_sender_email"), "sender_name": get_setting(db, "brevo_sender_name"), "nl_list": get_setting(db, "brevo_newsletter_list_id"), "doi": get_setting(db, "brevo_doi_template_id")}, chatcfg={**chat_config(db), "on": get_setting(db, "chat_enabled", "1") != "0", "suggestions_text": get_setting(db, "chat_suggestions") or DEFAULT_SUGGESTIONS}, key_hint=("…" + key[-4:]) if key else "", model=get_setting(db, "ai_model", "claude-sonnet-5-5"),
                   whisper=__import__("os").environ.get("WHISPER_MODEL", "medium"))
 
 
@@ -2466,6 +2477,20 @@ def settings_save(api_key: str = Form(""), model: str = Form(""), user: User = D
     if model.strip():
         set_setting(db, "ai_model", model.strip())
     return go("/einstellungen", msg="Gespeichert.")
+
+
+@app.post("/einstellungen/op3")
+def settings_op3(token: str = Form(""), remove: str = Form(""), user: User = Depends(current_user),
+                 db: Session = Depends(get_db)):
+    if not user.is_admin:
+        raise HTTPException(403)
+    if remove:
+        set_setting(db, "op3_token", "")
+        return go("/einstellungen", msg="OP3-Schlüssel entfernt.")
+    if not token.strip():
+        return go("/einstellungen", msg="Kein Schlüssel eingetragen. Es wurde nichts geändert.")
+    set_setting(db, "op3_token", token.strip())
+    return go("/einstellungen", msg="OP3-Schlüssel gespeichert.")
 
 
 @app.post("/einstellungen/eigene-ips")

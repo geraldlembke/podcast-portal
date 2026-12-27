@@ -1,9 +1,13 @@
 {% extends "podcast_base.html" %}{% block panel %}
 {% include "_stats.html" %}
 <h2>Folgen im Vergleich</h2>
-<table><tr><th>Nr.</th><th>Titel</th><th style="text-align:right">Downloads</th><th style="text-align:right">Plattform-Wiedergaben</th><th style="text-align:right">Downloads seit Beginn</th></tr>
-{% for r in stats.per_episode %}<tr><td>{{ r.episode.number }}</td><td><a href="/episodes/{{ r.episode.id }}/analytics">{{ r.episode.title }}</a></td><td style="text-align:right"><b>{{ r.downloads }}</b></td><td style="text-align:right">{{ r.platform }}</td><td style="text-align:right">{{ r.all_time }}</td></tr>
-{% else %}<tr><td colspan="5" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
+{% set o = op3data if op3data is defined and not op3data.error else none %}
+{% if o and o.first %}<p>Gegenprobe ab {{ o.first.strftime('%d.%m.%Y') }}: <b>{{ o.own_since }}</b> Downloads laut Portal, <b>{{ o.total }}</b> laut OP3.{% if o.partial %} Die OP3-Zahl ist unvollständig, weil es zu viele Einträge für eine Abfrage sind.{% endif %}</p>
+{% elif o %}<p class="mut">OP3 hat in diesem Zeitraum noch keine Downloads erfasst.</p>
+{% elif op3data is defined %}<p class="mut">{{ op3data.error }}</p>{% endif %}
+<table><tr><th>Nr.</th><th>Titel</th><th style="text-align:right">Downloads</th>{% if o %}<th style="text-align:right">OP3</th>{% endif %}<th style="text-align:right">Plattform-Wiedergaben</th><th style="text-align:right">Downloads seit Beginn</th></tr>
+{% for r in stats.per_episode %}<tr><td>{{ r.episode.number }}</td><td><a href="/episodes/{{ r.episode.id }}/analytics">{{ r.episode.title }}</a></td><td style="text-align:right"><b>{{ r.downloads }}</b></td>{% if o %}<td style="text-align:right">{{ o.per_guid.get(r.episode.source_guid or r.episode.guid, 0) }}</td>{% endif %}<td style="text-align:right">{{ r.platform }}</td><td style="text-align:right">{{ r.all_time }}</td></tr>
+{% else %}<tr><td colspan="6" class="mut">Noch keine Folgen.</td></tr>{% endfor %}</table>
 
 {% if can_edit %}<h2>Zahlen aus Spotify, Apple oder Amazon für alle Folgen eintragen</h2>
 <form method="post" action="/podcasts/{{ podcast.id }}/stats/import" enctype="multipart/form-data">
@@ -22,6 +26,6 @@
 <h2>Zweiter Zähler: OP3</h2>
 <form method="post" action="/podcasts/{{ podcast.id }}/analytics/op3">
 <div class="row"><label>OP3 nutzen</label><div><label><input type="checkbox" name="op3" value="1" {{ 'checked' if op3 }} {{ '' if can_edit else 'disabled' }}> OP3-Präfix in den Feed einbauen</label>
-<div class="hint">OP3 ist ein kostenloser, quelloffener Zähldienst. Er zählt unabhängig von uns mit und gibt den Hörer sofort an unseren Server weiter. Die Zahlen sind eine Gegenprobe zu unserer eigenen Messung. Die Statistik von OP3 ist öffentlich einsehbar: <a href="https://op3.dev/show/{{ podcast.guid|replace('-', '') }}" target="_blank" rel="noopener">op3.dev/show/{{ podcast.guid|replace('-', '') }}</a>. Beim Einschalten bitte die Datenschutzerklärung ergänzen: OP3 sieht die IP-Adresse des Hörers kurz und speichert nur einen Hash.</div></div></div>
+<div class="hint">OP3 ist ein kostenloser, quelloffener Zähldienst. Er zählt unabhängig von uns mit und gibt den Hörer sofort an unseren Server weiter. Die Zahlen sind eine Gegenprobe zu unserer eigenen Messung. Die Statistik von OP3 ist öffentlich einsehbar. {% if op3data is defined and op3data.url %}<a href="{{ op3data.url }}" target="_blank" rel="noopener">Zur OP3-Seite dieses Podcasts</a>.{% else %}Den Link zur Seite zeigt <a href="https://op3.dev/setup" target="_blank" rel="noopener">op3.dev/setup</a>, wenn Sie dort die Feed-Adresse eingeben.{% endif %} {% if not has_op3_token %}Für die OP3-Spalte oben fehlt noch der Zugangsschlüssel in den Einstellungen.{% endif %} Beim Einschalten bitte die Datenschutzerklärung ergänzen: OP3 sieht die IP-Adresse des Hörers kurz und speichert nur einen Hash.</div></div></div>
 {% if can_edit %}<button class="btn primary">Speichern</button>{% endif %}</form>
 {% endblock %}

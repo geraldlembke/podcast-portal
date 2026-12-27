@@ -209,7 +209,16 @@ def test_06b_op3_switch(c):
     xml = c.get(f"/feed/{slug}.xml").text
     assert 'url="https://op3.dev/e/podcast.example/media/' in xml
     html = c.get("/podcasts/1/analytics").text
-    assert "op3.dev/show/" in html and "checked" in html
+    assert "op3.dev/setup" in html and "checked" in html
+    from app import op3 as o
+    assert c.post("/einstellungen/op3", data={"token": "geheim-123"}).status_code == 200
+    assert "geheim-123" not in c.get("/einstellungen").text
+    alt = o.downloads
+    o.downloads = lambda *x: {"total": 7, "per_guid": {}, "url": "https://op3.dev/show/ab", "partial": False, "first": datetime(2026, 1, 1)}
+    html = c.get("/podcasts/1/analytics").text
+    o.downloads = alt
+    assert "laut OP3" in html and ">OP3</th>" in html and "https://op3.dev/show/ab" in html
+    c.post("/einstellungen/op3", data={"remove": "1"})
     c.post("/podcasts/1/analytics/op3", data={})
     assert "op3.dev" not in c.get(f"/feed/{slug}.xml").text
 

@@ -32,6 +32,11 @@
 <div class="card"><h2>Upload-Schlüssel für Plattformzahlen</h2>
 <p>Mit dem Schlüssel kann ein Programm CSV-Dateien von Spotify, Apple oder Amazon ins Portal laden, ohne sich anzumelden. Er erlaubt nur diesen Upload. Ein neuer Schlüssel macht den alten ungültig.</p>
 <form method="post" action="/einstellungen/upload-schluessel"><button class="btn">Neuen Schlüssel erzeugen</button></form></div>{% endif %}
+{% if user.is_admin %}<div class="card"><h2 style="margin-top:0">OP3-Zugangsschlüssel</h2>
+<p>Damit holt das Portal die Zahlen von OP3 und stellt sie in den Analytics neben die eigene Messung. Den Schlüssel erzeugen Sie kostenlos auf <a href="https://op3.dev/api/keys" target="_blank" rel="noopener">op3.dev/api/keys</a>. Dort brauchen Sie den „bearer token“.</p>
+<p>Stand: <strong>{{ "Ein Schlüssel ist hinterlegt." if has_op3_token else "Noch kein Schlüssel hinterlegt." }}</strong></p>
+<form method="post" action="/einstellungen/op3"><label>Bearer Token<input type="password" name="token" autocomplete="off"></label>
+<div class="btns"><button class="btn primary">Speichern</button>{% if has_op3_token %} <button class="btn" name="remove" value="1">Entfernen</button>{% endif %}</div></form></div>{% endif %}
 {% if user.is_admin %}<div class="card"><h2 style="margin-top:0">Eigene Aufrufe aus den Zahlen heraushalten</h2>
 <p>Aufrufe von diesen IP-Adressen zählen weder in der Portal-Auswertung noch in den Analytics, auch nicht bei Feed- und Audio-Abrufen. Angemeldet zählen Sie ohnehin nicht mit. Die IP-Adresse wird nur hier gespeichert, nicht in den Zahlen.</p>
 <p>Ihre aktuelle Adresse: <strong>{{ my_ip or "unbekannt" }}</strong></p>
