@@ -140,7 +140,7 @@ def test_05_publish_feed_and_tracking(c):
     hit(APPLE)                       # gleiches Gerät, gleicher Tag: zählt nicht doppelt
     hit(APPLE, ip="9.9.9.9")         # anderes Gerät: zählt
     hit("curl/8.4", ip="5.5.5.5")    # Bot: zählt nicht
-    hit("Spotify/8.9 Android", ip="6.6.6.6")  # Spotify-Abruf: zählt nicht (Zwischenspeicher)
+    hit("Spotify/1.0", ip="6.6.6.6")  # Spotifys Server holt eine Kopie: zählt nicht
     hit("Overcast/3.0", rng="bytes=0-1", ip="7.7.7.7")      # Probe-Abruf: zu kurz, zählt noch nicht
     r = hit("Overcast/3.0", rng="bytes=2-", ip="7.7.7.7")   # Rest der Datei: zusammen genug, zählt
     assert r.status_code in (200, 206)
@@ -1073,3 +1073,11 @@ def test_115_berichte_per_mail(c, monkeypatch):
     assert berichte.parse_ideen('Text [1] dann [{"titel":"a","idee":"b [x]"}] Ende')[0]["titel"] == "a"
     assert c.get("/analytics/bericht?art=monat").status_code == 200
     assert c.get("/analytics/bericht").status_code == 200
+
+
+def test_spotify_kennungen():
+    from app import tracking
+    for ua in ("Spotify/8.9.8 iOS/17.4 (iPhone14,5)", "Spotify/8.8.96 Android/33 (SM-G991B)", "Spotify/121 OSX/0 (MacBookPro18,1)",
+               "Spotify/8.7.76 SM-R870/30 (SM-R870)", "spotify_other-mobile"):
+        assert tracking.classify(ua) == ("Spotify", False) and tracking.SPOTIFY_GERAET.search(ua), ua
+    assert not tracking.SPOTIFY_GERAET.search("Spotify/1.0")

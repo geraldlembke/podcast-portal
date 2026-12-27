@@ -37,6 +37,11 @@ APPS = [
 ]
 
 
+# Spotify auf einem Gerät (Handy, Rechner, Auto, Lautsprecher). Kommt so ein Abruf bei uns an, hat ein Hörer die Datei
+# direkt geholt. Die kurze Kennung "Spotify/1.0" ist Spotifys eigener Server, der eine Kopie für seinen Speicher zieht.
+SPOTIFY_GERAET = re.compile(r"Android|iOS|OSX|Macintosh|Windows|Win32|Linux|Polestar|Volvo|^Spotify-Lite|^spotify_|Spotify/\S+ \S+/\d+ \(", re.I)
+
+
 def classify(ua: str) -> tuple[str, bool]:
     if not ua or len(ua) < 4:
         return "Unbekannt", True
@@ -82,7 +87,7 @@ def begin_audio(db: Session, *, podcast_id: int, episode_id: int, ip: str, ua: s
     ua = (ua or "")[:300]
     app, is_bot = classify(ua)
     ts = now()
-    reason = "bot" if is_bot else "spotify" if app == "Spotify" else "offen"
+    reason = "bot" if is_bot else "spotify" if app == "Spotify" and not SPOTIFY_GERAET.search(ua) else "offen"
     d = Download(ts=ts, podcast_id=podcast_id, episode_id=episode_id, kind="audio", visitor=visitor_hash(ip, ua, ts.date()),
                  user_agent=ua, app=app, is_bot=is_bot, range_start=0, counted=False, reason=reason)
     db.add(d)
