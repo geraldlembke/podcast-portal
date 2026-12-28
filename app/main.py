@@ -21,6 +21,7 @@ from . import legal, config, audio, audioshare, feed, security, tracking, seo, h
 from . import op3 as op3_api
 from .db import SessionLocal, init_db
 from . import autoad
+from . import keynotes
 from .models import (Organization, User, Membership, Podcast, Asset, Episode, AdInsertion, Setting, AudioJob, EpisodeRating, EpisodeComment, now)
 
 BASE = Path(__file__).parent
@@ -50,6 +51,8 @@ def _verlinke_namen(text: str):
 templates.env.filters["verlinke"] = _verlinke_namen
 templates.env.globals["topic_color"] = hubs.color
 templates.env.globals["pod_color"] = hubs.pod_color
+templates.env.globals["keynotes_all"] = keynotes.KEYNOTES
+templates.env.globals["keynote_hub"] = keynotes.KEYNOTE_HUB
 # Versionsanhang, damit Browser nach einem Update die neuen Stile und Skripte laden
 templates.env.globals["asset_v"] = str(int(max((BASE / "static" / f).stat().st_mtime for f in ("style.css", "track.js", "chat.js"))))
 
@@ -2180,7 +2183,8 @@ def public_topic(request: Request, slug: str, db: Session = Depends(get_db)):
     for p, _e in items:
         counts.setdefault(p.id, {"p": p, "n": 0})["n"] += 1
     covers = sorted(counts.values(), key=lambda c: -c["n"])   # Podcasts mit den meisten Folgen zu diesem Thema zuerst
-    return public_render(request, "public_topic.html", db, data, topic=t, items=items, others=others, covers=covers)
+    return public_render(request, "public_topic.html", db, data, topic=t, items=items, others=others, covers=covers,
+                         keynotes=keynotes.for_topic(slug))
 
 
 def _frage_nach_id(db: Session, qid: str):
@@ -2290,7 +2294,7 @@ def public_episode_page(request: Request, slug: str, perma: str, db: Session = D
     next_ep = alle[pos - 1] if pos else None   # nächste Folge = die neuere (die Liste beginnt mit der neuesten)
     return public_render(request, "public_episode.html", db, data, lang=p.language, podcast=p, episode=e, next_ep=next_ep,
                          chapters=chapters, paras=seo.paragraphs(e.final_segments), more=more,
-                         topics=hubs.topics_of(e, live_podcasts(db)))
+                         topics=hubs.topics_of(e, live_podcasts(db)), keynotes=keynotes.for_episode(e))
 
 
 @app.get("/p/{slug}/{perma}/teilen/{net}")

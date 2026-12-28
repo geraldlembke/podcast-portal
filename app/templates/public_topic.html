@@ -17,6 +17,7 @@
 <div class="topic-chat">{% include "_chatbox.html" %}</div>
 {% for p, e in items %}<article class="ep" style="border-left-color:{{ pod_color(p.slug) }}"><div class="ep-row">{% if e.cover_path %}<img src="/cover/{{ p.slug }}/{{ e.guid }}.jpg" alt="" width="72" height="72" loading="lazy">{% elif p.cover_path %}<img src="/cover/{{ p.slug }}.jpg" alt="" width="72" height="72" loading="lazy">{% endif %}<div class="body"><div class="label"><time datetime="{{ e.publish_at.strftime('%Y-%m-%d') }}">{{ e.publish_at|berlin('%d.%m.%Y') }}</time>{% if is_new(e.publish_at) %}<span class="badge-new">Neu</span>{% endif %} · <a href="/p/{{ p.slug }}">{{ p.title }}</a> · {{ e.duration|mmss }} Min.</div>
 <h2 style="margin:4px 0;font-size:1.1em"><a href="/p/{{ p.slug }}/{{ e.permalink }}">{{ e.title }}</a></h2><div>{{ (e.description or e.subtitle)|truncate(300) }}</div></div></div></article>{% endfor %}
+{% include "_keynote.html" %}
 {% if others %}<h2>Weitere Themen</h2><ul class="eplist">{% for t in others %}<li><a class="tpill" style="--accent:{{ topic_color(t.slug) }}" href="/themen/{{ t.slug }}">{{ t.title }}</a></li>{% endfor %}</ul>{% endif %}
 </div>
 {% endblock %}

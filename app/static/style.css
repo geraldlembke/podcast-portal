@@ -446,3 +446,7 @@ body.pub #chat-form .micbtn{flex:0 0 56px}
 .adm table.karten td[colspan]::before{content:none}
 }
 @media(min-width:801px){.adm .cols .tabs a{padding:13px 13px;font-size:15px}.adm td select{min-width:165px}}
+
+.keynote-tipp{border-left:5px solid var(--accent,#3b5bdb);padding:4px 0 4px 14px;margin:24px 0}
+.keynote-tipp h2{margin:0 0 8px}
+.keynote-tipp p{margin:0 0 10px}

@@ -80,6 +80,7 @@ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(u)
 })();
 </script>
 </article>
+{% include "_keynote.html" %}
 {% if topics %}<section><h2>Themen dieser Folge</h2><ul class="eplist">{% for t in topics %}<li><a href="/themen/{{ t.slug }}">{{ t.title }}</a></li>{% endfor %}</ul></section>{% endif %}
 {% if more %}<section><h2>Weitere Folgen</h2><ul class="eplist">{% for e in more %}<li><a href="/p/{{ podcast.slug }}/{{ e.permalink }}">{{ e.title }}</a></li>{% endfor %}</ul></section>{% endif %}
 <script>

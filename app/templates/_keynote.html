@@ -1,0 +1,1 @@
+{% if keynotes %}<section class="keynote-tipp" aria-labelledby="kn-h"><h2 id="kn-h">Dazu als Keynote</h2>{% for k in keynotes %}<p><a href="{{ k.url }}"><strong>{{ k.title }}</strong></a><br><span class="mut">{{ k.teaser }}</span></p>{% endfor %}<p class="small"><a href="{{ keynote_hub }}">Alle Keynotes von Prof. Dr. Gerald Lembke</a></p></section>{% endif %}
