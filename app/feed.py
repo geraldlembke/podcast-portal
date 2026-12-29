@@ -6,7 +6,7 @@ from datetime import timezone
 from email.utils import format_datetime
 from xml.etree import ElementTree as ET
 
-from . import config
+from . import config, linkfix
 from .models import Podcast, Episode, now
 
 NS = {
@@ -31,7 +31,7 @@ def _t(parent, tag, text=None, **attrs):
 def md_lite(text: str) -> str:
     """Kleine Umwandlung von Klartext in HTML: Absätze, Aufzählungen, **fett**, Links."""
     out, in_list = [], False
-    for block in re.split(r"\n{2,}", (text or "").strip()):
+    for block in re.split(r"\n{2,}", linkfix.zeilen(text or "").strip()):
         lines = [l for l in block.split("\n") if l.strip()]
         if lines and all(re.match(r"\s*[-•*]\s+", l) for l in lines):
             out.append("<ul>" + "".join(f"<li>{_inline(re.sub(r'^\s*[-•*]\s+', '', l))}</li>" for l in lines) + "</ul>")
@@ -40,10 +40,19 @@ def md_lite(text: str) -> str:
     return "\n".join(out)
 
 
+def _link(m) -> str:
+    """Satzzeichen bleiben außerhalb des Links, verwaiste Adressen werden ersetzt oder gestrichen."""
+    url, rest = linkfix.trenne(m.group(1))
+    if m.group(1).endswith(")") and "(" in m.group(1) and linkfix.pruefe(m.group(1)) != m.group(1):
+        url, rest = m.group(1), ""  # z. B. ".../(Chrom-Extension)"
+    neu = linkfix.pruefe(url)
+    return rest if neu is None else f'<a href="{neu}">{neu}</a>{rest}'
+
+
 def _inline(s: str) -> str:
     s = html.escape(s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    s = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', s)
+    s = re.sub(r"(https?://[^\s<]+)", _link, s)
     return s
 
 
