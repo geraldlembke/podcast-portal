@@ -1,0 +1,15 @@
+<script>(function(){
+if(window.psPlayBtn) return; window.psPlayBtn=1;
+function btns(id){ return document.querySelectorAll('[data-play="'+id+'"]'); }
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-play]"); if(!b) return;
+  var a=document.getElementById(b.dataset.play); if(!a) return;
+  e.preventDefault();
+  if(!b.dataset.text) b.dataset.text=b.textContent;
+  if(a.paused){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); } else a.pause();
+});
+["play","pause","ended"].forEach(function(ev){ document.addEventListener(ev,function(e){
+  var a=e.target; if(!a||!a.id) return;
+  [].forEach.call(btns(a.id),function(b){ if(!b.dataset.text) b.dataset.text=b.textContent; b.textContent=a.paused?b.dataset.text:"❚❚ Pause"; });
+},true); });
+})();</script>

@@ -3,6 +3,8 @@
 <nav class="crumbs" aria-label="Pfad"><a href="/">{{ site.name }}</a> › <a href="/p/{{ podcast.slug }}">{{ podcast.title }}</a> › {{ episode.title }}</nav>
 <article>
 <h1>{{ episode.title }}</h1>
+<p class="play-oben"><a class="btn primary playbtn" href="#player" data-play="player" aria-controls="player">▶ Folge abspielen</a> <span class="mut small">{{ episode.duration|mmss }} Min.</span></p>
+{% include "_playbtn.html" %}
 {% if episode.kurzantwort %}<section aria-labelledby="kurz-h" style="border-left:5px solid var(--accent);padding:4px 0 4px 14px;margin:8px 0 16px">
 <h2 id="kurz-h" style="margin:0 0 6px"><span class="mut small" style="display:block;font-weight:600">Kurz gefragt</span>{{ episode.kurzfrage }}</h2>
 <p class="lead" style="margin:0 0 8px">{{ episode.kurzantwort }}</p>

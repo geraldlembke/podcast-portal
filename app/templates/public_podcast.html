@@ -4,6 +4,12 @@
 <div class="head">{% if podcast.cover_path %}<img src="/cover/{{ podcast.slug }}.jpg" alt="Cover des Podcasts {{ podcast.title }}" width="160" height="160">{% endif %}
 <div class="grow"><h1 style="margin:0">{{ podcast.title }}</h1>{% if podcast.subtitle %}<div class="mut">{{ podcast.subtitle }}</div>{% endif %}
 {% if podcast.author %}<div class="mut">Von {{ podcast.author|fullname }}</div>{% endif %}</div></div>
+{% if episodes %}{% set neu = episodes[0] %}<section class="jetzt" aria-label="Neueste Folge">
+<p class="jetzt-titel"><span class="mut small">Neueste Folge · {{ neu.duration|mmss }} Min.</span><a href="/p/{{ podcast.slug }}/{{ neu.permalink }}">{{ neu.title }}</a></p>
+<a class="btn primary playbtn" href="/p/{{ podcast.slug }}/{{ neu.permalink }}" data-play="top-player" aria-controls="top-player">▶ Neueste Folge abspielen</a>
+<audio id="top-player" controls preload="none" src="/media/{{ podcast.slug }}/{{ neu.guid }}.mp3"></audio>
+</section>
+{% include "_playbtn.html" %}{% endif %}
 <div class="desc clamp" id="pdesc">{{ podcast.description|md|safe }}</div>
 <button type="button" class="more-btn" aria-controls="pdesc" aria-expanded="false" hidden>Mehr lesen</button>
 <script>(function(){var d=document.getElementById("pdesc"),b=d&&d.nextElementSibling;if(!b||d.scrollHeight<=d.clientHeight+4)return;b.hidden=false;b.addEventListener("click",function(){var zu=d.classList.toggle("clamp");b.textContent=zu?"Mehr lesen":"Weniger anzeigen";b.setAttribute("aria-expanded",String(!zu));});})();</script>

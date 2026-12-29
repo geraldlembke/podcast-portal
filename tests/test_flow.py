@@ -1090,3 +1090,17 @@ def test_spotify_kennungen():
                "Spotify/8.7.76 SM-R870/30 (SM-R870)", "spotify_other-mobile"):
         assert tracking.classify(ua) == ("Spotify", False) and tracking.SPOTIFY_GERAET.search(ua), ua
     assert not tracking.SPOTIFY_GERAET.search("Spotify/1.0")
+
+
+def test_99_abspielknopf_oben(c):
+    """Kanal- und Folgenseite bieten ganz oben einen direkten Abspielknopf."""
+    import re
+    from app.main import SessionLocal, Podcast, feed, select
+    with SessionLocal() as db:
+        pfade = [f"/p/{p.slug}" for p in db.scalars(select(Podcast)) if feed.published_episodes(p)]
+    assert pfade
+    kanal = c.get(pfade[0]).text
+    assert 'data-play="top-player"' in kanal and 'id="top-player"' in kanal
+    assert kanal.index('data-play="top-player"') < kanal.index('id="pdesc"')
+    folge = c.get(re.search(r'class="btn primary playbtn" href="(/p/[^"]+)"', kanal).group(1)).text
+    assert 'data-play="player"' in folge and folge.index('data-play="player"') < folge.index('id="player"')

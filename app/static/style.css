@@ -450,3 +450,10 @@ body.pub #chat-form .micbtn{flex:0 0 56px}
 .keynote-tipp{border-left:5px solid var(--accent,#3b5bdb);padding:4px 0 4px 14px;margin:24px 0}
 .keynote-tipp h2{margin:0 0 8px}
 .keynote-tipp p{margin:0 0 10px}
+
+/* Direkter Abspielknopf oben auf Kanal- und Folgenseiten */
+.playbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border-radius:999px;font-weight:700;font-size:17px}
+.play-oben{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 16px}
+.jetzt{margin:16px 0}.jetzt-titel{margin:0 0 10px}.jetzt-titel span{display:block}.jetzt-titel a{font-weight:700}
+.jetzt audio{display:block;width:100%;margin-top:10px}
+@media(max-width:700px){.playbtn{width:100%}}
